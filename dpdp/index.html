@@ -150,10 +150,10 @@
         },
         {
           "@type": "Question",
-          "name": "How is Juro different from OneTrust, Vanta, or cookie scanners?",
+          "name": "How is Juro different from compliance suites or cookie scanners?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Juro's VPC agent keeps infrastructure finding contents in your cloud; this does not mean zero runtime metadata egress. The public-surface scanner fetches public pages on Juro-operated infrastructure and retains analysis output for 90 days. Legacy compliance suites like OneTrust and Vanta require you to upload data to their cloud. Basic cookie scanners only check surface cookies. Juro's VPC-agent scans produce signed, deterministic artifacts that can be independently verified; the public-surface scan is an unsigned starting point."
+            "text": "Juro's VPC agent keeps infrastructure finding contents in your cloud; this does not mean zero runtime metadata egress. The public-surface scanner fetches public pages on Juro-operated infrastructure and retains analysis output for 90 days. Many compliance suites collect your data in the vendor's cloud; check each vendor's documentation. Some cookie scanners check only cookies. Juro's VPC-agent scans produce signed, deterministic artifacts that can be independently verified; the public-surface scan is an unsigned starting point."
           }
         },
         {
@@ -344,7 +344,7 @@
     <div class="cta-block" id="ctaBlock">
       <div class="cta-text">
         <div class="cta-headline">Here's what your buyers see. Now make it provable.</div>
-        <div class="cta-sub"><ol class="cta-steps"><li>Fix: close the gaps above with the plain-English fixes.</li><li>Prove: publish signed, dated evidence your buyers can verify themselves.</li><li>Attest: take it to an independent audit when you're ready. We'll get you there.</li></ol></div>
+        <div class="cta-sub"><ol class="cta-steps"><li>Fix: close the gaps above with the plain-English fixes.</li><li>Prove: keep the dated scan output as a record. Signed evidence comes from the in-cloud agent scan.</li><li>Attest: when you're ready, an independent auditor, not JuroCompliant, issues any attestation.</li></ol></div>
       </div>
       <button class="cta-action-btn" onclick="requestFullScan()">Get audit-ready</button>
     </div>
@@ -438,9 +438,9 @@
         </div>
       </details>
       <details class="faq-item">
-        <summary class="faq-question">How is Juro different from OneTrust, Vanta, or cookie scanners?</summary>
+        <summary class="faq-question">How is Juro different from compliance suites or cookie scanners?</summary>
         <div class="faq-answer">
-          <p>Juro's VPC agent keeps infrastructure finding contents in your cloud; this does not mean zero runtime metadata egress. The public-surface scanner fetches public pages on Juro-operated infrastructure and retains analysis output for 90 days. Legacy compliance suites like OneTrust and Vanta require you to upload data to their cloud. Basic cookie scanners only check surface cookies. Juro's VPC-agent scans produce signed, deterministic artifacts that can be independently verified; the public-surface scan is an unsigned starting point.</p>
+          <p>Juro's VPC agent keeps infrastructure finding contents in your cloud; this does not mean zero runtime metadata egress. The public-surface scanner fetches public pages on Juro-operated infrastructure and retains analysis output for 90 days. Many compliance suites collect your data in the vendor's cloud; check each vendor's documentation. Some cookie scanners check only cookies. Juro's VPC-agent scans produce signed, deterministic artifacts that can be independently verified; the public-surface scan is an unsigned starting point.</p>
         </div>
       </details>
       <details class="faq-item">
