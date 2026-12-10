@@ -15,3 +15,20 @@
     if(!drawer.contains(e.target)&&!ham.contains(e.target))close();
   });
 })();
+
+// Inbound-link preservation (BL-MKT-125). Links to the old homepage scanner
+// sections (/#scan, /#pricing, ...) forward to /dpdp/ keeping query and hash.
+// Campaign params (utm_*) are carried through every /dpdp/ link so lead
+// attribution survives the extra hop.
+(function forward(){
+  try{
+    var moved=['#scan','#scanner','#how','#risk','#evidence','#pricing','#dashboard','#results','#faq'];
+    if(moved.indexOf(window.location.hash)!==-1){
+      window.location.replace('/dpdp/'+window.location.search+window.location.hash);
+      return;
+    }
+    var search=window.location.search;
+    if(!search)return;
+    document.querySelectorAll('a[href="/dpdp/"]').forEach(function(a){a.setAttribute('href','/dpdp/'+search);});
+  }catch(_){}
+})();

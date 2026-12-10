@@ -22,6 +22,17 @@ test.describe('home — two-door entry', () => {
     await expect(soc2).toContainText('does not issue SOC 2 reports');
   });
 
+  test('HD8: utm params on / are carried onto the /dpdp/ links', async ({ page, siteUrl }) => {
+    await page.goto(siteUrl + '/?utm_source=linkedin&utm_medium=social&utm_campaign=x');
+    await expect(page.getByRole('link', { name: /Scan your website/ })).toHaveAttribute('href', /^\/dpdp\/\?utm_source=linkedin/);
+  });
+
+  test('HD9: old homepage scanner anchors (/#scan) forward to /dpdp/ with query and hash', async ({ page, siteUrl }) => {
+    await page.goto(siteUrl + '/?utm_source=x#scan');
+    await page.waitForURL(/\/dpdp\/\?utm_source=x#scan$/);
+    await expect(page.locator('#urlInput')).toBeVisible();
+  });
+
   test('HD3: homepage no longer hosts the scanner', async ({ page, siteUrl }) => {
     await page.goto(siteUrl + '/');
     await expect(page.locator('#urlInput')).toHaveCount(0);

@@ -21,7 +21,7 @@ test.describe('scan-event beacon', () => {
 
     const events = mockApi.scanEventRequests().filter(r => r.body?.event === 'scan_started');
     expect(events).toHaveLength(1);
-    expect(events[0].body.path).toBe('/');
+    expect(events[0].body.path).toBe('/dpdp/');
   });
 
   test('SE2: scan_success fires with finding count when scan returns findings', async ({ page, siteUrl, mockApi }) => {
@@ -149,7 +149,7 @@ test.describe('client-error beacon', () => {
     expect(errors.length).toBeGreaterThanOrEqual(1);
     const last = errors[errors.length - 1];
     expect(last.body.message).toContain('Test error message');
-    expect(last.body.path).toBe('/');
+    expect(last.body.path).toBe('/dpdp/');
   });
 
   test('CE2: unhandledrejection triggers a client-error beacon', async ({ page, siteUrl, mockApi }) => {
