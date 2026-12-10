@@ -65,13 +65,14 @@ for (const { label, path } of PAGES) {
       await expect(page.locator('#mobileNavDrawer')).not.toBeVisible();
     });
 
-    test('MN7: drawer contains a link to /checklist', async ({ page, siteUrl }) => {
+    test('MN7: drawer contains the shared nav links (checklist link only on the checklist page)', async ({ page, siteUrl }) => {
       await page.setViewportSize(MOBILE);
       await page.goto(`${siteUrl}${path}`);
       await page.locator('#navHamburger').click();
-      await expect(
-        page.locator('#mobileNavDrawer a[href="/checklist"]')
-      ).toBeVisible();
+      const hrefs = label === 'checklist' ? ['/checklist'] : ['/dpdp/', '/soc2/', '/blog/', '/install.html', '/security.html'];
+      for (const h of hrefs) {
+        await expect(page.locator(`#mobileNavDrawer a[href="${h}"]`).first()).toBeVisible();
+      }
     });
 
     test('MN8: hamburger not visible at desktop viewport', async ({ page, siteUrl }) => {

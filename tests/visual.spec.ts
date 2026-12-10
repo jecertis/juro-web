@@ -91,6 +91,7 @@ const PAGES = [
   { name: 'deploy-evergent', path: '/deploy-evergent.html' },
   { name: 'privacy', path: '/privacy.html' },
   { name: 'security', path: '/security.html' },
+  { name: 'pricing', path: '/pricing.html' },
   { name: 'ai-act-art50-explainer', path: '/blog/ai-act-art50-transparency-explainer.html' },
   { name: 'dpdp-technical-evidence-handbook', path: '/dpdp-technical-evidence-handbook.html' },
   { name: 'dpdp-data-flow-mapper', path: '/dpdp-data-flow-mapper.html' },

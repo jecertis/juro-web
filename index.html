@@ -25,7 +25,7 @@
 <link rel="preload" href="/fonts/ibm-plex-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/ibm-plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/main.css">
-<style>.door-section{max-width:960px;margin:0 auto;padding:var(--s6) 2rem 0}.door-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s4)}.door{display:flex;flex-direction:column;gap:var(--s2);background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.10);border-radius:var(--radius-lg);padding:var(--s4)}.door-status{align-self:flex-start;font-family:var(--mono);font-size:var(--text-xs);font-weight:600;text-transform:uppercase;letter-spacing:var(--ls-label);padding:3px 10px;border-radius:99px;border:1px solid rgba(245,196,0,0.4);color:var(--yellow);background:rgba(245,196,0,0.10)}.door-status.is-soon{border-color:rgba(255,255,255,0.25);color:rgba(255,255,255,0.80);background:rgba(255,255,255,0.05)}.door-title{font-size:var(--text-xl);font-weight:600;color:#fff;letter-spacing:var(--ls-display);line-height:var(--lh-tight)}.door-desc{font-size:var(--text-base);color:rgba(255,255,255,0.80);line-height:var(--lh-reading)}.door-list{list-style:none;display:flex;flex-direction:column;gap:8px;font-size:var(--text-sm)}.door-list a{color:rgba(255,255,255,0.88);text-decoration:none;border-bottom:1px solid rgba(255,255,255,0.2)}.door-list a:hover{color:#fff}.door-note{font-size:var(--text-sm);color:rgba(255,255,255,0.65);line-height:var(--lh-reading)}.door-cta{margin-top:auto;display:inline-block;align-self:flex-start;background:var(--yellow);color:var(--ink);font-weight:700;font-size:var(--text-base);padding:12px 24px;border-radius:var(--radius);text-decoration:none;transition:background .15s}.door-cta:hover{background:var(--yellow-dark)}.door-cta-outline{background:transparent;border:1px solid rgba(255,255,255,0.35);color:#fff}.door-cta-outline:hover{background:rgba(255,255,255,0.08)}.home-cta-row{margin-top:var(--s4);padding-bottom:var(--s7);display:flex;gap:var(--s2);justify-content:center;flex-wrap:wrap}.home-faq{padding:0 2rem}@media (max-width:760px){.door-grid{grid-template-columns:1fr}.door-section{padding:var(--s5) 1.25rem 0}.home-faq{padding:0 1.25rem}}</style>
+<link rel="stylesheet" href="/css/site.css">
 <script src="/config.js" defer></script>
 <script type="application/ld+json">
 {
@@ -122,84 +122,91 @@
 }
 </script>
 </head>
-<body>
+<body class="page-left">
 
 <header class="header">
-  <div class="logo">juro<span class="accent">compliant</span></div>
-  <nav class="header-right" aria-label="Primary">
-    <a href="/dpdp/" class="nav-link nav-link-section">DPDP scanner</a>
-    <a href="/blog/" class="nav-link">Blog</a>
-    <a href="/checklist" class="nav-link">Self Assessment →</a>
-    <a href="/install" class="nav-link">Install</a>
-    <a href="https://www.meity.gov.in/content/digital-personal-data-protection-act-2023" target="_blank" class="framework-tag">DPDP Act 2023</a>
+  <a class="logo" href="/">juro<span class="accent">compliant</span></a>
+  <nav class="header-right site-nav" aria-label="Primary">
+    <a href="/dpdp/">DPDP</a>
+    <a href="/soc2/">SOC 2</a>
+    <a href="/blog/">Blog</a>
+    <a href="/install.html">Install</a>
+    <a href="/security.html">Security</a>
   </nav>
   <button id="navHamburger" class="nav-hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNavDrawer">
     <span></span><span></span><span></span>
   </button>
 </header>
 <nav id="mobileNavDrawer" class="mobile-nav-drawer" aria-label="Mobile menu">
-  <a href="/dpdp/" class="drawer-link">DPDP website scanner</a>
+  <a href="/dpdp/" class="drawer-link">DPDP</a>
+  <a href="/soc2/" class="drawer-link">SOC 2</a>
   <a href="/blog/" class="drawer-link">Blog</a>
-  <a href="/checklist" class="drawer-link">Self Assessment</a>
-  <a href="/install" class="drawer-link">Install</a>
-  <a href="/dpdp-data-flow-mapper" class="drawer-link">AI Data Flow Mapper</a>
-  <a href="https://www.meity.gov.in/content/digital-personal-data-protection-act-2023" target="_blank" class="drawer-link">DPDP Act 2023</a>
+  <a href="/install.html" class="drawer-link">Install</a>
+  <a href="/security.html" class="drawer-link">Security</a>
 </nav>
 
-<div class="hero" id="home-hero" style="padding-bottom:var(--s6)">
-  <div class="hero-eyebrow"><span class="hero-eyebrow-dot"></span>Non-custodial &middot; DPDP &middot; SOC 2</div>
-  <h1 class="hero-title">One platform for <strong>DPDP</strong> and <strong>SOC 2</strong> evidence.</h1>
-  <p class="hero-sub">JuroCompliant scans what you expose and produces evidence your DPO or auditor can check. The DPDP website scanner is live and free. SOC 2 readiness signals from your public footprint are live too.</p>
-  <div class="home-cta-row" style="padding-bottom:0">
-    <a class="door-cta" href="/dpdp/">Scan your website &rarr;</a>
-    <a class="door-cta door-cta-outline" href="/checklist">Take the self-assessment</a>
-  </div>
+<main>
+<div class="hero" id="home-hero">
+  <h1 class="hero-title">Evidence you can check, for DPDP and SOC 2.</h1>
+  <p class="hero-sub">JuroCompliant reads what a public website exposes and reports it as evidence you can check. It is non-custodial, and the output is signals to review, not verdicts.</p>
 </div>
 
-<main>
-<section class="door-section" aria-label="Choose a framework">
-  <div class="door-grid">
-    <div class="door" id="door-dpdp">
-      <span class="door-status">Live</span>
-      <h2 class="door-title">DPDP</h2>
-      <p class="door-desc">India's Digital Personal Data Protection Act 2023. Scan a public website for consent-banner, pre-consent tracker, cookie, privacy-notice and email-authentication signals in about 60 seconds. No account required.</p>
-      <ul class="door-list">
-        <li><a href="/dpdp/">Website scanner</a></li>
-        <li><a href="/dpdp-data-flow-mapper">AI Data Flow Mapper</a></li>
-        <li><a href="/dpdp-technical-evidence-handbook">DPDP Technical Evidence Handbook</a></li>
-        <li><a href="/checklist">Self-assessment checklist</a></li>
-      </ul>
-      <a class="door-cta" href="/dpdp/">Open the DPDP hub &rarr;</a>
-    </div>
-    <div class="door" id="door-soc2">
-      <span class="door-status">Live</span>
-      <h2 class="door-title">SOC 2</h2>
-      <p class="door-desc">SOC 2 readiness signals read from your public footprint, mapped to the Trust Services Criteria. Scan a domain for ten signals in about a minute.</p>
-      <p class="door-note">JuroCompliant does not issue SOC 2 reports. A SOC 2 report comes from an independent CPA firm. Our output is signals to review, not a score or a verdict.</p>
-      <a class="door-cta" href="/soc2/">Open the SOC 2 hub &rarr;</a>
-    </div>
-  </div>
-</section>
+<div class="col">
+  <section class="choices" aria-label="Choose a scan">
+    <a class="choice" id="door-dpdp" href="/dpdp/">
+      <span class="choice-title">Scan a website for DPDP signals</span>
+      <span class="choice-desc">Consent banner, pre-consent trackers, cookies, privacy notice, email authentication.</span>
+    </a>
+    <a class="choice" id="door-soc2" href="/soc2/">
+      <span class="choice-title">Check SOC 2 readiness signals</span>
+      <span class="choice-desc">Ten public-footprint signals mapped to Trust Services Criteria.</span>
+    </a>
+  </section>
+  <p class="choice-note">JuroCompliant does not issue SOC 2 reports. A SOC 2 report comes from an independent CPA firm. Our output is signals to review, not a score or a verdict.</p>
 
-<section class="who-section" aria-labelledby="home-how-heading">
-  <h2 class="who-heading" id="home-how-heading">Evidence you can check yourself</h2>
-  <div class="who-grid">
-    <div class="who-card">
-      <div class="who-title">Non-custodial</div>
-      <div class="who-desc">The public scanner loads a public page. The in-VPC agent keeps infrastructure finding contents in your cloud.</div>
-    </div>
-    <div class="who-card">
-      <div class="who-title">Signed and deterministic</div>
-      <div class="who-desc">VPC-agent scans produce signed artifacts pinned to a rule-pack version. The public scan is an unsigned starting point.</div>
-    </div>
-    <div class="who-card">
-      <div class="who-title">Independently verifiable</div>
-      <div class="who-desc">Check any artifact with the <a href="https://github.com/jecertis/juro-verify" target="_blank" rel="noopener" style="color:#EFEFEF">open-source verifier</a>. No account, no callback to our server.</div>
-    </div>
-  </div>
-</section>
+  <section class="block" aria-labelledby="home-example-heading">
+    <h2 id="home-example-heading">What a result looks like</h2>
+    <p class="block-caption">Example: jurocompliant.com, scanned 10 Dec 2026. We show our own gaps too.</p>
+    <ul class="soc2-list" style="margin-top:var(--s3)">
+        <li class="soc2-row" data-signal="https_enforced">
+          <div class="soc2-row-head"><span class="soc2-label">HTTPS enforced</span><span class="soc2-chip">CC6.7</span><span class="soc2-pill is-observed">Observed</span></div>
+          <p class="soc2-note"><strong>What this means: </strong>The homepage was served over an encrypted HTTPS connection.</p>
+        </li>
+        <li class="soc2-row" data-signal="dmarc">
+          <div class="soc2-row-head"><span class="soc2-label">DMARC record published</span><span class="soc2-chip">CC6.6</span><span class="soc2-pill is-observed">Observed</span></div>
+          <p class="soc2-note"><strong>What this means: </strong>A DMARC record tells receiving mail servers how to handle messages that cannot be verified as coming from your domain.</p>
+        </li>
+        <li class="soc2-row" data-signal="security_txt">
+          <div class="soc2-row-head"><span class="soc2-label">security.txt</span><span class="soc2-chip">CC2.3</span><span class="soc2-chip">CC7.3</span><span class="soc2-pill is-not_observed">Not observed</span></div>
+          <p class="soc2-note"><strong>What this means: </strong>A security.txt file at /.well-known/security.txt gives researchers a contact for reporting security issues (RFC 9116). <strong>How to address it: </strong>If not observed, publish the file with a Contact field and an Expires date, and name an owner for that mailbox.</p>
+        </li>
+        <li class="soc2-row" data-signal="csp">
+          <div class="soc2-row-head"><span class="soc2-label">Content-Security-Policy header</span><span class="soc2-chip">CC6.8</span><span class="soc2-pill is-not_observed">Not observed</span></div>
+          <p class="soc2-note"><strong>What this means: </strong>A Content-Security-Policy header limits which scripts and resources a page may load, which reduces the impact of injected code. <strong>How to address it: </strong>If not observed, start with a report-only policy, review what it flags, then enforce a policy that fits your site.</p>
+        </li>
+    </ul>
+  </section>
 
-<section class="faq-section home-faq" aria-labelledby="faq-heading">
+  <section class="block" aria-labelledby="home-how-heading">
+    <h2 id="home-how-heading">Evidence you can check yourself</h2>
+    <dl class="plain-dl">
+      <div>
+        <dt>Non-custodial</dt>
+        <dd>The public scanner loads a public page. The in-VPC agent keeps infrastructure finding contents in your cloud.</dd>
+      </div>
+      <div>
+        <dt>Signed and deterministic</dt>
+        <dd>VPC-agent scans produce signed artifacts pinned to a rule-pack version. The public scan is an unsigned starting point.</dd>
+      </div>
+      <div>
+        <dt>Independently verifiable</dt>
+        <dd>Check any artifact with the <a href="https://github.com/jecertis/juro-verify" target="_blank" rel="noopener">open-source verifier</a>. No account, no callback to our server.</dd>
+      </div>
+    </dl>
+  </section>
+
+  <div style="margin-top:var(--s6)">
+<section class="faq-section" aria-labelledby="faq-heading">
   <h2 id="faq-heading" class="faq-heading">Quick answers</h2>
   <div class="faq-list">
     <details class="faq-item">
@@ -220,33 +227,34 @@
     </details>
   </div>
 </section>
+  </div>
 
-<section class="partners-section" id="partners" aria-labelledby="partners-heading" style="margin-top:var(--s7)">
-  <div class="partners-eyebrow">Partners</div>
-  <h2 class="partners-heading" id="partners-heading">Working with a DPO consultancy or CA firm?</h2>
-  <p class="partners-lede">Juro's signed evidence is built to sit inside an advisory engagement, not replace it. See how DPO consultancies, CA firms, and CISOs use Juro reports with their own clients.</p>
-  <a href="/partners" class="partners-link">See the partner program &rarr;</a>
-</section>
+  <section class="partners-plain" id="partners" aria-labelledby="partners-heading">
+    <h2 id="partners-heading">Working with a DPO consultancy or CA firm?</h2>
+    <p>Juro's signed evidence is built to sit inside an advisory engagement, not replace it. See how DPO consultancies, CA firms, and CISOs use Juro reports with their own clients.</p>
+    <p><a href="/partners">See the partner program</a></p>
+  </section>
+</div>
 </main>
 
 <footer class="site-footer-full">
   <div class="footer-cols">
     <div class="footer-brand-col">
       <div class="footer-logo">juro<span class="accent">compliant</span></div>
-      <p class="footer-brand-desc">Non-custodial scanning that produces evidence for DPDP, with SOC 2 readiness signals from the public footprint. Signed, deterministic, independently verifiable artifacts &mdash; not a badge.</p>
-    </div>
-    <div class="footer-link-col">
-      <div class="footer-col-heading">Product</div>
-      <a href="/dpdp/">DPDP website scanner</a>
-      <a href="/checklist">Self Assessment</a>
-      <a href="/dpdp-data-flow-mapper">AI Data Flow Mapper</a>
-      <a href="/dpdp-technical-evidence-handbook">DPDP Technical Evidence Handbook</a>
-      <a href="/install">Install</a>
+      <p class="footer-brand-desc">Non-custodial scanning that produces evidence for DPDP, with SOC 2 readiness signals from the public footprint. Signals to review, not a badge or an attestation.</p>
     </div>
     <div class="footer-link-col">
       <div class="footer-col-heading">Frameworks</div>
       <a href="/dpdp/">DPDP</a>
       <a href="/soc2/">SOC 2</a>
+    </div>
+    <div class="footer-link-col">
+      <div class="footer-col-heading">Product</div>
+      <a href="/pricing.html">Pricing</a>
+      <a href="/checklist">Self Assessment</a>
+      <a href="/dpdp-data-flow-mapper">AI Data Flow Mapper</a>
+      <a href="/dpdp-technical-evidence-handbook">DPDP Technical Evidence Handbook</a>
+      <a href="/install.html">Install</a>
     </div>
     <div class="footer-link-col">
       <div class="footer-col-heading">Company</div>
@@ -260,7 +268,7 @@
   </div>
   <div class="footer-bottom-bar">
     <span>&copy; 2026 Jurocompliant</span>
-    <p class="footer-dpiit">JeCertis Private Limited, the company behind Juro, is a <span class="footer-dpiit-name">DPIIT-recognised startup</span> &middot; DIPP267272</p>
+    <p class="footer-dpiit">JeCertis Private Limited, the company behind Juro, is a <span class="footer-dpiit-name">DPIIT-recognised startup</span> (DIPP267272).</p>
   </div>
 </footer>
 
