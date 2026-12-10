@@ -1,0 +1,5 @@
+Contact: mailto:help@jurocompliant.com
+Expires: 2027-12-10T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://jurocompliant.com/.well-known/security.txt
+Policy: https://jurocompliant.com/security.html

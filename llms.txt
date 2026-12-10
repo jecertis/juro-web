@@ -18,6 +18,7 @@ Jurocompliant is a non-custodial scanner that produces evidence. Its public webs
 - Blog: https://jurocompliant.com/blog/
 - Documentation: https://docs.jurocompliant.com/
 - Privacy: https://jurocompliant.com/privacy.html
+- Security: https://jurocompliant.com/security.html (how to report a vulnerability, scope, scanner data handling; contact in /.well-known/security.txt)
 - Contact: help@jurocompliant.com
 
 ## DPDP hub
