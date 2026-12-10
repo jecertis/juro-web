@@ -3,8 +3,8 @@
 // mirror /dpdp/ (BL-MKT-129). Every API string is written with textContent;
 // no API data is ever passed to innerHTML.
 // Output is counts and per-signal states only: no score, grade or verdict.
-// Download Report is ungated: /api/v1/leads validates source against a fixed
-// set that has no SOC 2 value.
+// Download Report is gated behind the same email modal as /dpdp/ (BL-MKT-130);
+// lead source is "soc2_report".
 (function beacon(){try{var base=(window.JURO_API_URL)||'http://localhost:3000';var q=new URLSearchParams(window.location.search);var payload={path:window.location.pathname,referrer:document.referrer||undefined,utm_source:q.get('utm_source')||undefined,utm_medium:q.get('utm_medium')||undefined,utm_campaign:q.get('utm_campaign')||undefined};fetch(base+'/api/v1/pageview',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),keepalive:true,mode:'cors',credentials:'omit'}).catch(function(){});}catch(_){}})();
 (function mobileNav(){
   var ham=document.getElementById('navHamburger');
@@ -227,7 +227,7 @@
     setTimeout(function(){cta.style.display='flex';},80+signals.length*160+500);
   }
 
-  /* ---- Download Report (same print/HTML path as /dpdp/, no email gate) ---- */
+  /* ---- Download Report (same print/HTML path as /dpdp/, email-gated) ---- */
   function buildPrintReport(){
     if(!current)return;
     $('prDomain').textContent=current.domain;
@@ -267,7 +267,7 @@
     });
     $('prDisclaimer').textContent=[current.scope,current.disclaimer,'JuroCompliant does not issue SOC 2 reports · jurocompliant.com · For authorised use only'].filter(Boolean).join(' · ');
   }
-  function downloadReport(){
+  function doDownload(){
     if(!current)return;
     document.querySelectorAll('#findingsList .finding-card').forEach(function(c){c.style.display='';});
     buildPrintReport();
@@ -281,6 +281,67 @@
     var a=document.createElement('a');a.href=url;a.download='juro-soc2-signals-'+domain+'-'+date+'.html';
     document.body.appendChild(a);a.click();document.body.removeChild(a);
     setTimeout(function(){URL.revokeObjectURL(url);},60000);
+  }
+
+  /* ---- Email gate (mirrors /dpdp/ emailModal; standalone, main.js not loaded) ---- */
+  var LEADS_CONSENT_VERSION='2026-04';
+  var EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  var modalOpener=null;
+  function submitLead(o){
+    var q=new URLSearchParams(window.location.search);
+    var payload={email:o.email,name:o.name||undefined,source:'soc2_report',consent_version:LEADS_CONSENT_VERSION,referrer:document.referrer||undefined,utm_source:q.get('utm_source')||undefined,utm_medium:q.get('utm_medium')||undefined,utm_campaign:q.get('utm_campaign')||undefined};
+    return fetch(API_BASE+'/api/v1/leads',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});
+  }
+  function setGateError(msg){var e=$('modalError');e.textContent=msg||'';e.style.display=msg?'block':'none';}
+  function resetGateButton(){var b=$('emailForm').querySelector('.modal-submit');b.disabled=false;b.textContent='Send me the report';}
+  function showGate(){
+    modalOpener=document.activeElement;
+    $('modalDomainLabel').textContent=(current&&current.domain)||'';
+    setGateError('');resetGateButton();
+    var f=$('emailForm');f.style.display='flex';f.style.flexDirection='column';
+    $('modalSuccess').style.display='none';
+    $('emailModal').style.display='flex';
+    $('modalName').focus();
+  }
+  function closeGate(){
+    $('emailModal').style.display='none';
+    if(modalOpener&&modalOpener.focus)modalOpener.focus();
+  }
+  function gateOpen(){return $('emailModal').style.display==='flex';}
+  $('emailModal').addEventListener('click',function(e){if(e.target===this)closeGate();});
+  $('modalDismiss').addEventListener('click',closeGate);
+  document.addEventListener('keydown',function(e){
+    if(!gateOpen())return;
+    if(e.key==='Escape'){closeGate();return;}
+    if(e.key==='Tab'){
+      var f=Array.from($('emailModal').querySelectorAll('input,button')).filter(function(n){return n.offsetParent!==null&&!n.disabled;});
+      if(!f.length)return;
+      var first=f[0],last=f[f.length-1];
+      if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+      else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+      else if(!$('emailModal').contains(document.activeElement)){e.preventDefault();first.focus();}
+    }
+  });
+  $('emailForm').addEventListener('submit',async function(e){
+    e.preventDefault();
+    var email=$('modalEmail').value.trim();
+    if(!EMAIL_RE.test(email)){setGateError('Enter a valid email address.');return;}
+    setGateError('');
+    var b=this.querySelector('.modal-submit');b.disabled=true;b.textContent='Sending...';
+    try{
+      var res=await submitLead({email:email,name:$('modalName').value.trim()});
+      if(res.ok){
+        localStorage.setItem('juro_email_provided','1');
+        this.style.display='none';$('modalSuccess').style.display='block';
+        doDownload();
+        setTimeout(function(){if(gateOpen())closeGate();},1800);
+      }else{setGateError('We could not save your email. Please try again.');resetGateButton();}
+    }catch(_){setGateError('We could not reach the server. Please try again.');resetGateButton();}
+  });
+  function downloadReport(){
+    if(!current)return;
+    if(!localStorage.getItem('juro_email_provided')){showGate();return;}
+    doDownload();
   }
   $('downloadBtn').addEventListener('click',downloadReport);
 

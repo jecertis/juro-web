@@ -325,6 +325,31 @@
   </section>
 </main>
 
+<div id="emailModal" class="modal-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="modalHeading">
+  <div class="modal-card">
+    <div class="modal-eyebrow">One more thing</div>
+    <h2 class="modal-title" id="modalHeading">Get your SOC 2 signals report</h2>
+    <p class="modal-sub">We'll email you the report for <strong id="modalDomainLabel"></strong> and send one follow-up. <a href="/privacy.html" target="_blank" style="color:var(--gray-700)">Privacy notice</a></p>
+    <form id="emailForm" class="modal-form">
+      <div class="modal-field">
+        <label for="modalName">Name <span class="field-opt">(optional)</span></label>
+        <input type="text" id="modalName" name="name" placeholder="Your name" autocomplete="name"/>
+      </div>
+      <div class="modal-field">
+        <label for="modalEmail">Work email <span class="field-req">*</span></label>
+        <input type="email" id="modalEmail" name="email" placeholder="you@company.com" required autocomplete="email"/>
+      </div>
+      <p id="modalError" class="modal-sub" role="alert" style="display:none;color:var(--red);margin:0;font-size:var(--text-sm)"></p>
+      <button type="submit" class="modal-submit">Send me the report</button>
+    </form>
+    <div id="modalSuccess" class="modal-success" style="display:none">
+      <div class="modal-success-tick">&#10003;</div>
+      Your report is downloading. We'll also email you a copy.
+    </div>
+    <button type="button" class="modal-dismiss" id="modalDismiss">No thanks</button>
+  </div>
+</div>
+
 <div id="noticeDialog" class="notice-overlay" role="alertdialog" aria-modal="true" aria-labelledby="noticeMessage">
   <div class="notice-card" id="noticeCard">
     <div class="notice-eyebrow" id="noticeEyebrow">Notice</div>

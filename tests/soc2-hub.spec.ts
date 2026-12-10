@@ -208,19 +208,92 @@ test.describe('/soc2/ hub', () => {
     expect(await page.evaluate(() => (window as any).__pwned)).toBeUndefined();
   });
 
-  test('S12: Download Report is ungated (no email modal, no leads call) and saves an HTML report', async ({ page, siteUrl }) => {
-    const leads: string[] = [];
-    page.on('request', (rq) => { if (/\/api\/v1\/leads/.test(rq.url())) leads.push(rq.url()); });
-    await mockScan(page, body(MIXED));
-    await page.goto(siteUrl + '/soc2/');
-    await scan(page);
-    await expect(page.locator('#findingsList .finding-card')).toHaveCount(10);
-    const [download] = await Promise.all([page.waitForEvent('download'), page.click('#downloadBtn')]);
-    expect(download.suggestedFilename()).toMatch(/^juro-soc2-signals-example\.com-\d{4}-\d{2}-\d{2}\.html$/);
-    await expect(page.locator('#emailModal')).toHaveCount(0);
-    await expect(page.locator('#prDomain')).toHaveText('example.com');
-    await expect(page.locator('#prFindingsList .pr-finding')).toHaveCount(10);
-    await expect(page.locator('.prh-scope')).toHaveText('SOC 2 readiness signals · Public footprint');
-    expect(leads).toEqual([]);
+  test.describe('Download Report email gate (BL-MKT-130)', () => {
+    async function ready(page: any, siteUrl: string, provided = false) {
+      if (provided) await page.addInitScript(() => localStorage.setItem('juro_email_provided', '1'));
+      await mockScan(page, body(MIXED));
+      await page.goto(siteUrl + '/soc2/');
+      await scan(page);
+      await expect(page.locator('#findingsList .finding-card')).toHaveCount(10);
+    }
+    const countDownloads = (page: any) => {
+      let n = 0;
+      page.on('download', () => n++);
+      return () => n;
+    };
+
+    test('S12a: first click opens the modal and no download fires', async ({ page, siteUrl }) => {
+      await ready(page, siteUrl);
+      const count = countDownloads(page);
+      await page.click('#downloadBtn');
+      await expect(page.locator('#emailModal')).toBeVisible();
+      await expect(page.locator('#modalHeading')).toHaveText('Get your SOC 2 signals report');
+      await expect(page.locator('#modalDomainLabel')).toHaveText('example.com');
+      await expect(page.locator('#emailModal')).toHaveAttribute('aria-modal', 'true');
+      await page.waitForTimeout(600);
+      expect(count()).toBe(0);
+    });
+
+    test('S12b: valid email POSTs source soc2_report then the download fires', async ({ page, siteUrl }) => {
+      await ready(page, siteUrl);
+      const posts: any[] = [];
+      await page.route('**/api/v1/leads', (r: any) => {
+        posts.push(r.request().postDataJSON());
+        r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
+      });
+      await page.click('#downloadBtn');
+      await page.fill('#modalEmail', 'test@example.com');
+      const [download] = await Promise.all([page.waitForEvent('download'), page.click('#emailForm .modal-submit')]);
+      expect(download.suggestedFilename()).toMatch(/^juro-soc2-signals-example\.com-\d{4}-\d{2}-\d{2}\.html$/);
+      expect(posts).toHaveLength(1);
+      expect(posts[0].source).toBe('soc2_report');
+      expect(posts[0].email).toBe('test@example.com');
+      expect(posts[0].consent_version).toBe('2026-04');
+      expect(await page.evaluate(() => localStorage.getItem('juro_email_provided'))).toBe('1');
+      await expect(page.locator('#prFindingsList .pr-finding')).toHaveCount(10);
+    });
+
+    test('S12b2: a non-200 from the leads API shows an inline error and does not download', async ({ page, siteUrl }) => {
+      await ready(page, siteUrl);
+      const count = countDownloads(page);
+      await page.route('**/api/v1/leads', (r: any) => r.fulfill({ status: 500, contentType: 'application/json', body: '{}' }));
+      await page.click('#downloadBtn');
+      await page.fill('#modalEmail', 'test@example.com');
+      await page.click('#emailForm .modal-submit');
+      await expect(page.locator('#modalError')).toBeVisible();
+      await page.waitForTimeout(400);
+      expect(count()).toBe(0);
+      expect(await page.evaluate(() => localStorage.getItem('juro_email_provided'))).toBeNull();
+    });
+
+    test('S12c: with juro_email_provided set the download fires with no modal', async ({ page, siteUrl }) => {
+      const leads: string[] = [];
+      page.on('request', (rq) => { if (/\/api\/v1\/leads/.test(rq.url())) leads.push(rq.url()); });
+      await ready(page, siteUrl, true);
+      const [download] = await Promise.all([page.waitForEvent('download'), page.click('#downloadBtn')]);
+      expect(download.suggestedFilename()).toMatch(/^juro-soc2-signals-example\.com-\d{4}-\d{2}-\d{2}\.html$/);
+      await expect(page.locator('#emailModal')).toBeHidden();
+      await expect(page.locator('.prh-scope')).toHaveText('SOC 2 readiness signals · Public footprint');
+      expect(leads).toEqual([]);
+    });
+
+    test('S12d: dismiss and Escape close the modal with no leads call and no download', async ({ page, siteUrl }) => {
+      const leads: string[] = [];
+      page.on('request', (rq) => { if (/\/api\/v1\/leads/.test(rq.url())) leads.push(rq.url()); });
+      await ready(page, siteUrl);
+      const count = countDownloads(page);
+      await page.click('#downloadBtn');
+      await expect(page.locator('#emailModal')).toBeVisible();
+      await page.click('#modalDismiss');
+      await expect(page.locator('#emailModal')).toBeHidden();
+      await page.click('#downloadBtn');
+      await expect(page.locator('#emailModal')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#emailModal')).toBeHidden();
+      await page.waitForTimeout(500);
+      expect(count()).toBe(0);
+      expect(leads).toEqual([]);
+      expect(await page.evaluate(() => localStorage.getItem('juro_email_provided'))).toBeNull();
+    });
   });
 });
