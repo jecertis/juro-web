@@ -146,3 +146,15 @@ a.cta-action-btn{display:inline-block;text-decoration:none;text-align:center}
 .pricing-page .pricing-heading{text-align:left;margin:0 0 var(--s5);max-width:22ch;font-size:clamp(28px,4vw,42px);line-height:var(--lh-tight)}
 .pricing-page .pricing-section{max-width:none}
 @media (max-width:760px){.col{padding:0 1.25rem}}
+/* ---- Homepage SOC 2 sample evidence rows (index.html) ---- */
+.soc2-list{list-style:none;display:flex;flex-direction:column;gap:var(--s2);margin:0;padding:0}
+.soc2-row{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.10);border-radius:var(--radius-lg);padding:var(--s3);display:flex;flex-direction:column;gap:8px}
+.soc2-row-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.soc2-label{font-weight:600;color:#fff;font-size:var(--text-base);flex:1 1 260px}
+.soc2-chip{font-family:var(--mono);font-size:var(--text-xs);font-weight:600;color:rgba(255,255,255,0.88);border:1px solid rgba(255,255,255,0.25);border-radius:99px;padding:2px 10px}
+.soc2-pill{font-family:var(--sans);font-size:var(--text-sm);font-weight:600;border-radius:99px;padding:3px 12px;border:1px solid}
+.soc2-pill.is-observed{color:#34D399;border-color:rgba(52,211,153,0.5);background:rgba(52,211,153,0.10)}
+.soc2-pill.is-not_observed{color:#FBBF24;border-color:rgba(251,191,36,0.5);background:rgba(251,191,36,0.10)}
+.soc2-pill.is-unknown{color:rgba(255,255,255,0.75);border-color:rgba(255,255,255,0.3);background:rgba(255,255,255,0.06)}
+.soc2-note{font-size:var(--text-sm);color:rgba(255,255,255,0.80);line-height:var(--lh-reading);max-width:80ch;margin:0}
+.soc2-note strong{color:#fff;font-weight:600}
