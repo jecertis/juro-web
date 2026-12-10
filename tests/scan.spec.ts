@@ -23,7 +23,7 @@ test.describe('A — pre-scan validation', () => {
     expect(mockApi.requests()).toHaveLength(0);
   });
 
-  test('A3: malformed URL → "Check the URL" notice, no API call', async ({ page, siteUrl, mockApi }) => {
+  test('A3: malformed URL → "Check the domain" notice, no API call', async ({ page, siteUrl, mockApi }) => {
     await page.goto(siteUrl + '/dpdp/');
     await page.locator('#urlInput').fill('not a domain');
     await page.locator('#consentBox').check();
