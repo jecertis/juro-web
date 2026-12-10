@@ -86,6 +86,7 @@ import { test, expect } from './fixtures';
 const PAGES = [
   { name: 'homepage', path: '/' },
   { name: 'dpdp-hub', path: '/dpdp/' },
+  { name: 'soc2-hub', path: '/soc2/' },
   { name: 'checklist', path: '/checklist.html' },
   { name: 'deploy-evergent', path: '/deploy-evergent.html' },
   { name: 'privacy', path: '/privacy.html' },
