@@ -54,7 +54,7 @@ test.describe('/soc2/ hub', () => {
     await expect(page.locator('[data-signal="csp"] .soc2-pill')).toHaveText('Not observed');
     await expect(page.locator('#soc2Results')).toContainText('SCOPE-TEXT');
     await expect(page.locator('#soc2Results')).toContainText('DISCLAIMER-TEXT');
-    await expect(page.locator('#soc2Results a[href^="mailto:help@jurocompliant.com?subject=SOC%202%20readiness"]')).toHaveAttribute('href', /example\.com/);
+    await expect(page.locator('#soc2Results a[href^="mailto:help@jurocompliant.com?subject=SOC%202%20readiness"]')).toHaveAttribute('href', /^mailto:help@jurocompliant\.com\?subject=SOC%202%20readiness[^&]*example\.com/);
   });
 
   test('S2: unknown state shows Could not check', async ({ page, siteUrl }) => {
