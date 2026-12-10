@@ -293,7 +293,7 @@
     return fetch(API_BASE+'/api/v1/leads',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});
   }
   function setGateError(msg){var e=$('modalError');e.textContent=msg||'';e.style.display=msg?'block':'none';}
-  function resetGateButton(){var b=$('emailForm').querySelector('.modal-submit');b.disabled=false;b.textContent='Send me the report';}
+  function resetGateButton(){var b=$('emailForm').querySelector('.modal-submit');b.disabled=false;b.textContent='Download report';}
   function showGate(){
     modalOpener=document.activeElement;
     $('modalDomainLabel').textContent=(current&&current.domain)||'';
