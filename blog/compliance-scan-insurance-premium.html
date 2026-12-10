@@ -99,7 +99,7 @@
       "name": "Which regulations does the scan cover?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "GDPR, India's DPDP Act (including DPDP Rules 2025 notified November 13, 2025), and DORA for companies serving EU financial entities."
+        "text": "India's DPDP Act (including the DPDP Rules 2025 notified 13 November 2025) and SOC 2 readiness signals. JuroCompliant does not scan for GDPR or DORA."
       }
     },
     {
@@ -107,7 +107,7 @@
       "name": "What is the difference between a posture scan and a compliance certification?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "A posture scan detects gaps and produces a signed, verifiable artefact. It does not certify compliance. Certification requires human assessors and a formal audit process."
+        "text": "A posture scan detects gaps and records dated findings. The in-cloud agent scan signs its output. It does not certify compliance. Certification requires human assessors and a formal audit process."
       }
     }
   ]
@@ -552,7 +552,7 @@
       </div>
     </section>
 
-    <p>Cyber underwriters price Indian SaaS policies. A compliance posture scan produces verifiable evidence of your GDPR, DPDP, and DORA configuration — and insurers are starting to use it to price risk more precisely. Our broker partner has indicated this can translate to 10–15% lower premiums at renewal.</p>
+    <p>Cyber underwriters price Indian SaaS policies. A compliance posture scan produces dated evidence of your DPDP and security configuration — and insurers are starting to use it to price risk more precisely. Our broker partner has indicated this can translate to 10–15% lower premiums at renewal.</p>
 
     <p>JeCertis (jurocompliant.com) is a compliance posture scanner — distinct from Juro (juro.com), which is a contract management tool.</p>
 
@@ -581,12 +581,12 @@
     <ul>
       <li><strong>Deterministic.</strong> The same target snapshot and the same rule pack produce identical output. There is no human judgment in the finding itself.</li>
       <li><strong>Signed.</strong> Output is cryptographically signed, and the signed artefact records a fingerprint hash that a broker or underwriter can independently verify without trusting JeCertis.</li>
-      <li><strong>Cited.</strong> Every finding references the exact regulation section it maps to. A finding is not "you have a privacy gap" — it is "your cookie consent implementation does not meet GDPR Art. 7 requirements, detected at [specific location]."</li>
+      <li><strong>Cited.</strong> Every finding references the exact regulation section it maps to. A finding is not "you have a privacy gap" — it is "your cookie consent implementation does not meet DPDP Act section 6 consent requirements, detected at [specific location]."</li>
     </ul>
 
     <p>This is independently verifiable evidence of posture — not a statement that the company is compliant. A clean scan means no gaps were detected in the scanned configuration at the time of the scan. It does not mean no gaps exist.</p>
 
-    <p>If you want to understand how the underlying scan approach handles DORA and DPDP in the same artefact, the <a href="/blog/dpdp-processor-guide">DPDP processor guide</a> covers the rule-pack design in more detail. Companies with DORA ICT risk obligations can also review <a href="/dora-soc2-gap">how the scanner maps DORA Art. 28 controls</a>.</p>
+    <p>The <a href="/blog/dpdp-processor-guide">DPDP processor guide</a> covers the rule-pack design in more detail. Companies with DORA ICT risk obligations can read <a href="/dora-soc2-gap">how DORA compares with SOC 2</a>; our scanners do not check DORA.</p>
 
     <h2>Can a clean scan actually lower your premium?</h2>
 
@@ -612,11 +612,11 @@
         </details>
         <details class="faq-item">
           <summary class="faq-question">Which regulations does the scan cover?</summary>
-          <div class="faq-answer"><p>GDPR, India's DPDP Act (including DPDP Rules 2025 notified November 13, 2025), and DORA for companies serving EU financial entities.</p></div>
+          <div class="faq-answer"><p>India's DPDP Act (including the DPDP Rules 2025 notified 13 November 2025) and SOC 2 readiness signals. JuroCompliant does not scan for GDPR or DORA.</p></div>
         </details>
         <details class="faq-item">
           <summary class="faq-question">What is the difference between a posture scan and a compliance certification?</summary>
-          <div class="faq-answer"><p>A posture scan detects gaps and produces a signed, verifiable artefact. It does not certify compliance. Certification requires human assessors and a formal audit process.</p></div>
+          <div class="faq-answer"><p>A posture scan detects gaps and records dated findings. The in-cloud agent scan signs its output. It does not certify compliance. Certification requires human assessors and a formal audit process.</p></div>
         </details>
       </div>
     </section>
@@ -657,7 +657,7 @@
     <div class="post-cta">
       <div class="post-cta-eyebrow">See where your gaps are now</div>
       <h3>Instant posture scan — no account required</h3>
-      <p>Juro scans your public-facing assets for GDPR, DPDP, and DORA gaps and produces a signed, verifiable artefact. It won't write your insurance application — but it will show you what's missing before your broker asks.</p>
+      <p>JuroCompliant checks your public website for DPDP signals and SOC 2 readiness signals. The public scan is an unsigned starting point; signed artefacts come from the in-cloud agent scan. It won't write your insurance application — but it will show you what's missing before your broker asks.</p>
       <a href="https://jurocompliant.com?utm_source=blog&utm_medium=organic&utm_campaign=compliance-scan-insurance-premium" class="post-cta-btn">Scan your site →</a>
     </div>
 
