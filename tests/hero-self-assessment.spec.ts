@@ -2,7 +2,7 @@ import { test, expect } from './fixtures';
 
 test.describe('Hero — two options (scan or self-assessment)', () => {
   test('nav link renamed to "Self Assessment →"', async ({ page, siteUrl }) => {
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     const navLink = page.locator('.header-right a.nav-link').filter({ hasText: 'Self Assessment' });
     await expect(navLink).toContainText('Self Assessment');
     await expect(navLink).not.toContainText('Gap Assessment');
@@ -10,14 +10,14 @@ test.describe('Hero — two options (scan or self-assessment)', () => {
   });
 
   test('hero shows "or" divider between the two options', async ({ page, siteUrl }) => {
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     const or = page.locator('#heroOr');
     await expect(or).toBeVisible();
     await expect(or).toHaveText(/or/i);
   });
 
   test('hero self-assessment card is visible and links to /checklist', async ({ page, siteUrl }) => {
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await expect(page.locator('#altOption')).toBeVisible();
     await expect(page.locator('#altOption .alt-option-title')).toContainText('self-assessment');
     const btn = page.locator('#altOptionBtn');
@@ -26,7 +26,7 @@ test.describe('Hero — two options (scan or self-assessment)', () => {
   });
 
   test('DOM order: scan input → consent → or → alt-option', async ({ page, siteUrl }) => {
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     const order = await page.evaluate(() => {
       const ids = ['urlInput', 'consentLabel', 'heroOr', 'altOption'];
       const positions = ids.map((id) => {
@@ -44,7 +44,7 @@ test.describe('Hero — two options (scan or self-assessment)', () => {
   });
 
   test('footer link also renamed to "Self Assessment"', async ({ page, siteUrl }) => {
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     const footerLink = page.locator('footer a[href="/checklist"]');
     await expect(footerLink).toContainText('Self Assessment');
     await expect(footerLink).not.toContainText('Gap Assessment');

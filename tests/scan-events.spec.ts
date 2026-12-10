@@ -13,7 +13,7 @@ test.describe('scan-event beacon', () => {
   test('SE1: scan_started fires when a valid scan is submitted', async ({ page, siteUrl, mockApi }) => {
     mockApi.respondWith(SAMPLE_FINDINGS_RESPONSE);
     await page.addInitScript(() => localStorage.setItem('juro_email_provided', '1'));
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.locator('#urlInput').fill('example.com');
     await page.locator('#consentBox').check();
     await page.locator('#scanBtn').click();
@@ -27,7 +27,7 @@ test.describe('scan-event beacon', () => {
   test('SE2: scan_success fires with finding count when scan returns findings', async ({ page, siteUrl, mockApi }) => {
     mockApi.respondWith(SAMPLE_FINDINGS_RESPONSE);
     await page.addInitScript(() => localStorage.setItem('juro_email_provided', '1'));
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.locator('#urlInput').fill('example.com');
     await page.locator('#consentBox').check();
     await page.locator('#scanBtn').click();
@@ -42,7 +42,7 @@ test.describe('scan-event beacon', () => {
   test('SE3: zero_findings fires when scan returns empty findings', async ({ page, siteUrl, mockApi }) => {
     mockApi.respondWith(EMPTY_FINDINGS_RESPONSE);
     await page.addInitScript(() => localStorage.setItem('juro_email_provided', '1'));
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.locator('#urlInput').fill('example.com');
     await page.locator('#consentBox').check();
     await page.locator('#scanBtn').click();
@@ -53,7 +53,7 @@ test.describe('scan-event beacon', () => {
   });
 
   test('SE4: validation_failed (invalid_domain) fires for a bad URL', async ({ page, siteUrl, mockApi }) => {
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.locator('#urlInput').fill('not a domain!!');
     await page.locator('#consentBox').check();
     await page.locator('#scanBtn').click();
@@ -70,7 +70,7 @@ test.describe('scan-event beacon', () => {
   });
 
   test('SE5: validation_failed (no_consent) fires when consent unchecked', async ({ page, siteUrl, mockApi }) => {
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.locator('#urlInput').fill('example.com');
     // consent box deliberately left unchecked
     await page.locator('#scanBtn').click();
@@ -89,7 +89,7 @@ test.describe('scan-event beacon', () => {
       localStorage.setItem('juro_has_scanned', '1');
       // juro_email_provided intentionally NOT set
     });
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.locator('#urlInput').fill('example.com');
     await page.locator('#consentBox').check();
     await page.locator('#scanBtn').click();
@@ -104,7 +104,7 @@ test.describe('scan-event beacon', () => {
   test('SE7: api_error fires when the scan API returns an error', async ({ page, siteUrl, mockApi }) => {
     mockApi.respondError(500, JSON.stringify({ error: 'internal server error' }));
     await page.addInitScript(() => localStorage.setItem('juro_email_provided', '1'));
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.locator('#urlInput').fill('example.com');
     await page.locator('#consentBox').check();
     await page.locator('#scanBtn').click();
@@ -119,7 +119,7 @@ test.describe('scan-event beacon', () => {
   test('SE8: api_error fires with connection_failed on network failure', async ({ page, siteUrl, mockApi }) => {
     mockApi.fail();
     await page.addInitScript(() => localStorage.setItem('juro_email_provided', '1'));
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.locator('#urlInput').fill('example.com');
     await page.locator('#consentBox').check();
     await page.locator('#scanBtn').click();
@@ -137,7 +137,7 @@ test.describe('scan-event beacon', () => {
 test.describe('client-error beacon', () => {
 
   test('CE1: window.onerror triggers a client-error beacon', async ({ page, siteUrl, mockApi }) => {
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     // Trigger a synthetic JS error after the page + main.js have loaded
     await page.evaluate(() => {
       window.onerror('Test error message', 'https://jurocompliant.com/js/main.js', 10, 5, new Error('Test error message'));
@@ -153,7 +153,7 @@ test.describe('client-error beacon', () => {
   });
 
   test('CE2: unhandledrejection triggers a client-error beacon', async ({ page, siteUrl, mockApi }) => {
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.evaluate(() => {
       window.dispatchEvent(
         Object.assign(new Event('unhandledrejection'), {

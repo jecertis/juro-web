@@ -2,7 +2,7 @@ import { test, expect, SAMPLE_FINDINGS_RESPONSE, EMPTY_FINDINGS_RESPONSE, makeCa
 
 test.describe('A — pre-scan validation', () => {
   test('A1: click Scan without consent → themed notice, no API call', async ({ page, siteUrl, mockApi }) => {
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.locator('#urlInput').fill('kapiva.in');
     // consent NOT checked
     await page.locator('#scanBtn').click();
@@ -14,7 +14,7 @@ test.describe('A — pre-scan validation', () => {
   });
 
   test('A2: empty URL → silent no-op, no notice, no API call', async ({ page, siteUrl, mockApi }) => {
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.locator('#consentBox').check();
     // urlInput intentionally left empty
     await page.locator('#scanBtn').click();
@@ -24,7 +24,7 @@ test.describe('A — pre-scan validation', () => {
   });
 
   test('A3: malformed URL → "Check the URL" notice, no API call', async ({ page, siteUrl, mockApi }) => {
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.locator('#urlInput').fill('not a domain');
     await page.locator('#consentBox').check();
     await page.locator('#scanBtn').click();
@@ -39,7 +39,7 @@ test.describe('A — pre-scan validation', () => {
     mockApi.respondWith(SAMPLE_FINDINGS_RESPONSE);
     await page.addInitScript(() => localStorage.setItem('juro_email_provided', '1'));
 
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.locator('#urlInput').fill('https://example.com/');
     await page.locator('#consentBox').check();
     await page.locator('#scanBtn').click();
@@ -52,7 +52,7 @@ test.describe('A — pre-scan validation', () => {
   });
 
   test('A5: validator helpers exposed via window.__juroScanHelpers', async ({ page, siteUrl }) => {
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     const verdicts = await page.evaluate(() => {
       const h = (window as any).__juroScanHelpers;
       return {
@@ -82,7 +82,7 @@ test.describe('B — scan happy path', () => {
     mockApi.respondWith(SAMPLE_FINDINGS_RESPONSE);
     await page.addInitScript(() => localStorage.setItem('juro_email_provided', '1'));
 
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.locator('#urlInput').fill('example.com');
     await page.locator('#consentBox').check();
 
@@ -108,7 +108,7 @@ test.describe('B — scan happy path', () => {
     mockApi.respondWith(SAMPLE_FINDINGS_RESPONSE);
     await page.addInitScript(() => localStorage.setItem('juro_email_provided', '1'));
 
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.locator('#urlInput').fill('example.com');
     await page.locator('#consentBox').check();
     await page.locator('#scanBtn').click();
@@ -129,7 +129,7 @@ test.describe('B — scan happy path', () => {
     mockApi.respondWith(makeCachedResponse(7));
     await page.addInitScript(() => localStorage.setItem('juro_email_provided', '1'));
 
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.locator('#urlInput').fill('example.com');
     await page.locator('#consentBox').check();
     await page.locator('#scanBtn').click();
@@ -141,7 +141,7 @@ test.describe('B — scan happy path', () => {
   });
 
   test('B8: formatScannedAgo helper covers boundary buckets', async ({ page, siteUrl }) => {
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     const labels = await page.evaluate(() => {
       const h = (window as any).__juroScanHelpers;
       // Anchor "now" so the test is deterministic across runs.
@@ -177,7 +177,7 @@ test.describe('B — scan happy path', () => {
     mockApi.respondWith(EMPTY_FINDINGS_RESPONSE);
     // Do NOT pre-mark email provided — this test asserts the modal still doesn't open.
 
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.locator('#urlInput').fill('abhyaas.org');
     await page.locator('#consentBox').check();
     await page.locator('#scanBtn').click();
@@ -198,7 +198,7 @@ test.describe('C — scan errors', () => {
     mockApi.respondWith({ error: 'Scan target unreachable' });
     await page.addInitScript(() => localStorage.setItem('juro_email_provided', '1'));
 
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.locator('#urlInput').fill('example.com');
     await page.locator('#consentBox').check();
     await page.locator('#scanBtn').click();
@@ -215,7 +215,7 @@ test.describe('C — scan errors', () => {
     mockApi.fail();
     await page.addInitScript(() => localStorage.setItem('juro_email_provided', '1'));
 
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.locator('#urlInput').fill('example.com');
     await page.locator('#consentBox').check();
     await page.locator('#scanBtn').click();
@@ -231,7 +231,7 @@ test.describe('C — scan errors', () => {
 
 test.describe('H — progress and stakes-strip DOM order', () => {
   test('H31: scanModal appears before stakesStrip in DOM', async ({ page, siteUrl }) => {
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     const order = await page.evaluate(() => {
       const m = document.getElementById('scanModal');
       const s = document.getElementById('stakesStrip');
@@ -242,7 +242,7 @@ test.describe('H — progress and stakes-strip DOM order', () => {
   });
 
   test('H29: stakes-strip visible on initial page load', async ({ page, siteUrl }) => {
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await expect(page.locator('#stakesStrip')).toBeVisible();
     await expect(page.locator('#scanModal')).not.toHaveClass(/is-open/);
   });

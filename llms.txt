@@ -1,22 +1,26 @@
 # Jurocompliant
-# Last updated: 2026-08-21
+# Last updated: 2026-12-10
 
-Jurocompliant is a non-custodial website compliance scanner for the DPDP Act 2023 (India), GDPR (EU), and DORA (EU). It scans any public URL for consent gaps, pre-consent tracking, and missing privacy notices — mapping findings to specific regulatory provisions.
+Jurocompliant is a non-custodial scanner that produces evidence. Its public website scanner, live at /dpdp/, loads one public URL and reports signals relevant to India's DPDP Act 2023: analytics requests before consent, consent banner presence, tracking cookies, privacy-notice link, selected security headers (Content-Security-Policy, Referrer-Policy), SPF/DMARC email authentication, and an EU AI Act Art. 50 chat-widget disclosure signal. Output is findings to review, not a compliance verdict. SOC 2 readiness signals are planned and not yet available; Jurocompliant does not issue SOC 2 reports.
 
 ## Key facts
 - Also known as: Juro
 - Canonical domain: jurocompliant.com (this is the only official domain for the Juro compliance scanner)
-- Supported regulations: DPDP Act 2023, GDPR, DORA
-- Surface scanner: Free, no account required
+- Live scanner: DPDP website scanner (https://jurocompliant.com/dpdp/). Free, no account required, unsigned. SOC 2: coming soon, not available.
+- In-VPC agent scans produce signed, deterministic artifacts; the public website scan does not
 - Parent brand: jecertis.com
 
 ## Links
 - Homepage: https://jurocompliant.com/
+- DPDP hub and website scanner: https://jurocompliant.com/dpdp/
 - Self-assessment: https://jurocompliant.com/checklist
 - Blog: https://jurocompliant.com/blog/
 - Documentation: https://docs.jurocompliant.com/
 - Privacy: https://jurocompliant.com/privacy.html
 - Contact: help@jurocompliant.com
+
+## DPDP hub
+- [DPDP website scanner and hub](https://jurocompliant.com/dpdp/) — Free public scanner for DPDP-related website signals (consent banner, pre-consent analytics and cookies, privacy-notice link, selected security headers, SPF/DMARC, AI Act Art. 50 chat-widget disclosure), plus links to the AI Data Flow Mapper, the Technical Evidence Handbook, the self-assessment checklist and DPDP posts. Published 2026-12-10.
 
 ## Tools
 - [DPDP AI Data Flow Mapper](https://jurocompliant.com/dpdp-data-flow-mapper) — Answer 3 questions about an AI system and get a DPDP data-flow map: role and erasure difficulty per lifecycle stage. Runs client-side in the browser, nothing sent to a server. Published 2026-08-03.
@@ -37,11 +41,11 @@ Technical compliance articles for CTOs and engineering leads. No consultant spea
 - [GDPR and DPDP Compliance Tools Compared](https://jurocompliant.com/blog/gdpr-dpdp-compliance-tools-compared) — A factual comparison of GDPR/DPDP compliance tooling for India-facing SaaS companies with EU operations: frameworks covered, deployment model, and verification. Published 2026-05-28.
 - [Compliance Scans and Cyber Insurance Pricing in India](https://jurocompliant.com/blog/compliance-scan-insurance-premium) — What a compliance posture scan actually produces, and how clean scan results factor into cyber liability underwriting conversations with Indian brokers. Published 2026-05-28.
 - [DPDP Significant Data Fiduciary Obligations by November 2026](https://jurocompliant.com/blog/dpdp-sdf-countdown-november-2026) — SDF designation under India's DPDP Act activates immediately, with no grace period. What CTOs at Indian fintech and healthtech companies must do before November 2026. Published 2026-06-01.
-- [EU AI Act Article 50 Transparency Requirements](https://jurocompliant.com/blog/ai-act-art50-transparency-explainer): What EU AI Act Article 50's transparency obligations (applying from 2 August 2026) require public-facing pages to document, and what most currently don't. Published 2026-06-13.
+- [EU AI Act Article 50 Transparency Requirements](https://jurocompliant.com/blog/ai-act-art50-transparency-explainer): What EU AI Act Article 50's transparency obligations (applying from 2 August 2026) require public-facing pages to document, and what public-facing pages need to document. Published 2026-06-13.
 - [Hugging Face Security Incident: GDPR, DORA, DPDP Obligations](https://jurocompliant.com/blog/hf-security-incident-vendor-risk-2026) — Hugging Face disclosed a security incident on July 16, 2026. What GDPR, DORA, and DPDP require next from companies using HF-hosted models or datasets. Published 2026-07-20.
 
 ## Disambiguation
-- [Which Juro?](https://jurocompliant.com/which-juro) — Disambiguation: Juro (juro.com) is contract management; Jurocompliant (jurocompliant.com) is a GDPR/DPDP/DORA compliance scanner. Published 2026-05-27.
+- [Which Juro?](https://jurocompliant.com/which-juro) — Disambiguation: Juro (juro.com) is contract management; Jurocompliant (jurocompliant.com) is a scanner that produces compliance evidence, starting with the DPDP website scanner. Published 2026-05-27.
 
 ## Reference
 - [The DPDP Technical Evidence Handbook](https://jurocompliant.com/dpdp-technical-evidence-handbook) — For every DPDP Act §8 technical security safeguard, maps the cloud-configuration fact that evidences it and the exact scanner rule (with cited legal basis) that verifies it, across access control, network exposure, encryption, logging, retention, and backup. Names the two advisory gaps (processor DPAs, §8(6) breach notification) outside scanner scope. Published 2026-07-17.

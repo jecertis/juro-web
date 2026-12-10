@@ -2,7 +2,7 @@ import { test, expect, SAMPLE_FINDINGS_RESPONSE } from './fixtures';
 
 test.describe('helpers — pure', () => {
   test('isPersonalMailProvider recognises common providers', async ({ page, siteUrl }) => {
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     const results = await page.evaluate(() => {
       const h = (window as any).__juroEmailHelpers;
       return {
@@ -19,7 +19,7 @@ test.describe('helpers — pure', () => {
   });
 
   test('shouldWarnAboutEmail: warns iff personal AND mismatched domain', async ({ page, siteUrl }) => {
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     const r = await page.evaluate(() => {
       const h = (window as any).__juroEmailHelpers;
       return {
@@ -43,7 +43,7 @@ test.describe('helpers — pure', () => {
 test.describe('G — email-capture modal (post-scan)', () => {
   test.beforeEach(async ({ page, siteUrl, mockApi }) => {
     mockApi.respondWith(SAMPLE_FINDINGS_RESPONSE);
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.locator('#urlInput').fill('example.com');
     await page.locator('#consentBox').check();
     await page.locator('#scanBtn').click();
@@ -117,7 +117,7 @@ test.describe('G — email-capture modal (post-scan)', () => {
 test.describe('D-11 — gate modal soft-notice', () => {
   test('D-11a: personal email in gate → soft notice, scan not yet run', async ({ page, siteUrl, mockApi }) => {
     await page.addInitScript(() => localStorage.setItem('juro_has_scanned', '1'));
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.locator('#urlInput').fill('example.com');
     await page.locator('#consentBox').check();
     await page.locator('#scanBtn').click();
@@ -134,7 +134,7 @@ test.describe('D-11 — gate modal soft-notice', () => {
   test('D-11: matched work email in gate → scan begins', async ({ page, siteUrl, mockApi }) => {
     mockApi.respondWith(SAMPLE_FINDINGS_RESPONSE);
     await page.addInitScript(() => localStorage.setItem('juro_has_scanned', '1'));
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.locator('#urlInput').fill('example.com');
     await page.locator('#consentBox').check();
     await page.locator('#scanBtn').click();
@@ -150,7 +150,7 @@ test.describe('D-11 — gate modal soft-notice', () => {
 test.describe('H — lead submission POST body', () => {
   test('H30: post-scan modal submit posts email/source/consent_version with utm_* from query string', async ({ page, siteUrl, mockApi }) => {
     mockApi.respondWith(SAMPLE_FINDINGS_RESPONSE);
-    await page.goto(`${siteUrl}/?utm_source=hn&utm_medium=post&utm_campaign=launch-week`);
+    await page.goto(`${siteUrl}/dpdp/?utm_source=hn&utm_medium=post&utm_campaign=launch-week`);
     await page.locator('#urlInput').fill('example.com');
     await page.locator('#consentBox').check();
     await page.locator('#scanBtn').click();
@@ -177,7 +177,7 @@ test.describe('H — lead submission POST body', () => {
   test('H31: pre-scan gate submit posts email/source=homepage/consent_version', async ({ page, siteUrl, mockApi }) => {
     mockApi.respondWith(SAMPLE_FINDINGS_RESPONSE);
     await page.addInitScript(() => localStorage.setItem('juro_has_scanned', '1'));
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.locator('#urlInput').fill('example.com');
     await page.locator('#consentBox').check();
     await page.locator('#scanBtn').click();
@@ -198,7 +198,7 @@ test.describe('H — lead submission POST body', () => {
 
   test('H32: soft-notice path does not post a lead (no body leaks during warn)', async ({ page, siteUrl, mockApi }) => {
     mockApi.respondWith(SAMPLE_FINDINGS_RESPONSE);
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.locator('#urlInput').fill('example.com');
     await page.locator('#consentBox').check();
     await page.locator('#scanBtn').click();

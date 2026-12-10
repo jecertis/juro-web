@@ -38,7 +38,7 @@ test.describe('triage citation rendering', () => {
     });
     await page.addInitScript(() => localStorage.setItem('juro_email_provided', '1'));
 
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.locator('#urlInput').fill('example.com');
     await page.locator('#consentBox').check();
     await page.locator('#scanBtn').click();
@@ -71,7 +71,7 @@ test.describe('triage citation rendering', () => {
   });
 
   test('T2: isRawRuleId helper classifies raw IDs vs citations', async ({ page, siteUrl }) => {
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     const verdicts = await page.evaluate(() => {
       const h = (window as any).__juroTriageHelpers;
       return {
@@ -99,7 +99,7 @@ test.describe('triage pending chip', () => {
     mockApi.respondWith({ ...SAMPLE_FINDINGS_RESPONSE, triage_pending: true });
     await page.addInitScript(() => localStorage.setItem('juro_email_provided', '1'));
 
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.locator('#urlInput').fill('example.com');
     await page.locator('#consentBox').check();
     await page.locator('#scanBtn').click();
@@ -113,7 +113,7 @@ test.describe('triage pending chip', () => {
     mockApi.respondWith(SAMPLE_FINDINGS_RESPONSE); // no triage_pending field at all
     await page.addInitScript(() => localStorage.setItem('juro_email_provided', '1'));
 
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.locator('#urlInput').fill('example.com');
     await page.locator('#consentBox').check();
     await page.locator('#scanBtn').click();
@@ -126,7 +126,7 @@ test.describe('triage pending chip', () => {
     mockApi.respondWith({ ...SAMPLE_FINDINGS_RESPONSE, triage_pending: false });
     await page.addInitScript(() => localStorage.setItem('juro_email_provided', '1'));
 
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.locator('#urlInput').fill('example.com');
     await page.locator('#consentBox').check();
     await page.locator('#scanBtn').click();
@@ -152,7 +152,7 @@ test.describe('triage poll-until-done loop', () => {
       ],
     });
 
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.locator('#urlInput').fill('example.com');
     await page.locator('#consentBox').check();
     await page.locator('#scanBtn').click();
@@ -207,7 +207,7 @@ test.describe('triage poll-until-done loop', () => {
       ],
     });
 
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.locator('#urlInput').fill('example.com');
     await page.locator('#consentBox').check();
     await page.locator('#scanBtn').click();
@@ -249,7 +249,7 @@ test.describe('triage poll-until-done loop', () => {
       ],
     });
 
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.locator('#urlInput').fill('example.com');
     await page.locator('#consentBox').check();
     await page.locator('#scanBtn').click();

@@ -2,7 +2,7 @@ import { test, expect, SAMPLE_FINDINGS_RESPONSE } from './fixtures';
 
 async function runScan(page: any, siteUrl: string, mockApi: any) {
   mockApi.respondWith(SAMPLE_FINDINGS_RESPONSE);
-  await page.goto(siteUrl);
+  await page.goto(siteUrl + '/dpdp/');
   await page.fill('#urlInput', 'example.com');
   await page.check('#consentBox');
   await page.click('#scanBtn');
@@ -20,7 +20,7 @@ test.describe('PDF download — email already provided', () => {
   });
 
   test('D1: download button not visible before any scan', async ({ page, siteUrl }) => {
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await expect(page.locator('#scanTargetBar')).not.toBeVisible();
     await expect(page.locator('.download-pdf-btn')).not.toBeVisible();
   });

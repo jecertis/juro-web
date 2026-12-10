@@ -19,7 +19,7 @@ test.describe('Posture Score panel', () => {
     mockApi,
   }) => {
     mockApi.respondWith(SAMPLE_FINDINGS_RESPONSE);
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.fill('#urlInput', 'example.com');
     await page.check('#consentBox');
     await page.click('#scanBtn');
@@ -43,7 +43,7 @@ test.describe('Posture Score panel', () => {
 
   test('applies ps-fail class when score < 50', async ({ page, siteUrl, mockApi }) => {
     mockApi.respondWith(SAMPLE_FINDINGS_RESPONSE); // score: 20
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.fill('#urlInput', 'example.com');
     await page.check('#consentBox');
     await page.click('#scanBtn');
@@ -52,7 +52,7 @@ test.describe('Posture Score panel', () => {
 
   test('applies ps-pass class when score >= 80', async ({ page, siteUrl, mockApi }) => {
     mockApi.respondWith(EMPTY_FINDINGS_RESPONSE); // score: 100
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.fill('#urlInput', 'abhyaas.org');
     await page.check('#consentBox');
     await page.click('#scanBtn');
@@ -68,7 +68,7 @@ test.describe('Posture Score panel', () => {
       ...SAMPLE_FINDINGS_RESPONSE,
       posture_score: null,
     });
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.fill('#urlInput', 'example.com');
     await page.check('#consentBox');
     await page.click('#scanBtn');
@@ -88,7 +88,7 @@ test.describe('Posture Score panel', () => {
   }) => {
     const { posture_score: _ignored, ...legacy } = SAMPLE_FINDINGS_RESPONSE;
     mockApi.respondWith(legacy);
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.fill('#urlInput', 'example.com');
     await page.check('#consentBox');
     await page.click('#scanBtn');
