@@ -71,7 +71,7 @@ test.describe('/soc2/ hub', () => {
     await expect(page.locator('#soc2Scope')).toContainText('DISCLAIMER-TEXT');
     await expect(page.locator('#soc2Scope')).toContainText('juro-soc2-web-signals@1.0.0');
     await expect(page.locator('#emptyState')).toBeHidden();
-    await expect(page.locator('#ctaBtn')).toHaveAttribute('href', /^mailto:help@jurocompliant\.com\?subject=SOC%202%20readiness[^&]*example\.com/);
+    await expect(page.locator('#ctaBtn')).toHaveAttribute('href', /^mailto:help@jurocompliant\.com\?subject=Audit-ready[^&]*example\.com/);
     await expect(page.locator('#ctaBlock')).toBeVisible();
   });
 
@@ -227,7 +227,7 @@ test.describe('/soc2/ hub', () => {
       const count = countDownloads(page);
       await page.click('#downloadBtn');
       await expect(page.locator('#emailModal')).toBeVisible();
-      await expect(page.locator('#modalHeading')).toHaveText('Get your SOC 2 signals report');
+      await expect(page.locator('#modalHeading')).toHaveText('Get your trust report');
       await expect(page.locator('#modalDomainLabel')).toHaveText('example.com');
       await expect(page.locator('#emailModal')).toHaveAttribute('aria-modal', 'true');
       await page.waitForTimeout(600);

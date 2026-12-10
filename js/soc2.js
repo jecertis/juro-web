@@ -234,7 +234,7 @@
     if(s.rule_pack_id)meta.push('Rule pack '+s.rule_pack_id);
     if(s.scanned_at)meta.push('Scanned '+s.scanned_at);
     if(meta.length)scope.appendChild(el('p','soc2-meta',meta.join(' · ')));
-    $('ctaBtn').setAttribute('href','mailto:help@jurocompliant.com?subject='+encodeURIComponent('SOC 2 readiness: '+domain));
+    $('ctaBtn').setAttribute('href','mailto:help@jurocompliant.com?subject='+encodeURIComponent('Audit-ready: '+domain));
     var cta=$('ctaBlock');cta.style.display='none';
     setTimeout(function(){cta.style.display='flex';},80+signals.length*160+500);
   }
@@ -287,7 +287,7 @@
     var date=new Date().toISOString().slice(0,10);
     var printCss='';
     try{Array.from(document.styleSheets).forEach(function(sheet){try{Array.from(sheet.cssRules).forEach(function(rule){if(rule instanceof CSSMediaRule&&rule.conditionText==='print'){Array.from(rule.cssRules).forEach(function(r){printCss+=r.cssText+'\n';});}});}catch(_){}});}catch(_){}
-    var html='<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<title>Juro SOC 2 Signals Report - '+domain+'</title>\n<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">\n<style>\nbody{margin:0;background:#fff}\n#printReport{display:block!important;font-family:\'IBM Plex Sans\',sans-serif;font-size:10.5pt;line-height:1.55;color:#0A0A0A;background:#fff}\n'+printCss+'\n</style>\n</head>\n<body>\n'+$('printReport').outerHTML+'\n</body>\n</html>';
+    var html='<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<title>Juro Trust Report - '+domain+'</title>\n<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">\n<style>\nbody{margin:0;background:#fff}\n#printReport{display:block!important;font-family:\'IBM Plex Sans\',sans-serif;font-size:10.5pt;line-height:1.55;color:#0A0A0A;background:#fff}\n'+printCss+'\n</style>\n</head>\n<body>\n'+$('printReport').outerHTML+'\n</body>\n</html>';
     var blob=new Blob([html],{type:'text/html;charset=utf-8'});
     var url=URL.createObjectURL(blob);
     var a=document.createElement('a');a.href=url;a.download='juro-soc2-signals-'+domain+'-'+date+'.html';
@@ -305,7 +305,7 @@
     return fetch(API_BASE+'/api/v1/leads',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});
   }
   function setGateError(msg){var e=$('modalError');e.textContent=msg||'';e.style.display=msg?'block':'none';}
-  function resetGateButton(){var b=$('emailForm').querySelector('.modal-submit');b.disabled=false;b.textContent='Download report';}
+  function resetGateButton(){var b=$('emailForm').querySelector('.modal-submit');b.disabled=false;b.textContent='Download trust report';}
   function showGate(){
     modalOpener=document.activeElement;
     $('modalDomainLabel').textContent=(current&&current.domain)||'';

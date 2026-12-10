@@ -1,12 +1,14 @@
 # Jurocompliant
 # Last updated: 2026-12-10
 
+Positioning: Trust, audited. JuroCompliant audits the trust a company asks customers to give, using evidence anyone can check.
+
 Jurocompliant is a non-custodial scanner that produces evidence. Its public website scanner, live at /dpdp/, loads one public URL and reports signals relevant to India's DPDP Act 2023: analytics requests before consent, consent banner presence, tracking cookies, privacy-notice link, selected security headers (Content-Security-Policy, Referrer-Policy), SPF/DMARC email authentication, and an EU AI Act Art. 50 chat-widget disclosure signal. Output is findings to review, not a compliance verdict. Its SOC 2 readiness scanner, live at /soc2/, reads ten externally observable signals from a domain's public footprint and maps each to a Trust Services Criterion. Output is signals to review, not an attestation. Jurocompliant does not issue SOC 2 reports; a SOC 2 report is issued by an independent licensed CPA firm.
 
 ## Key facts
 - Also known as: Juro
 - Canonical domain: jurocompliant.com (this is the only official domain for the Juro compliance scanner)
-- Live scanner: DPDP website scanner (https://jurocompliant.com/dpdp/). Free, no account required, unsigned. SOC 2 readiness signals scanner (https://jurocompliant.com/soc2/): ten public-footprint signals, no score or verdict, not an attestation.
+- Live scanner: DPDP website scanner (https://jurocompliant.com/dpdp/). No account required, unsigned. SOC 2 readiness signals scanner (https://jurocompliant.com/soc2/): ten public-footprint signals, no score or verdict, not an attestation.
 - In-VPC agent scans produce signed, deterministic artifacts; the public website scan does not
 - Parent brand: jecertis.com
 
@@ -23,7 +25,7 @@ Jurocompliant is a non-custodial scanner that produces evidence. Its public webs
 - Contact: help@jurocompliant.com
 
 ## DPDP hub
-- [DPDP website scanner and hub](https://jurocompliant.com/dpdp/) — Free public scanner for DPDP-related website signals (consent banner, pre-consent analytics and cookies, privacy-notice link, selected security headers, SPF/DMARC, AI Act Art. 50 chat-widget disclosure), plus links to the AI Data Flow Mapper, the Technical Evidence Handbook, the self-assessment checklist and DPDP posts. Published 2026-12-10.
+- [DPDP website scanner and hub](https://jurocompliant.com/dpdp/) — Public scanner for DPDP-related website signals (consent banner, pre-consent analytics and cookies, privacy-notice link, selected security headers, SPF/DMARC, AI Act Art. 50 chat-widget disclosure), plus links to the AI Data Flow Mapper, the Technical Evidence Handbook, the self-assessment checklist and DPDP posts. Published 2026-12-10.
 
 ## Tools
 - [DPDP AI Data Flow Mapper](https://jurocompliant.com/dpdp-data-flow-mapper) — Answer 3 questions about an AI system and get a DPDP data-flow map: role and erasure difficulty per lifecycle stage. Runs client-side in the browser, nothing sent to a server. Published 2026-08-03.

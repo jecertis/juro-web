@@ -9,9 +9,9 @@ test.describe('home — two-choice entry', () => {
     await page.goto(siteUrl + '/');
     await expect(page.locator('a.choice')).toHaveCount(2);
     await expect(page.locator('a.choice').nth(0)).toHaveAttribute('href', '/dpdp/');
-    await expect(page.locator('a.choice').nth(0)).toContainText('Scan a website for DPDP signals');
+    await expect(page.locator('a.choice').nth(0)).toContainText('Audit your DPDP trust');
     await expect(page.locator('a.choice').nth(1)).toHaveAttribute('href', '/soc2/');
-    await expect(page.locator('a.choice').nth(1)).toContainText('Check SOC 2 readiness signals');
+    await expect(page.locator('a.choice').nth(1)).toContainText('Check your SOC 2 trust');
   });
 
   test('HD2: SOC 2 choice keeps the CPA disclaimer, shows no price, no coming-soon pill', async ({ page, siteUrl }) => {

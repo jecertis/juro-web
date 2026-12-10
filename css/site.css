@@ -50,6 +50,9 @@ input[type="checkbox"]:focus-visible{outline-offset:2px}
 .choice:hover{border-color:var(--yellow);background:rgba(255,255,255,0.06)}
 .choice-title{font-size:var(--text-xl);font-weight:600;letter-spacing:var(--ls-display);line-height:1.15}
 .choice-desc{font-size:var(--text-base);color:rgba(255,255,255,0.80);line-height:var(--lh-reading)}
+.hero-tagline{font-size:var(--text-base);font-weight:600;color:var(--yellow);margin:calc(-1 * var(--s3)) 0 var(--s4)}
+.cta-steps{margin:var(--s1) 0 0;padding-left:1.25em}
+.cta-steps li{margin:2px 0}
 .choice-note{margin-top:var(--s3);font-size:var(--text-sm);color:rgba(255,255,255,0.78);max-width:68ch}
 @media (max-width:720px){.choices{grid-template-columns:1fr}.choice{padding:var(--s3)}}
 

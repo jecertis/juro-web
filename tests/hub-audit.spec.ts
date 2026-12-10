@@ -173,10 +173,10 @@ for (const path of ['/dpdp/', '/soc2/']) {
 test.describe('/soc2/ copy and structured data', () => {
   test('C1: H1, title, hero CPA line and hub section', async ({ page, siteUrl }) => {
     await page.goto(siteUrl + '/soc2/');
-    expect(await page.title()).toBe('Free SOC 2 Readiness Scanner | JuroCompliant');
-    await expect(page.locator('h1')).toHaveText('Scan a website for SOC 2 readiness signals');
+    expect(await page.title()).toBe('SOC 2 Readiness Scanner: Check Your Trust | JuroCompliant');
+    await expect(page.locator('h1')).toHaveText('Check the trust your buyers are about to check.');
     const sub = await page.locator('#scan .hero-sub').innerText();
-    for (const s of ['Free', 'no account', 'under a minute', 'ten', 'Trust Services Criterion', 'not an attestation', 'does not issue SOC 2 reports', 'independent licensed CPA firm']) expect(sub).toContain(s);
+    for (const s of ['no account', 'Under a minute', 'ten', 'Trust Services Criterion', 'not an attestation', 'does not issue SOC 2 reports', 'independent licensed CPA firm']) expect(sub).toContain(s);
     await expect(page.locator('#scan .dated-line')).toHaveCount(0);
     const cards = page.locator('main .hub-section:has(#soc2-resources-heading) a.hub-card');
     await expect(cards).toHaveCount(3);
@@ -188,7 +188,7 @@ test.describe('/soc2/ copy and structured data', () => {
     const ld = await page.$$eval('script[type="application/ld+json"]', (n) => n.map((s) => JSON.parse(s.textContent || '{}')));
     const g = ld[0]['@graph'];
     const by = (t: string) => g.find((x: any) => x['@type'] === t);
-    expect(by('SoftwareApplication').offers.price).toBe('0');
+    expect(by('SoftwareApplication').offers).toBeUndefined();
     expect(by('SoftwareApplication').name).toBe('JuroCompliant SOC 2 Readiness Signals Scanner');
     expect(by('HowTo').step).toHaveLength(3);
     expect(by('WebPage').datePublished).toBe('2026-12-10');
@@ -197,7 +197,7 @@ test.describe('/soc2/ copy and structured data', () => {
     const visible = await page.$$eval('.faq-item', (items) => items.map((i) => [i.querySelector('summary')!.textContent!.trim(), i.querySelector('.faq-answer p')!.textContent!.trim()]));
     expect(faq.mainEntity.map((q: any) => [q.name, q.acceptedAnswer.text])).toEqual(visible);
     const names = visible.map((v: string[]) => v[0]);
-    expect(names).toContain('Is the SOC 2 readiness scan free?');
+    expect(names).toContain('Do I need an account?');
     expect(names).toContain('How long does a scan take?');
   });
 });
@@ -207,7 +207,7 @@ test.describe('/dpdp/ copy (A1, T6)', () => {
     await page.goto(siteUrl + '/dpdp/');
     await expect(page.locator('.sr-only')).toHaveCount(0);
     await expect(page.locator('#scan .hero-summary')).toBeVisible();
-    await expect(page.locator('#scan .hero-summary')).toContainText('headless Chromium');
+    await expect(page.locator('#scan .hero-summary')).toContainText('Findings to review, not a verdict');
   });
 
   test('D2: invalid-domain notice has no em-dash', async ({ page, siteUrl }) => {
@@ -216,5 +216,35 @@ test.describe('/dpdp/ copy (A1, T6)', () => {
     await page.check('#consentBox');
     await page.click('#scanBtn');
     await expect(page.locator('#noticeMessage')).toHaveText('Enter a domain like example.com, without the protocol.');
+  });
+});
+
+test.describe('Trust-audit positioning (BL-MKT-131)', () => {
+  for (const path of ['/', '/dpdp/', '/soc2/', '/pricing.html']) {
+    test(`T1: no "free" claim in visible text, head or JSON-LD (${path})`, async ({ page, siteUrl }) => {
+      await page.goto(siteUrl + path);
+      const text = await page.evaluate(() => document.body.innerText + '\n' + document.body.textContent);
+      const head = await page.evaluate(() => document.title + '\n' + Array.from(document.querySelectorAll('head meta')).map((m) => m.getAttribute('content') || '').join('\n') + '\n' + Array.from(document.querySelectorAll('script[type="application/ld+json"]')).map((s) => s.textContent).join('\n'));
+      expect((text + '\n' + head).match(/\bfree\b/gi) || []).toHaveLength(0);
+    });
+  }
+
+  test('T2: /soc2/ never frames audit as our action; titles <= 60', async ({ page, siteUrl }) => {
+    await page.goto(siteUrl + '/soc2/');
+    const text = await page.evaluate(() => document.body.textContent || '');
+    expect(text).not.toMatch(/audit your|trust audit|audit the trust/i);
+    for (const path of ['/', '/dpdp/', '/soc2/']) {
+      await page.goto(siteUrl + path);
+      expect((await page.title()).length).toBeLessThanOrEqual(60);
+    }
+  });
+
+  test('T3: homepage and /dpdp/ headlines', async ({ page, siteUrl }) => {
+    await page.goto(siteUrl + '/');
+    await expect(page.locator('h1')).toHaveText('Trust, audited.');
+    await expect(page.locator('.hero-tagline')).toHaveText('Compliance you can prove.');
+    await page.goto(siteUrl + '/dpdp/');
+    await expect(page.locator('h1')).toHaveText('Audit the trust your users give you.');
+    await expect(page.locator('#ctaBlock .cta-headline')).toHaveText("Here's what your buyers see. Now make it provable.");
   });
 });
