@@ -25,25 +25,6 @@
 <link rel="preload" href="/fonts/ibm-plex-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/ibm-plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/main.css">
-<style>
-.soc2-wrap{max-width:1100px;margin:0 auto;padding:0 2rem}
-.soc2-status{max-width:640px;margin:var(--s2) auto 0;min-height:1.5em;font-size:var(--text-sm);color:rgba(255,255,255,0.80)}
-.soc2-direct{max-width:640px;margin:var(--s3) auto 0;font-size:var(--text-sm);color:rgba(255,255,255,0.72);line-height:var(--lh-reading)}
-.soc2-results{padding:var(--s5) 0 var(--s4)}
-.soc2-msg{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:var(--radius-lg);padding:var(--s3);color:#fff;font-size:var(--text-base)}
-.soc2-scope{margin-top:var(--s4);font-size:var(--text-sm);color:rgba(255,255,255,0.78);line-height:var(--lh-reading);display:flex;flex-direction:column;gap:var(--s1)}
-.soc2-cta{margin-top:var(--s4)}
-.soc2-cta a{display:inline-block;background:var(--yellow);color:var(--ink);font-weight:700;font-size:var(--text-base);padding:12px 24px;border-radius:var(--radius);text-decoration:none}.soc2-cta a:hover{background:var(--yellow-dark)}
-.soc2-copy{padding:var(--s5) 0 var(--s4);color:rgba(255,255,255,0.84)}
-.soc2-copy h2{color:#fff;font-size:var(--text-xl);font-weight:600;letter-spacing:var(--ls-display);line-height:var(--lh-tight);margin:var(--s4) 0 var(--s2)}
-.soc2-copy h2:first-child{margin-top:0}
-.soc2-copy p{margin-bottom:var(--s2);line-height:var(--lh-reading)}
-.soc2-copy ul{margin:0 0 var(--s2) 1.2rem;display:flex;flex-direction:column;gap:6px}
-.soc2-copy a{color:#fff}
-.soc2-faq{padding:0 2rem}
-.soc2-cpa{border-left:3px solid var(--yellow);padding:var(--s2) var(--s3);background:rgba(245,196,0,0.07);color:#fff}
-@media (max-width:760px){.soc2-wrap,.soc2-faq{padding:0 1.25rem}}
-</style>
 <link rel="stylesheet" href="/css/site.css">
 <script src="/config.js" defer></script>
 <script type="application/ld+json">
@@ -158,43 +139,166 @@
   <a href="/security.html" class="drawer-link">Security</a>
 </nav>
 
-<div class="hero" id="scan" style="padding-bottom:var(--s5)">
+<div class="hero" id="scan">
   <h1 class="hero-title">SOC 2 readiness signals from your public footprint</h1>
   <p class="hero-sub">Enter a domain and see ten externally observable signals, each mapped to a SOC 2 Trust Services Criterion. They are signals to review, not an attestation.</p>
+  <p class="dated-line">JuroCompliant does not issue SOC 2 reports. A SOC 2 report is issued by an independent licensed CPA firm.</p>
 
-  <form class="scan-input-wrap" id="soc2Form" novalidate>
+  <div class="scan-input-wrap">
     <div class="scan-protocol">https://</div>
     <input type="text" id="urlInput" placeholder="yourcompany.com" autocomplete="off" spellcheck="false" aria-label="Domain to scan"/>
-    <button type="submit" class="scan-btn" id="scanBtn">Check signals</button>
-  </form>
+    <button class="scan-btn" id="scanBtn">Scan now</button>
+  </div>
 
   <label class="consent-check" id="consentLabel">
     <input type="checkbox" id="consentBox"/>
-    <span>I am authorised to scan this domain</span>
+    <span>I confirm I am authorised to scan this domain</span>
   </label>
-  <div class="soc2-status" id="soc2Status" role="status" aria-live="polite"></div>
-  <p class="soc2-direct">JuroCompliant does not issue SOC 2 reports. A SOC 2 report is issued by an independent licensed CPA firm.</p>
+
+  <div class="hero-or" id="heroOr"><span>or</span></div>
+
+  <div class="alt-option" id="altOption">
+    <div class="alt-option-text">
+      <div class="alt-option-title">Prefer to talk it through?</div>
+      <div class="alt-option-sub">Tell us where you are with SOC 2 and we will reply by email. No URL needed.</div>
+    </div>
+    <a href="mailto:help@jurocompliant.com?subject=SOC%202%20readiness" class="alt-option-btn" id="altOptionBtn">Talk to us about SOC 2 readiness</a>
+  </div>
+
+  <div id="scanModal" class="notice-overlay" role="dialog" aria-modal="true" aria-labelledby="scanModalTitle">
+    <div class="notice-card scan-notice-card">
+      <div class="notice-eyebrow" id="scanModalTitle">Scanning in progress</div>
+      <div class="scan-progress" id="scanProgress">
+        <div class="step-pipeline">
+          <div class="step" data-step="1"><span class="step-dot"></span><span class="step-label">Check Site</span></div>
+          <div class="step-connector"></div>
+          <div class="step" data-step="2"><span class="step-dot"></span><span class="step-label">Load Page</span></div>
+          <div class="step-connector"></div>
+          <div class="step" data-step="3"><span class="step-dot"></span><span class="step-label">Headers</span></div>
+          <div class="step-connector"></div>
+          <div class="step" data-step="4"><span class="step-dot"></span><span class="step-label">DNS</span></div>
+          <div class="step-connector"></div>
+          <div class="step" data-step="5"><span class="step-dot"></span><span class="step-label">Policies</span></div>
+          <div class="step-connector"></div>
+          <div class="step" data-step="6"><span class="step-dot"></span><span class="step-label">Results</span></div>
+        </div>
+        <div class="progress-status" id="progressStatus">Starting scan...</div>
+        <div class="fact-card" id="factCard">
+          <div class="fact-prefix">Did you know?</div>
+          <div class="fact-text" id="factText"></div>
+          <a class="fact-source" id="factSource" target="_blank" rel="noopener" hidden></a>
+          <div class="fact-detail" id="factDetail"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="reg-sources">
+    <div class="reg-sources-label">Regulatory sources</div>
+    <div class="reg-sources-links">
+      <a href="https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022" target="_blank" rel="noopener">AICPA Trust Services Criteria</a>
+    </div>
+  </div>
+
+  <div id="resultsArea" class="hero-results" style="display:none">
+
+    <div class="results-header">
+      <div class="results-eyebrow">Scan report</div>
+      <h2 class="results-headline">Your SOC 2 signals</h2>
+    </div>
+
+    <div class="scan-target-bar" id="scanTargetBar">
+      <span class="target-favicon" id="scanTargetFavicon" aria-hidden="true" hidden><img id="scanTargetFaviconImg" alt="" width="22" height="22"><span class="target-favicon-fallback" id="scanTargetFaviconLetter"></span><span class="target-dot"></span></span>
+      <span id="scanTargetLabel">Scan complete</span>
+      <span class="scan-time" id="scanTimeLabel"></span>
+      <button class="download-pdf-btn" id="downloadBtn" title="Download HTML report">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true"><path d="M6.5 1v7M3.5 5.5l3 3 3-3M2 10h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Download Report
+      </button>
+    </div>
+
+    <div class="summary-strip" id="stateFilters" role="group" aria-label="Filter signals by state">
+      <div class="metric-card metric-observed" role="button" tabindex="0" data-filter="observed" aria-pressed="false">
+        <div class="metric-num" id="oCount">0</div>
+        <div class="metric-label">Observed</div>
+      </div>
+      <div class="metric-card metric-high" role="button" tabindex="0" data-filter="not_observed" aria-pressed="false">
+        <div class="metric-num" id="nCount">0</div>
+        <div class="metric-label">Not observed</div>
+      </div>
+      <div class="metric-card metric-medium" role="button" tabindex="0" data-filter="unknown" aria-pressed="false">
+        <div class="metric-num" id="uCount">0</div>
+        <div class="metric-label">Could not check</div>
+      </div>
+      <div class="metric-card metric-total is-active" role="button" tabindex="0" data-filter="all" aria-pressed="true">
+        <div class="metric-num" id="tCount">0</div>
+        <div class="metric-label">Total signals</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <div class="panel" id="posturePanel">
+          <div class="panel-title">Trust Services Criteria</div>
+          <div id="criteriaRows"></div>
+        </div>
+      </div>
+      <div>
+        <div class="findings-wrap" id="findingsList"></div>
+        <div class="soc2-scope" id="soc2Scope"></div>
+      </div>
+    </div>
+
+    <div class="cta-block" id="ctaBlock">
+      <div class="cta-text">
+        <div class="cta-eyebrow">Next step</div>
+        <div class="cta-headline">Signals are the outside view</div>
+        <div class="cta-sub">SOC 2 mostly covers internal controls such as access reviews, change management and vendor oversight, which cannot be seen from a public page. Talk to us about where to start, or take this list to your auditor.</div>
+      </div>
+      <a class="cta-action-btn" id="ctaBtn" href="mailto:help@jurocompliant.com?subject=SOC%202%20readiness">Talk to us about SOC 2 readiness</a>
+    </div>
+
+  </div>
 </div>
 
-<main>
-  <section class="soc2-wrap soc2-results" id="soc2Results" aria-label="SOC 2 readiness signals results" hidden></section>
+<main class="col">
+  <div id="emptyState">
+    <section class="hub-section" id="how" aria-labelledby="checks-heading">
+      <h2 id="checks-heading">What a scan checks, and what it does not</h2>
+      <div class="checks">
+        <div>
+          <h3>Checks</h3>
+          <ul>
+            <li>Whether the homepage is served over HTTPS</li>
+            <li>HSTS, Content-Security-Policy, X-Content-Type-Options and frame-protection headers</li>
+            <li>SPF and DMARC records</li>
+            <li>A security.txt file with a Contact field</li>
+            <li>Homepage links to a security or trust page and a privacy policy</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Does not check</h3>
+          <ul>
+            <li>Internal controls such as access reviews, change management, incident response and vendor oversight</li>
+            <li>More than one public page of your website</li>
+            <li>Whether you are ready for a SOC 2 audit. The scan gives no score, grade or verdict.</li>
+          </ul>
+        </div>
+      </div>
+      <p style="margin-top:var(--s3)">SOC 2 is an attestation about an organisation's internal controls over a period of time, and none of that is visible from a public page. Each signal maps to a Trust Services Criterion so you can bring the list to your auditor. JuroCompliant does not issue SOC 2 reports and is not an auditor.</p>
+    </section>
+  </div>
 
-  <section class="soc2-wrap soc2-copy" aria-labelledby="what-heading">
-    <h2 id="what-heading">What this checks, and what SOC 2 actually covers</h2>
-    <p>The scan reads ten things anyone on the internet can see: whether your homepage is served over HTTPS, whether it sends HSTS, Content-Security-Policy, X-Content-Type-Options and frame-protection headers, whether SPF and DMARC records are published, whether a security.txt file with a contact exists, and whether the homepage links to a security or trust page and a privacy policy.</p>
-    <p>SOC 2 is an attestation about an organisation's internal controls over a period of time: access reviews, change management, incident response, vendor oversight, employee onboarding and offboarding, logging and more. None of that is visible from a public web page, so a clean set of signals here says nothing about whether those controls exist or work.</p>
-    <p class="soc2-cpa">JuroCompliant does not issue SOC 2 reports and is not an auditor. A SOC 2 report is issued by an independent licensed CPA firm.</p>
-    <h2>How to use the result</h2>
-    <ul>
+  <section class="hub-section" aria-labelledby="use-heading">
+    <h2 id="use-heading">How to use the result</h2>
+    <ul class="soc2-use">
       <li>Treat <strong>Observed</strong> as "we saw it", not as "this is sufficient".</li>
       <li>Treat <strong>Not observed</strong> as a prompt to check whether the control exists elsewhere or needs an owner.</li>
       <li>Treat <strong>Could not check</strong> as a gap in the scan, not a finding. Run it again later.</li>
       <li>Bring the list to your auditor, who decides what matters for your scope.</li>
     </ul>
-    <p>Working on SOC 2 readiness and want to talk it through? <a href="mailto:help@jurocompliant.com?subject=SOC%202%20readiness">Talk to us about SOC 2 readiness</a>.</p>
   </section>
-
-  <section class="faq-section soc2-faq" aria-labelledby="faq-heading">
+  <section class="faq-section" aria-labelledby="faq-heading" style="margin-top:var(--s6)">
     <h2 id="faq-heading" class="faq-heading">Questions about the SOC 2 readiness scan</h2>
     <div class="faq-list">
       <details class="faq-item">
@@ -220,6 +324,16 @@
     </div>
   </section>
 </main>
+
+<div id="noticeDialog" class="notice-overlay" role="alertdialog" aria-modal="true" aria-labelledby="noticeMessage">
+  <div class="notice-card" id="noticeCard">
+    <div class="notice-eyebrow" id="noticeEyebrow">Notice</div>
+    <div class="notice-message" id="noticeMessage"></div>
+    <div class="notice-actions">
+      <button type="button" class="notice-ok" id="noticeOk">OK</button>
+    </div>
+  </div>
+</div>
 
 <footer class="site-footer-full">
   <div class="footer-cols">
@@ -257,5 +371,34 @@
 </footer>
 
 <script src="/js/soc2.js" defer></script>
+
+<!-- Print report: hidden on screen, shown exclusively in @media print. Filled by js/soc2.js with textContent only. -->
+<div id="printReport" aria-hidden="true">
+  <div class="prh">
+    <div class="prh-logo">
+      <svg class="prh-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+        <rect width="32" height="32" rx="6" fill="#F5C400"/>
+        <text x="16" y="24" text-anchor="middle" font-family="monospace" font-size="22" font-weight="600" fill="#0A0A0A">j</text>
+      </svg>
+      <span class="prh-brand">juro<span class="prh-dot">.</span></span>
+      <span class="prh-product">SOC 2 Signals Scanner</span>
+    </div>
+    <div class="prh-right">
+      <div class="prh-date" id="prDate"></div>
+      <div class="prh-scope">SOC 2 readiness signals · Public footprint</div>
+    </div>
+  </div>
+  <div class="prh-heading">
+    <div class="prh-heading-eyebrow">SOC 2 Signals Report</div>
+    <div class="prh-domain" id="prDomain"></div>
+    <div class="prh-tagline">Signals to review, not an attestation.</div>
+  </div>
+  <div class="pr-summary" id="prSummary"></div>
+  <div class="pr-findings">
+    <div class="pr-findings-label">Signals</div>
+    <div id="prFindingsList"></div>
+  </div>
+  <div class="pr-disclaimer" id="prDisclaimer">Public footprint scan only · jurocompliant.com · JuroCompliant does not issue SOC 2 reports · This report is not an attestation or legal advice · For authorised use only</div>
+</div>
 </body>
 </html>

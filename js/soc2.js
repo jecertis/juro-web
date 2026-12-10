@@ -1,7 +1,10 @@
 // /soc2/ hub script (BL-MKT-126). SOC 2 readiness signals scanner.
-// DPDP-only js/main.js is intentionally not loaded here. Every API string is
-// written with textContent; no API data is ever passed to innerHTML.
+// DPDP-only js/main.js is intentionally not loaded here. The markup and flow
+// mirror /dpdp/ (BL-MKT-129). Every API string is written with textContent;
+// no API data is ever passed to innerHTML.
 // Output is counts and per-signal states only: no score, grade or verdict.
+// Download Report is ungated: /api/v1/leads validates source against a fixed
+// set that has no SOC 2 value.
 (function beacon(){try{var base=(window.JURO_API_URL)||'http://localhost:3000';var q=new URLSearchParams(window.location.search);var payload={path:window.location.pathname,referrer:document.referrer||undefined,utm_source:q.get('utm_source')||undefined,utm_medium:q.get('utm_medium')||undefined,utm_campaign:q.get('utm_campaign')||undefined};fetch(base+'/api/v1/pageview',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),keepalive:true,mode:'cors',credentials:'omit'}).catch(function(){});}catch(_){}})();
 (function mobileNav(){
   var ham=document.getElementById('navHamburger');
@@ -20,14 +23,11 @@
 (function soc2Scanner(){
   var API_BASE=window.JURO_API_URL??'http://localhost:3000';
   var DOMAIN_REGEX=/^(?=.{1,255}$)(?!-)([a-z0-9-]{1,63}(?<!-)\.)+[a-z]{2,}$/i;
-  var form=document.getElementById('soc2Form');
-  var input=document.getElementById('urlInput');
-  var box=document.getElementById('consentBox');
-  var btn=document.getElementById('scanBtn');
-  var statusEl=document.getElementById('soc2Status');
-  var results=document.getElementById('soc2Results');
-  if(!form||!input||!box||!btn||!statusEl||!results)return;
-  var scanning=false;
+  var SCAN_COOLDOWN_MS=6e4;
+  var $=function(id){return document.getElementById(id);};
+  var input=$('urlInput'),box=$('consentBox'),btn=$('scanBtn');
+  if(!input||!box||!btn||!$('resultsArea')||!$('findingsList'))return;
+  var scanning=false,lastScanTime=0,current=null;
 
   // Plain-English copy per signal id: what it means, how to address it.
   var COPY={
@@ -42,100 +42,325 @@
     trust_page_link:{mean:'A link from the homepage to a security or trust page shows customers where your security information lives.',fix:'If not observed, publish a short security page and link it from the homepage header or footer.'},
     privacy_policy_link:{mean:'A privacy policy link on the homepage shows visitors how their personal data is handled.',fix:'If not observed, publish a privacy policy and link it from the homepage footer.'}
   };
+  var UNKNOWN_NOTE='This signal could not be checked this time, for example because the request was blocked or DNS did not answer. Run the scan again later.';
+  var NULL_MSG='We have a cached result for this domain but no SOC 2 signals stored with it yet. Please re-run the scan later.';
   var STATE_LABEL={observed:'Observed',not_observed:'Not observed',unknown:'Could not check'};
+  // Explainer cards for the progress dialog. Plain explanations only: no statistics, no third-party numbers.
+  var FACTS=['hsts','csp','x_content_type_options','frame_protection','spf','dmarc','security_txt','trust_page_link'].map(function(id){return COPY[id].mean;});
 
   function normalise(raw){return(raw||'').trim().toLowerCase().replace(/^https?:\/\//,'').replace(/\/+$/,'');}
   function isValid(raw){var n=normalise(raw);return !!n&&DOMAIN_REGEX.test(n);}
   function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=String(text);return e;}
-  function setStatus(msg){
-    statusEl.textContent=msg||'';
-    if(msg&&statusEl.scrollIntoView)statusEl.scrollIntoView({block:'center',behavior:'smooth'});
+  function clear(node){while(node.firstChild)node.removeChild(node.firstChild);}
+  function stateOf(sig){return STATE_LABEL[sig&&sig.state]?sig.state:'unknown';}
+
+  /* ---- Notice dialog (same component and behaviour as /dpdp/) ---- */
+  function showNotice(message,opts){
+    opts=opts||{};
+    $('noticeMessage').textContent=message;
+    $('noticeEyebrow').textContent=opts.eyebrow||(opts.tone==='error'?'Error':'Notice');
+    $('noticeCard').classList.toggle('is-error',opts.tone==='error');
+    $('noticeDialog').classList.add('is-open');
+    $('noticeOk').focus();
   }
-  function clearResults(){while(results.firstChild)results.removeChild(results.firstChild);}
-  function showMessage(msg){
-    clearResults();results.hidden=false;
-    var m=el('div','soc2-msg',msg);m.setAttribute('role','alert');results.appendChild(m);
+  function closeNotice(){$('noticeDialog').classList.remove('is-open');}
+  $('noticeOk').addEventListener('click',closeNotice);
+  $('noticeDialog').addEventListener('click',function(e){if(e.target.id==='noticeDialog')closeNotice();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('noticeDialog').classList.contains('is-open'))closeNotice();});
+
+  /* ---- Progress dialog facts ---- */
+  var factIdx=0,factInterval=null;
+  function showFact(){
+    var ft=$('factText'),fs=$('factSource'),fd=$('factDetail');
+    if(!ft||!fs||!fd)return;
+    ft.style.opacity='0';
+    setTimeout(function(){
+      ft.textContent=FACTS[factIdx];
+      fs.textContent='';fs.hidden=true;fd.textContent='';
+      ft.style.opacity='1';
+      factIdx=(factIdx+1)%FACTS.length;
+    },200);
   }
 
-  function ctaFor(domain){
-    var wrap=el('div','soc2-cta');
-    var a=el('a',null,'Talk to us about SOC 2 readiness');
-    a.setAttribute('href','mailto:help@jurocompliant.com?subject='+encodeURIComponent('SOC 2 readiness: '+domain));
-    wrap.appendChild(a);
-    return wrap;
-  }
+  /* ---- Scan button label ---- */
+  input.addEventListener('input',function(e){
+    var raw=(e.target.value||'').trim().replace(/^https?:\/\//,'').replace(/\/+$/,'');
+    if(raw.length>0&&raw.length<=40){btn.textContent='Scan '+(raw.length>28?raw.slice(0,25)+'…':raw);}else{btn.textContent='Scan now';}
+  });
 
-  function render(data,domain){
-    clearResults();results.hidden=false;
-    var s=data&&data.soc2_signals;
-    if(!s||!Array.isArray(s.signals)){
-      showMessage('We have a cached result for this domain but no SOC 2 signals stored with it yet. Please re-run the scan later.');
-      results.appendChild(ctaFor(domain));
-      return;
-    }
-    var c=s.counts||{};
-    var counts=el('div','soc2-counts',(c.observed||0)+' observed / '+(c.not_observed||0)+' not observed / '+(c.unknown||0)+' could not check');
-    counts.id='soc2Counts';
-    results.appendChild(counts);
-    var list=el('ul','soc2-list');
-    s.signals.forEach(function(sig){
-      var state=STATE_LABEL[sig.state]?sig.state:'unknown';
-      var row=el('li','soc2-row');row.setAttribute('data-signal',String(sig.id));
-      var head=el('div','soc2-row-head');
-      head.appendChild(el('span','soc2-label',sig.label));
-      (Array.isArray(sig.criteria)?sig.criteria:[]).forEach(function(cr){head.appendChild(el('span','soc2-chip',cr));});
-      head.appendChild(el('span','soc2-pill is-'+state,STATE_LABEL[state]));
-      row.appendChild(head);
-      var copy=COPY[sig.id];
-      var note=el('p','soc2-note');
-      if(state==='unknown'){
-        note.textContent='This signal could not be checked this time, for example because the request was blocked or DNS did not answer. Run the scan again later.';
-      }else if(copy){
-        var m=el('strong',null,'What this means: ');
-        note.appendChild(m);note.appendChild(document.createTextNode(copy.mean+' '));
-        note.appendChild(el('strong',null,'How to address it: '));note.appendChild(document.createTextNode(copy.fix));
-      }
-      if(note.firstChild)row.appendChild(note);
-      list.appendChild(row);
+  /* ---- State filters ---- */
+  function applyFilter(filter){
+    document.querySelectorAll('#stateFilters .metric-card').forEach(function(t){
+      var active=t.dataset.filter===filter;
+      t.classList.toggle('is-active',active);
+      t.setAttribute('aria-pressed',active?'true':'false');
     });
-    results.appendChild(list);
-    var scope=el('div','soc2-scope');
+    document.querySelectorAll('#findingsList .finding-card').forEach(function(c){
+      c.style.display=(filter==='all'||c.classList.contains(filter))?'':'none';
+    });
+  }
+  function resetFilter(c){
+    var map={observed:c.observed,not_observed:c.not_observed,unknown:c.unknown,all:c.total};
+    document.querySelectorAll('#stateFilters .metric-card').forEach(function(t){
+      t.classList.toggle('is-empty',t.dataset.filter!=='all'&&!(map[t.dataset.filter]>0));
+    });
+    applyFilter('all');
+  }
+  document.querySelectorAll('#stateFilters .metric-card').forEach(function(tile){
+    function activate(){if(tile.classList.contains('is-empty'))return;applyFilter(tile.dataset.filter);}
+    tile.addEventListener('click',activate);
+    tile.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();activate();}});
+  });
+
+  /* ---- Scan target bar ---- */
+  function parseScannedAt(s){if(!s||typeof s!=='string')return NaN;var iso=s.includes('T')?s:s.replace(' ','T');return Date.parse(/Z$|[+-]\d\d:?\d\d$/.test(iso)?iso:iso+'Z');}
+  function formatScannedAgo(scannedAt){
+    var t=parseScannedAt(scannedAt);if(!Number.isFinite(t))return '';
+    var sec=Math.max(0,Math.round((Date.now()-t)/1e3));if(sec<60)return 'Scanned moments ago';
+    var min=Math.round(sec/60);if(min<60)return 'Scanned '+min+' min ago';
+    var hr=Math.round(min/60);if(hr<24)return 'Scanned '+hr+' hr ago';
+    var d=Math.round(hr/24);return 'Scanned '+d+' day'+(d===1?'':'s')+' ago';
+  }
+  function setFavicon(url){
+    var box=$('scanTargetFavicon'),img=$('scanTargetFaviconImg'),letter=$('scanTargetFaviconLetter');
+    if(!box||!img||!letter)return;
+    var raw=String(url||''),origin='';
+    try{origin=new URL(/^https?:\/\//.test(raw)?raw:'https://'+raw).origin;}catch(_){origin='';}
+    var host=(origin||raw).replace(/^https?:\/\//,'').replace(/^www\./,'');
+    letter.textContent=(host.match(/[a-z0-9]/i)||['?'])[0];
+    box.classList.remove('is-loaded');box.hidden=false;img.removeAttribute('src');
+    var token=(setFavicon._token=(setFavicon._token||0)+1);
+    if(!origin)return;
+    var candidates=[origin+'/favicon.ico',origin+'/favicon.png',origin+'/favicon.svg',origin+'/apple-touch-icon.png'],i=0;
+    function next(){
+      if(token!==setFavicon._token||i>=candidates.length)return;
+      var src=candidates[i++],probe=new Image();probe.referrerPolicy='no-referrer';
+      probe.onload=function(){if(token!==setFavicon._token)return;if(!probe.naturalWidth){next();return;}img.referrerPolicy='no-referrer';img.src=src;box.classList.add('is-loaded');};
+      probe.onerror=next;probe.src=src;
+    }
+    next();
+  }
+
+  /* ---- Results ---- */
+  function criteriaSummary(signals){
+    var map={};
+    signals.forEach(function(sig){
+      (Array.isArray(sig.criteria)?sig.criteria:[]).forEach(function(cr){
+        var c=map[cr]||(map[cr]={id:cr,total:0,observed:0,not_observed:0,unknown:0});
+        c.total++;c[stateOf(sig)]++;
+      });
+    });
+    return Object.keys(map).sort(function(a,b){return a.localeCompare(b,undefined,{numeric:true});}).map(function(k){return map[k];});
+  }
+  function criterionText(c){return c.observed+' of '+c.total+' observed';}
+  function criterionPill(c){return c.not_observed>0?'pill-amber':(c.unknown>0?'pill-neutral':'pill-green');}
+
+  function renderCard(sig,idx){
+    var state=stateOf(sig),copy=COPY[sig.id];
+    var card=el('div','finding-card '+state);card.dataset.fid=String(sig.id);
+    var head=el('div','finding-head');head.setAttribute('role','button');head.setAttribute('tabindex','0');
+    var idWrap=el('div');
+    idWrap.appendChild(el('div','finding-id',(Array.isArray(sig.criteria)?sig.criteria:[]).join(' · ')));
+    idWrap.appendChild(el('div','finding-title',sig.label));
+    head.appendChild(idWrap);
+    head.appendChild(el('span','sev-pill sev-'+state,STATE_LABEL[state]));
+    var body=el('div','finding-body'+(idx===0?' open':''));
+    function toggle(){body.classList.toggle('open');}
+    head.addEventListener('click',toggle);
+    head.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});
+    if(state==='unknown'){
+      body.appendChild(el('div','finding-desc',UNKNOWN_NOTE));
+    }else if(copy){
+      var imp=el('div','business-impact-box');
+      imp.appendChild(el('span','impact-label','What this means'));
+      imp.appendChild(document.createTextNode(copy.mean));
+      body.appendChild(imp);
+      var rem=el('div','remediation-box');
+      rem.appendChild(el('span','rem-label','How to address it'));
+      rem.appendChild(document.createTextNode(copy.fix));
+      body.appendChild(rem);
+    }
+    card.appendChild(head);card.appendChild(body);
+    setTimeout(function(){card.classList.add('visible');},80+idx*160);
+    return card;
+  }
+
+  function renderResults(data,domain){
+    var s=data.soc2_signals,signals=s.signals;
+    var counts={observed:0,not_observed:0,unknown:0};
+    signals.forEach(function(sig){counts[stateOf(sig)]++;});
+    var c=s.counts||{};
+    counts={
+      observed:Number.isFinite(c.observed)?c.observed:counts.observed,
+      not_observed:Number.isFinite(c.not_observed)?c.not_observed:counts.not_observed,
+      unknown:Number.isFinite(c.unknown)?c.unknown:counts.unknown,
+      total:Number.isFinite(c.total)?c.total:signals.length
+    };
+    current={domain:domain,signals:signals,counts:counts,criteria:criteriaSummary(signals),scope:s.scope_statement||'',disclaimer:s.disclaimer||''};
+    $('resultsArea').style.display='block';
+    $('scanTargetBar').style.display='flex';
+    $('scanTargetLabel').textContent=domain;
+    setFavicon(domain);
+    var time=(data.cached||!data.elapsed)?formatScannedAgo(data.scanned_at||s.scanned_at):'Completed in '+data.elapsed+'s';
+    $('scanTimeLabel').textContent=time;
+    $('oCount').textContent=counts.observed;$('nCount').textContent=counts.not_observed;
+    $('uCount').textContent=counts.unknown;$('tCount').textContent=counts.total;
+    var rows=$('criteriaRows');clear(rows);
+    current.criteria.forEach(function(cr){
+      var row=el('div','posture-row');
+      row.appendChild(el('span','posture-label',cr.id));
+      row.appendChild(el('span','status-pill '+criterionPill(cr),criterionText(cr)));
+      rows.appendChild(row);
+    });
+    var fl=$('findingsList');clear(fl);
+    signals.forEach(function(sig,idx){fl.appendChild(renderCard(sig,idx));});
+    resetFilter(counts);
+    var scope=$('soc2Scope');clear(scope);
     if(s.scope_statement)scope.appendChild(el('p',null,s.scope_statement));
     if(s.disclaimer)scope.appendChild(el('p',null,s.disclaimer));
     var meta=[];
     if(s.rule_pack_id)meta.push('Rule pack '+s.rule_pack_id);
     if(s.scanned_at)meta.push('Scanned '+s.scanned_at);
-    if(meta.length)scope.appendChild(el('p','soc2-meta',meta.join(' / ')));
-    results.appendChild(scope);
-    results.appendChild(ctaFor(domain));
+    if(meta.length)scope.appendChild(el('p','soc2-meta',meta.join(' · ')));
+    $('ctaBtn').setAttribute('href','mailto:help@jurocompliant.com?subject='+encodeURIComponent('SOC 2 readiness: '+domain));
+    var cta=$('ctaBlock');cta.style.display='none';
+    setTimeout(function(){cta.style.display='flex';},80+signals.length*160+500);
   }
 
-  async function run(){
-    if(scanning)return;
-    var raw=input.value.trim();
-    if(!raw)return;
-    if(!isValid(raw)){setStatus('Enter a domain like example.com, without the protocol.');return;}
-    if(!box.checked){setStatus('Please confirm you are authorised to scan this domain.');return;}
+  /* ---- Download Report (same print/HTML path as /dpdp/, no email gate) ---- */
+  function buildPrintReport(){
+    if(!current)return;
+    $('prDomain').textContent=current.domain;
+    $('prDate').textContent=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+    var sum=$('prSummary');clear(sum);
+    var grid=el('div','pr-summary-grid');
+    var crit=el('div','pr-box');crit.appendChild(el('div','pr-box-title','Trust Services Criteria'));
+    current.criteria.forEach(function(cr){
+      var r=el('div','pr-posture-row');
+      r.appendChild(el('span','pr-posture-label',cr.id));
+      r.appendChild(el('span','pr-posture-status',criterionText(cr)));
+      crit.appendChild(r);
+    });
+    var cnt=el('div','pr-box');cnt.appendChild(el('div','pr-box-title','Signal Summary'));
+    [['Observed',current.counts.observed],['Not observed',current.counts.not_observed],['Could not check',current.counts.unknown],['Total',current.counts.total]].forEach(function(p,i){
+      var r=el('div','pr-count-row'+(i===3?' pr-count-total':''));
+      r.appendChild(el('span',null,p[0]));r.appendChild(el('span','pr-count-num',p[1]));
+      cnt.appendChild(r);
+    });
+    grid.appendChild(crit);grid.appendChild(cnt);sum.appendChild(grid);
+    var list=$('prFindingsList');clear(list);
+    current.signals.forEach(function(sig){
+      var state=stateOf(sig),copy=COPY[sig.id];
+      var f=el('div','pr-finding pr-finding-'+state);
+      var h=el('div','pr-finding-head');
+      h.appendChild(el('span','pr-finding-id',(Array.isArray(sig.criteria)?sig.criteria:[]).join(' · ')));
+      h.appendChild(el('span','pr-finding-title',sig.label));
+      h.appendChild(el('span','pr-finding-sev',STATE_LABEL[state]));
+      var b=el('div','pr-finding-body');
+      if(state==='unknown'){b.appendChild(el('div','pr-finding-desc',UNKNOWN_NOTE));}
+      else if(copy){
+        b.appendChild(el('div','pr-finding-desc',copy.mean));
+        var rem=el('div','pr-finding-rem');rem.appendChild(el('span','pr-rem-label','How to address it'));rem.appendChild(el('span','pr-rem-text',copy.fix));
+        b.appendChild(rem);
+      }
+      f.appendChild(h);f.appendChild(b);list.appendChild(f);
+    });
+    $('prDisclaimer').textContent=[current.scope,current.disclaimer,'JuroCompliant does not issue SOC 2 reports · jurocompliant.com · For authorised use only'].filter(Boolean).join(' · ');
+  }
+  function downloadReport(){
+    if(!current)return;
+    document.querySelectorAll('#findingsList .finding-card').forEach(function(c){c.style.display='';});
+    buildPrintReport();
+    var domain=current.domain.replace(/[^a-z0-9.]/g,'-');
+    var date=new Date().toISOString().slice(0,10);
+    var printCss='';
+    try{Array.from(document.styleSheets).forEach(function(sheet){try{Array.from(sheet.cssRules).forEach(function(rule){if(rule instanceof CSSMediaRule&&rule.conditionText==='print'){Array.from(rule.cssRules).forEach(function(r){printCss+=r.cssText+'\n';});}});}catch(_){}});}catch(_){}
+    var html='<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<title>Juro SOC 2 Signals Report - '+domain+'</title>\n<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">\n<style>\nbody{margin:0;background:#fff}\n#printReport{display:block!important;font-family:\'IBM Plex Sans\',sans-serif;font-size:10.5pt;line-height:1.55;color:#0A0A0A;background:#fff}\n'+printCss+'\n</style>\n</head>\n<body>\n'+$('printReport').outerHTML+'\n</body>\n</html>';
+    var blob=new Blob([html],{type:'text/html;charset=utf-8'});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a');a.href=url;a.download='juro-soc2-signals-'+domain+'-'+date+'.html';
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(function(){URL.revokeObjectURL(url);},60000);
+  }
+  $('downloadBtn').addEventListener('click',downloadReport);
+
+  /* ---- Scan flow ---- */
+  function restoreHero(){
+    $('scanModal').classList.remove('is-open');
+    $('emptyState').style.display='';
+    $('heroOr').style.display='';
+    $('altOption').style.display='';
+  }
+  var STEPS=[
+    {step:1,text:'Checking if the website is reachable...'},
+    {step:2,text:'Loading the homepage...'},
+    {step:3,text:'Reading security headers...'},
+    {step:4,text:'Looking up SPF and DMARC records...'},
+    {step:5,text:'Checking security and privacy page links...'},
+    {step:6,text:'Building your SOC 2 signals...'}
+  ];
+
+  async function runScan(raw){
+    var now=Date.now(),elapsed=now-lastScanTime;
+    if(lastScanTime&&elapsed<SCAN_COOLDOWN_MS&&['localhost','127.0.0.1'].indexOf(window.location.hostname)===-1){
+      showNotice('Please wait '+Math.ceil((SCAN_COOLDOWN_MS-elapsed)/1e3)+' seconds before scanning again.',{eyebrow:'Cooldown'});
+      return;
+    }
+    lastScanTime=now;scanning=true;btn.disabled=true;btn.textContent='Scanning...';
     var domain=normalise(raw);
-    scanning=true;btn.disabled=true;setStatus('Checking signals for '+domain+'...');
-    clearResults();results.hidden=true;
+    $('emptyState').style.display='none';
+    $('resultsArea').style.display='none';
+    $('scanModal').classList.add('is-open');
+    $('heroOr').style.display='none';
+    $('altOption').style.display='none';
+    var status=$('progressStatus'),stepIdx=0;
+    function advance(){
+      if(stepIdx>=STEPS.length)return;
+      var s=STEPS[stepIdx];status.textContent=s.text;
+      document.querySelectorAll('.step').forEach(function(e){var st=parseInt(e.dataset.step,10);e.classList.toggle('is-active',st===s.step);e.classList.toggle('is-done',st<s.step);});
+      stepIdx++;
+    }
+    advance();
+    factIdx=0;showFact();factInterval=setInterval(showFact,3500);
+    var progressInterval=setInterval(advance,3000);
+    function stop(){clearInterval(progressInterval);clearInterval(factInterval);}
     try{
       var resp=await fetch(API_BASE+'/api/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:domain,framework:'soc2'})});
       var data=null;
       try{data=await resp.json();}catch(_){data=null;}
-      if(!resp.ok){
-        setStatus('');
-        showMessage(resp.status===429?((data&&data.error)||'Too many scans for this domain. Please try again later.'):((data&&data.error)||'The scan could not be completed. Please try again later.'));
-        return;
+      stop();
+      if(!resp.ok||(data&&data.error)){
+        restoreHero();
+        showNotice((data&&data.error)||(resp.status===429?'Too many scans for this domain. Please try again later.':'The scan could not be completed. Please try again later.'),{eyebrow:resp.status===429?'Rate limited':'Scan failed',tone:'error'});
+      }else if(!data||!data.soc2_signals||!Array.isArray(data.soc2_signals.signals)){
+        restoreHero();
+        showNotice(NULL_MSG,{eyebrow:'Signals not stored yet',tone:'error'});
+      }else{
+        document.querySelectorAll('.step').forEach(function(e){e.classList.add('is-done');e.classList.remove('is-active');});
+        status.textContent=STEPS[STEPS.length-1].text;
+        setTimeout(function(){
+          renderResults(data,domain);
+          $('resultsArea').scrollIntoView({behavior:'smooth'});
+          $('scanModal').classList.remove('is-open');
+        },500);
       }
-      setStatus('');
-      render(data,domain);
     }catch(_){
-      setStatus('');
-      showMessage('The scan service could not be reached. Please try again later.');
+      stop();
+      restoreHero();
+      showNotice('Failed to connect to scanner API. Ensure the backend is running.',{eyebrow:'Connection failed',tone:'error'});
     }finally{
-      scanning=false;btn.disabled=false;
+      scanning=false;btn.disabled=false;btn.textContent='Scan again';
     }
   }
-  form.addEventListener('submit',function(e){e.preventDefault();run();});
+
+  function startScan(){
+    if(scanning)return;
+    var raw=input.value.trim();
+    if(!raw)return;
+    if(!isValid(raw)){showNotice('Enter a domain like example.com, without the protocol.',{eyebrow:'Check the URL'});return;}
+    if(!box.checked){showNotice('Please confirm you are authorised to scan this domain.',{eyebrow:'Confirm authorisation'});return;}
+    runScan(raw);
+  }
+  btn.addEventListener('click',startScan);
+  input.addEventListener('keydown',function(e){if(e.key==='Enter')startScan();});
 })();
