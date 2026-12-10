@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Install juro-deploy — VPC compliance scanner</title>
-<meta name="description" content="One curl command installs juro-deploy. Run juro-deploy init to pull the agent container for private GDPR, DPDP, and DORA scanning inside your infrastructure.">
+<meta name="description" content="One curl command installs juro-deploy. Run juro-deploy init to pull the agent container for private DPDP scanning inside your infrastructure.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://jurocompliant.com/install" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -14,14 +14,18 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jurocompliant.com/install">
 <meta property="og:title" content="Install juro-deploy — private VPC compliance scanner">
-<meta property="og:description" content="One curl command installs the juro-deploy CLI binary. Run juro-deploy init to pull the agent container and start private, non-custodial GDPR, DPDP, and DORA scanning inside your own infrastructure.">
+<meta property="og:description" content="One curl command installs the juro-deploy CLI binary. Run juro-deploy init to pull the agent container and start private, non-custodial DPDP scanning inside your own infrastructure.">
 <meta property="og:site_name" content="JuroCompliant">
+<meta property="og:image" content="https://jurocompliant.com/og/home.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 
 <!-- ══ Twitter Card ══ -->
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@jurocompliant">
 <meta name="twitter:title" content="Install juro-deploy — private VPC compliance scanner">
-<meta name="twitter:description" content="One curl command installs the juro-deploy CLI binary. Run juro-deploy init to pull the agent container and start private, non-custodial GDPR, DPDP, and DORA scanning inside your own infrastructure.">
+<meta name="twitter:description" content="One curl command installs the juro-deploy CLI binary. Run juro-deploy init to pull the agent container and start private, non-custodial DPDP scanning inside your own infrastructure.">
+<meta name="twitter:image" content="https://jurocompliant.com/og/home.png">
 
 <link rel="preload" href="/fonts/ibm-plex-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/ibm-plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -33,7 +37,7 @@
   "@context": "https://schema.org",
   "@type": "WebPage",
   "name": "Install juro-deploy",
-  "description": "Install juro-deploy: one curl command installs the CLI binary. Run juro-deploy init to pull the agent container for private, non-custodial GDPR, DPDP, and DORA scanning inside your own infrastructure.",
+  "description": "Install juro-deploy: one curl command installs the CLI binary. Run juro-deploy init to pull the agent container for private, non-custodial DPDP scanning inside your own infrastructure.",
   "url": "https://jurocompliant.com/install",
   "datePublished": "2026-06-03",
   "dateModified": "2026-06-03",
@@ -56,7 +60,7 @@
       "name": "What does juro-deploy install?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "juro-deploy installs the juro-deploy CLI binary. The agent container image is pulled when you run juro-deploy init. The agent runs inside your own infrastructure — Docker on your EC2 instance or local machine — and performs GDPR, DPDP, and DORA scanning without sending your data or infrastructure state to external servers."
+        "text": "juro-deploy installs the juro-deploy CLI binary. The agent container image is pulled when you run juro-deploy init. The agent runs inside your own infrastructure — Docker on your EC2 instance or local machine — and performs DPDP scanning without sending your data or infrastructure state to external servers."
       }
     },
     {
@@ -514,7 +518,7 @@
 
   <div class="post-body">
 
-    <p>juro-deploy installs the Juro agent container into your own infrastructure. It runs a private, non-custodial scan for GDPR, DPDP, and DORA obligation markers — entirely inside your VPC or local machine. No scan data or infrastructure state leaves your environment.</p>
+    <p>juro-deploy installs the Juro agent container into your own infrastructure. It runs a private, non-custodial scan for DPDP obligation markers — entirely inside your VPC or local machine. No scan data or infrastructure state leaves your environment.</p>
 
     <h2>One-liner install</h2>
 
@@ -559,7 +563,7 @@
         <details class="faq-item">
           <summary class="faq-question">What does juro-deploy install?</summary>
           <div class="faq-answer">
-            <p>juro-deploy installs the juro-deploy CLI binary. The agent container image is pulled when you run <code>juro-deploy init</code>. The agent runs inside your own infrastructure — Docker on your EC2 instance or local machine — and performs GDPR, DPDP, and DORA scanning without sending your data or infrastructure state to external servers.</p>
+            <p>juro-deploy installs the juro-deploy CLI binary. The agent container image is pulled when you run <code>juro-deploy init</code>. The agent runs inside your own infrastructure — Docker on your EC2 instance or local machine — and performs DPDP scanning without sending your data or infrastructure state to external servers.</p>
           </div>
         </details>
         <details class="faq-item">
@@ -580,7 +584,7 @@
     <div class="post-cta">
       <div class="post-cta-eyebrow">Jurocompliant — compliance scanner</div>
       <h3>Not sure where to start?</h3>
-      <p>Run the Tier 1 surface scan first — no account, no install. It scans your domain's public-facing posture against GDPR, DPDP, and DORA obligation markers and produces a finding report with specific rule citations.</p>
+      <p>Run the Tier 1 surface scan first — no account, no install. It scans your domain's public-facing posture for DPDP obligation markers and SOC 2 readiness signals, and produces a finding report with specific rule citations.</p>
       <a href="https://jurocompliant.com" class="post-cta-btn">Scan your domain — jurocompliant.com →</a>
     </div>
 
