@@ -110,6 +110,19 @@ test.describe('/soc2/ hub', () => {
     expect(calls).toBe(0);
   });
 
+  test('S6b: validation message is visible in the viewport at 1280x648', async ({ page, siteUrl }) => {
+    await page.setViewportSize({ width: 1280, height: 648 });
+    await page.goto(siteUrl + '/soc2/');
+    await page.fill('#urlInput', 'not a domain');
+    await page.check('#consentBox');
+    await page.click('#scanBtn');
+    const status = page.locator('#soc2Status');
+    await expect(status).toContainText('without the protocol');
+    await expect(status).toHaveAttribute('role', 'status');
+    await expect(status).toHaveAttribute('aria-live', 'polite');
+    await expect(status).toBeInViewport({ ratio: 1 });
+  });
+
   test('S7: results area has no pass/fail/score/grade/compliant wording', async ({ page, siteUrl }) => {
     await page.route('**/api/scan', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body(MIXED)) }));
     await page.goto(siteUrl + '/soc2/');

@@ -47,7 +47,10 @@
   function normalise(raw){return(raw||'').trim().toLowerCase().replace(/^https?:\/\//,'').replace(/\/+$/,'');}
   function isValid(raw){var n=normalise(raw);return !!n&&DOMAIN_REGEX.test(n);}
   function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=String(text);return e;}
-  function setStatus(msg){statusEl.textContent=msg||'';}
+  function setStatus(msg){
+    statusEl.textContent=msg||'';
+    if(msg&&statusEl.scrollIntoView)statusEl.scrollIntoView({block:'center',behavior:'smooth'});
+  }
   function clearResults(){while(results.firstChild)results.removeChild(results.firstChild);}
   function showMessage(msg){
     clearResults();results.hidden=false;
