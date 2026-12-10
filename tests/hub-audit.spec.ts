@@ -241,7 +241,7 @@ test.describe('Trust-audit positioning (BL-MKT-131)', () => {
 
   test('T3: homepage and /dpdp/ headlines', async ({ page, siteUrl }) => {
     await page.goto(siteUrl + '/');
-    await expect(page.locator('h1')).toHaveText('Trust, audited.');
+    await expect(page.locator('h1')).toHaveText('Audit your trust before your buyers do.');
     await expect(page.locator('.hero-tagline')).toHaveText('Compliance you can prove.');
     await page.goto(siteUrl + '/dpdp/');
     await expect(page.locator('h1')).toHaveText('Audit the trust your users give you.');
