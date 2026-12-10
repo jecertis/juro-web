@@ -29,6 +29,12 @@
   if(!input||!box||!btn||!$('resultsArea')||!$('findingsList'))return;
   var scanning=false,lastScanTime=0,current=null;
 
+  /* ---- Funnel beacons: same shape as main.js fireScanEvent / fireClientError ---- */
+  function fireScanEvent(event,detail){try{var p={event:event,path:window.location.pathname};if(detail!=null)p.detail=JSON.stringify(detail);fetch(API_BASE+'/api/v1/scan-event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p),keepalive:true,mode:'cors',credentials:'omit'}).catch(function(){});}catch(_){}}
+  function fireClientError(msg){try{var p={message:String(msg),path:window.location.pathname};fetch(API_BASE+'/api/v1/client-error',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p),keepalive:true,mode:'cors',credentials:'omit'}).catch(function(){});}catch(_){}}
+  window.addEventListener('error',function(e){fireClientError(e&&e.message);});
+  window.addEventListener('unhandledrejection',function(e){fireClientError('unhandledrejection: '+(e&&e.reason&&e.reason.message||e&&e.reason||''));});
+
   // Plain-English copy per signal id: what it means, how to address it.
   var COPY={
     https_enforced:{mean:'The homepage was served over an encrypted HTTPS connection.',fix:'If not observed, serve the site over HTTPS and redirect http:// requests to https://.'},
@@ -52,6 +58,12 @@
   function isValid(raw){var n=normalise(raw);return !!n&&DOMAIN_REGEX.test(n);}
   function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=String(text);return e;}
   function clear(node){while(node.firstChild)node.removeChild(node.firstChild);}
+  // Every signal unknown, with the page unreachable and DNS unresolved: the domain most likely does not exist.
+  function isDomainNotFound(signals){
+    if(!signals.length||!signals.every(function(x){return stateOf(x)==='unknown';}))return false;
+    var has=function(d){return signals.some(function(x){return x&&x.detail===d;});};
+    return has('page_blocked_or_unreachable')&&has('dns_unresolved');
+  }
   function stateOf(sig){return STATE_LABEL[sig&&sig.state]?sig.state:'unknown';}
 
   /* ---- Notice dialog (same component and behaviour as /dpdp/) ---- */
@@ -85,7 +97,7 @@
   /* ---- Scan button label ---- */
   input.addEventListener('input',function(e){
     var raw=(e.target.value||'').trim().replace(/^https?:\/\//,'').replace(/\/+$/,'');
-    if(raw.length>0&&raw.length<=40){btn.textContent='Scan '+(raw.length>28?raw.slice(0,25)+'…':raw);}else{btn.textContent='Scan now';}
+    if(raw.length>0&&raw.length<=40&&isValid(raw)){btn.textContent='Scan '+(raw.length>28?raw.slice(0,25)+'…':raw);}else{btn.textContent='Scan now';}
   });
 
   /* ---- State filters ---- */
@@ -301,6 +313,7 @@
     var f=$('emailForm');f.style.display='flex';f.style.flexDirection='column';
     $('modalSuccess').style.display='none';
     $('emailModal').style.display='flex';
+    fireScanEvent('gate_shown',null);
     $('modalName').focus();
   }
   function closeGate(){
@@ -368,6 +381,7 @@
       return;
     }
     lastScanTime=now;scanning=true;btn.disabled=true;btn.textContent='Scanning...';
+    fireScanEvent('scan_started',null);
     var domain=normalise(raw);
     $('emptyState').style.display='none';
     $('resultsArea').style.display='none';
@@ -392,11 +406,19 @@
       stop();
       if(!resp.ok||(data&&data.error)){
         restoreHero();
+        fireScanEvent('api_error',{status:resp.status});
         showNotice((data&&data.error)||(resp.status===429?'Too many scans for this domain. Please try again later.':'The scan could not be completed. Please try again later.'),{eyebrow:resp.status===429?'Rate limited':'Scan failed',tone:'error'});
       }else if(!data||!data.soc2_signals||!Array.isArray(data.soc2_signals.signals)){
         restoreHero();
+        fireScanEvent('api_error',{status:resp.status});
         showNotice(NULL_MSG,{eyebrow:'Signals not stored yet',tone:'error'});
+      }else if(isDomainNotFound(data.soc2_signals.signals)){
+        restoreHero();
+        fireScanEvent('scan_success',{observed:0,not_observed:0,unknown:data.soc2_signals.signals.length});
+        showNotice('We could not reach '+domain+' and its DNS did not answer. Check the spelling and try again.',{eyebrow:'Domain not found'});
       }else{
+        var rc=data.soc2_signals.counts||{};
+        fireScanEvent('scan_success',{observed:rc.observed,not_observed:rc.not_observed,unknown:rc.unknown});
         document.querySelectorAll('.step').forEach(function(e){e.classList.add('is-done');e.classList.remove('is-active');});
         status.textContent=STEPS[STEPS.length-1].text;
         setTimeout(function(){
@@ -408,6 +430,7 @@
     }catch(_){
       stop();
       restoreHero();
+      fireScanEvent('api_error',{status:0});
       showNotice('Failed to connect to scanner API. Ensure the backend is running.',{eyebrow:'Connection failed',tone:'error'});
     }finally{
       scanning=false;btn.disabled=false;btn.textContent='Scan again';
@@ -418,8 +441,8 @@
     if(scanning)return;
     var raw=input.value.trim();
     if(!raw)return;
-    if(!isValid(raw)){showNotice('Enter a domain like example.com, without the protocol.',{eyebrow:'Check the URL'});return;}
-    if(!box.checked){showNotice('Please confirm you are authorised to scan this domain.',{eyebrow:'Confirm authorisation'});return;}
+    if(!isValid(raw)){fireScanEvent('validation_failed',{reason:'invalid_domain'});showNotice('Enter a domain like example.com, without the protocol.',{eyebrow:'Check the domain'});return;}
+    if(!box.checked){fireScanEvent('validation_failed',{reason:'no_consent'});showNotice('Please confirm you are authorised to scan this domain.',{eyebrow:'Confirm authorisation'});return;}
     runScan(raw);
   }
   btn.addEventListener('click',startScan);

@@ -54,4 +54,4 @@ Technical compliance articles for CTOs and engineering leads. No consultant spea
 - [The DPDP Technical Evidence Handbook](https://jurocompliant.com/dpdp-technical-evidence-handbook) — For every DPDP Act §8 technical security safeguard, maps the cloud-configuration fact that evidences it and the exact scanner rule (with cited legal basis) that verifies it, across access control, network exposure, encryption, logging, retention, and backup. Names the two advisory gaps (processor DPAs, §8(6) breach notification) outside scanner scope. Published 2026-07-17.
 
 ## For advisory firms & auditors
-- [Partners — DPDP Evidence for Advisory Firms & Auditors](https://jurocompliant.com/partners) — Signed, deterministic GDPR/DORA/DPDP findings from a client's cloud posture, for firms whose own opinion sits on top of the evidence trail. Published 2026-07-28.
+- [Partners — Evidence for Advisory Firms & Auditors](https://jurocompliant.com/partners) — Signed, deterministic evidence from a client's cloud posture, for firms whose own opinion sits on top of the evidence trail. Published 2026-07-28.
