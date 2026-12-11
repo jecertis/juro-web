@@ -23,7 +23,7 @@ test.describe('A — pre-scan validation', () => {
     expect(mockApi.requests()).toHaveLength(0);
   });
 
-  test('A3: malformed URL → "Check the URL" notice, no API call', async ({ page, siteUrl, mockApi }) => {
+  test('A3: malformed URL → "Check the domain" notice, no API call', async ({ page, siteUrl, mockApi }) => {
     await page.goto(siteUrl + '/dpdp/');
     await page.locator('#urlInput').fill('not a domain');
     await page.locator('#consentBox').check();
@@ -78,7 +78,7 @@ test.describe('A — pre-scan validation', () => {
 });
 
 test.describe('B — scan happy path', () => {
-  test('B4: progress visible + stakes-strip hidden during scan', async ({ page, siteUrl, mockApi }) => {
+  test('B4: progress visible during scan', async ({ page, siteUrl, mockApi }) => {
     mockApi.respondWith(SAMPLE_FINDINGS_RESPONSE);
     await page.addInitScript(() => localStorage.setItem('juro_email_provided', '1'));
 
@@ -99,7 +99,6 @@ test.describe('B — scan happy path', () => {
     await page.locator('#scanBtn').click();
 
     await expect(page.locator('#scanModal')).toHaveClass(/is-open/);
-    await expect(page.locator('#stakesStrip')).toBeHidden();
     await expect(page.locator('#scanBtn')).toBeDisabled();
     await expect(page.locator('#scanBtn')).toHaveText(/Scanning/);
   });
@@ -194,7 +193,7 @@ test.describe('B — scan happy path', () => {
 });
 
 test.describe('C — scan errors', () => {
-  test('C7: API returns {error} → red notice, progress hidden, strip re-shown', async ({ page, siteUrl, mockApi }) => {
+  test('C7: API returns {error} → red notice, progress hidden', async ({ page, siteUrl, mockApi }) => {
     mockApi.respondWith({ error: 'Scan target unreachable' });
     await page.addInitScript(() => localStorage.setItem('juro_email_provided', '1'));
 
@@ -208,10 +207,9 @@ test.describe('C — scan errors', () => {
     await expect(page.locator('#noticeCard')).toHaveClass(/is-error/);
     await expect(page.locator('#noticeMessage')).toContainText('Scan target unreachable');
     await expect(page.locator('#scanModal')).not.toHaveClass(/is-open/);
-    await expect(page.locator('#stakesStrip')).toBeVisible();
   });
 
-  test('C8: network failure → connection-failed notice, strip re-shown', async ({ page, siteUrl, mockApi }) => {
+  test('C8: network failure → connection-failed notice', async ({ page, siteUrl, mockApi }) => {
     mockApi.fail();
     await page.addInitScript(() => localStorage.setItem('juro_email_provided', '1'));
 
@@ -225,25 +223,12 @@ test.describe('C — scan errors', () => {
     await expect(page.locator('#noticeCard')).toHaveClass(/is-error/);
     await expect(page.locator('#noticeMessage')).toContainText('Failed to connect');
     await expect(page.locator('#scanModal')).not.toHaveClass(/is-open/);
-    await expect(page.locator('#stakesStrip')).toBeVisible();
   });
 });
 
-test.describe('H — progress and stakes-strip DOM order', () => {
-  test('H31: scanModal appears before stakesStrip in DOM', async ({ page, siteUrl }) => {
+test.describe('H — progress modal initial state', () => {
+  test('H29: scan progress modal is closed on initial page load', async ({ page, siteUrl }) => {
     await page.goto(siteUrl + '/dpdp/');
-    const order = await page.evaluate(() => {
-      const m = document.getElementById('scanModal');
-      const s = document.getElementById('stakesStrip');
-      if (!m || !s) return null;
-      return m.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING ? 'scan-modal-first' : 'strip-first';
-    });
-    expect(order).toBe('scan-modal-first');
-  });
-
-  test('H29: stakes-strip visible on initial page load', async ({ page, siteUrl }) => {
-    await page.goto(siteUrl + '/dpdp/');
-    await expect(page.locator('#stakesStrip')).toBeVisible();
     await expect(page.locator('#scanModal')).not.toHaveClass(/is-open/);
   });
 });
