@@ -9,7 +9,7 @@
     "test:headed": "playwright test --headed",
     "test:visual": "playwright test --config playwright.visual.config.ts",
     "test:visual:update": "playwright test --config playwright.visual.config.ts --update-snapshots",
-    "lint:html": "htmlhint 'index.html' 'dpdp/index.html' 'soc2/index.html' 'checklist.html' 'deploy-evergent.html' 'privacy.html' 'jurocompliant.html'",
+    "lint:html": "htmlhint 'index.html' 'dpdp/index.html' 'soc2/index.html' 'security.html' 'checklist.html' 'deploy-evergent.html' 'privacy.html' 'jurocompliant.html'",
     "lh:ci": "lhci autorun"
   },
   "keywords": [],
