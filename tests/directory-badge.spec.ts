@@ -24,7 +24,7 @@ test.describe('B — directory badge', () => {
   test('B02: badge <img> alt text reads the full sentence (accessible / graceful when the image fails to load)', async ({ page, siteUrl }) => {
     await page.goto(siteUrl + '/directory-badge.html');
     const alt = await page.locator('img[src="/badge/v1/dpdp-readiness-badge-flat.svg"]').getAttribute('alt');
-    expect(alt).toBe('Listed in the DPDP & GDPR Compliance Partner Directory');
+    expect(alt).toBe('Listed in the DPDP Compliance Partner Directory');
   });
 
   test('B03: page states badge embeds are not currently available and links back to the directory', async ({ page, siteUrl }) => {
@@ -65,7 +65,7 @@ test.describe('B — directory badge', () => {
       expect(res.status()).toBe(200);
       expect(res.headers()['content-type']).toContain('image/svg+xml');
       const body = await res.text();
-      expect(body).toContain('Listed in the DPDP &amp; GDPR Compliance Partner Directory');
+      expect(body).toContain('Listed in the DPDP Compliance Partner Directory');
     }
   });
 });
