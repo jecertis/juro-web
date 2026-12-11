@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your dashboard | JuroCompliant</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="theme-color" content="#0A0A0A">
+<link rel="stylesheet" href="/css/main.css">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/flow.css">
+<script src="/config.js"></script>
+</head>
+<body class="page-left">
+<header class="header">
+  <a class="logo" href="/">juro<span class="accent">compliant</span></a>
+  <nav class="header-right site-nav" aria-label="Primary">
+    <a href="/dpdp/">DPDP</a>
+    <a href="/soc2/">SOC 2</a>
+    <a href="/account/pricing.html">Pricing</a>
+    <a href="/account/">Log in</a>
+  </nav>
+</header>
+<main class="flow" id="main">
+  <section id="login" hidden>
+    <h1>Log in</h1>
+    <p class="lede">Enter your work email and we will send a login link. No password.</p>
+    <form id="loginForm" novalidate>
+      <div class="field"><label for="lemail">Work email</label><input id="lemail" type="email" autocomplete="email" required></div>
+      <div id="lmsg" role="alert"></div>
+      <button class="btn yellow" type="submit">Send login link</button>
+      <p class="muted">New here? <a href="/start/">Start a free scan</a>.</p>
+    </form>
+  </section>
+  <section id="dash" hidden></section>
+
+</main>
+<script src="/js/flow.js"></script>
+<script src="/js/flow-account.js"></script>
+</body>
+</html>

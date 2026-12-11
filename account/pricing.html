@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pricing | JuroCompliant</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="theme-color" content="#0A0A0A">
+<link rel="stylesheet" href="/css/main.css">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/flow.css">
+<script src="/config.js"></script>
+</head>
+<body class="page-left">
+<header class="header">
+  <a class="logo" href="/">juro<span class="accent">compliant</span></a>
+  <nav class="header-right site-nav" aria-label="Primary">
+    <a href="/dpdp/">DPDP</a>
+    <a href="/soc2/">SOC 2</a>
+    <a href="/account/pricing.html">Pricing</a>
+    <a href="/account/">Log in</a>
+  </nav>
+</header>
+<main class="flow" id="main">
+  <h1>Monitoring plans</h1>
+  <p class="lede">Your free scan shows the score and what is wrong. A plan adds what to fix, up to 10 re-scans a month, a signed report monthly and on demand, history and change alerts.</p>
+  <div id="pmsg" role="alert"></div>
+  <div class="row"><div class="toggle" role="group" aria-label="Billing period"><button id="tm" aria-pressed="true">Monthly</button><button id="ty" aria-pressed="false">Yearly (2 months free)</button></div>
+  <label class="muted">Both plan currency <select class="cur" id="bothCur" aria-label="Currency for the Both plan"><option value="INR">INR</option><option value="USD">USD</option></select></label></div>
+  <div class="plans" id="plans"></div>
+  <p class="muted">Each plan covers 1 domain. An extra domain is +50% of the plan price. INR prices are plus GST. SOC 2 is billed in USD. Cancel any time; access continues to the end of the period you paid for.</p>
+  <p><strong>Need a single report?</strong> <a href="mailto:help@jurocompliant.com?subject=Single%20report">Email us</a> and we will quote it.</p>
+
+</main>
+<script src="/js/flow.js"></script>
+<script src="/js/flow-pricing.js"></script>
+</body>
+</html>
