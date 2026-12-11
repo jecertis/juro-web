@@ -12,6 +12,7 @@ const DESKTOP = { width: 1280, height: 800 };
 
 const PAGES = [
   { label: 'homepage',  path: '/' },
+  { label: 'dpdp-hub', path: '/dpdp/' },
   { label: 'checklist', path: '/checklist.html' },
 ] as const;
 

@@ -3,7 +3,7 @@ import { test, expect, SAMPLE_FINDINGS_RESPONSE } from './fixtures';
 async function runFullScan(page: any, siteUrl: string, mockApi: any) {
   mockApi.respondWith(SAMPLE_FINDINGS_RESPONSE);
   await page.addInitScript(() => localStorage.setItem('juro_email_provided', '1'));
-  await page.goto(siteUrl);
+  await page.goto(siteUrl + '/dpdp/');
   await page.locator('#urlInput').fill('example.com');
   await page.locator('#consentBox').check();
   await page.locator('#scanBtn').click();
@@ -30,7 +30,7 @@ test.describe('D — rate limit and email gate', () => {
       localStorage.setItem('juro_has_scanned', '1');
       // juro_email_provided intentionally NOT set
     });
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.locator('#urlInput').fill('example.com');
     await page.locator('#consentBox').check();
     await page.locator('#scanBtn').click();
@@ -83,7 +83,7 @@ test.describe('E — severity filters', () => {
 
 test.describe('F — notice dialog behavior', () => {
   test('F19: showNotice opens overlay and focuses OK', async ({ page, siteUrl }) => {
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.evaluate(() => (window as any).showNotice('hello', { eyebrow: 'Test' }));
 
     await expect(page.locator('#noticeDialog')).toHaveClass(/is-open/);
@@ -93,21 +93,21 @@ test.describe('F — notice dialog behavior', () => {
   });
 
   test('F20: click OK closes the dialog', async ({ page, siteUrl }) => {
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.evaluate(() => (window as any).showNotice('bye'));
     await page.locator('#noticeOk').click();
     await expect(page.locator('#noticeDialog')).not.toHaveClass(/is-open/);
   });
 
   test('F21: Escape closes the dialog', async ({ page, siteUrl }) => {
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.evaluate(() => (window as any).showNotice('bye'));
     await page.keyboard.press('Escape');
     await expect(page.locator('#noticeDialog')).not.toHaveClass(/is-open/);
   });
 
   test('F22: backdrop click closes; card click does not', async ({ page, siteUrl }) => {
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.evaluate(() => (window as any).showNotice('stay'));
 
     // Click the card first — must not close.

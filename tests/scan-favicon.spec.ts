@@ -17,7 +17,7 @@ import { test, expect, SAMPLE_FINDINGS_RESPONSE } from './fixtures';
 async function runScan(page: any, siteUrl: string, mockApi: any, scannedUrl: string) {
   mockApi.respondWith({ ...SAMPLE_FINDINGS_RESPONSE, url: scannedUrl });
   await page.addInitScript(() => localStorage.setItem('juro_email_provided', '1'));
-  await page.goto(siteUrl);
+  await page.goto(siteUrl + '/dpdp/');
   await page.locator('#urlInput').fill('example.com');
   await page.locator('#consentBox').check();
   await page.locator('#scanBtn').click();

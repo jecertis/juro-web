@@ -16,6 +16,15 @@ test.describe('P — pageview beacon', () => {
     expect(beacons[0].body).toMatchObject({ path: '/' });
   });
 
+  test('P44: beacon fires on the /dpdp/ scanner hub with path "/dpdp/"', async ({ page, siteUrl, mockApi }) => {
+    await page.goto(siteUrl + '/dpdp/?utm_source=linkedin&utm_medium=social&utm_campaign=hub-test');
+    await page.waitForLoadState('networkidle');
+
+    const beacons = mockApi.pageviewRequests();
+    expect(beacons).toHaveLength(1);
+    expect(beacons[0].body).toMatchObject({ path: '/dpdp/', utm_source: 'linkedin', utm_campaign: 'hub-test' });
+  });
+
   test('P41: beacon on /checklist.html carries path + UTM values from query string', async ({ page, siteUrl, mockApi }) => {
     await page.goto(`${siteUrl}/checklist.html?utm_source=newsletter&utm_medium=email&utm_campaign=q2-launch`);
     await page.waitForLoadState('networkidle');

@@ -15,7 +15,7 @@ import { test, expect, SAMPLE_FINDINGS_RESPONSE, EMPTY_FINDINGS_RESPONSE } from 
 
 async function runScan(page: any, siteUrl: string, mockApi: any, response = SAMPLE_FINDINGS_RESPONSE) {
   mockApi.respondWith(response);
-  await page.goto(siteUrl);
+  await page.goto(siteUrl + '/dpdp/');
   await page.fill('#urlInput', 'example.com');
   await page.check('#consentBox');
   await page.click('#scanBtn');
@@ -24,7 +24,7 @@ async function runScan(page: any, siteUrl: string, mockApi: any, response = SAMP
 
 test.describe('Share findings card — visibility', () => {
   test('S1: share button not visible before any scan', async ({ page, siteUrl }) => {
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await expect(page.locator('#shareCardBtn')).not.toBeVisible();
   });
 
@@ -139,7 +139,7 @@ test.describe('Share findings card — pure data builder (window.__juroShareCard
     page,
     siteUrl,
   }) => {
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     const single = await page.evaluate(() =>
       (window as any).__juroShareCard.buildShareCardData({
         domain: 'example.com',

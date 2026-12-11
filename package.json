@@ -9,14 +9,14 @@
     "test:headed": "playwright test --headed",
     "test:visual": "playwright test --config playwright.visual.config.ts",
     "test:visual:update": "playwright test --config playwright.visual.config.ts --update-snapshots",
-    "lint:html": "htmlhint 'index.html' 'checklist.html' 'deploy-evergent.html' 'privacy.html' 'jurocompliant.html'",
+    "lint:html": "htmlhint 'index.html' 'dpdp/index.html' 'checklist.html' 'deploy-evergent.html' 'privacy.html' 'jurocompliant.html'",
     "lh:ci": "lhci autorun"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "devDependencies": {
-    "@lhci/cli": "^0.15.1",
+    "@lhci/cli": "^0.17.0",
     "@playwright/test": "^1.63.0",
     "htmlhint": "^1.1.4"
   },

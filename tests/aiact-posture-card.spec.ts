@@ -22,7 +22,7 @@ test.describe('EU AI Act posture card', () => {
     mockApi,
   }) => {
     mockApi.respondWith(AIACT_FINDINGS_RESPONSE);
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.fill('#urlInput', 'example.com');
     await page.check('#consentBox');
     await page.click('#scanBtn');
@@ -50,7 +50,7 @@ test.describe('EU AI Act posture card', () => {
     mockApi,
   }) => {
     mockApi.respondWith(AIACT_FINDINGS_RESPONSE); // score: 0
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.fill('#urlInput', 'example.com');
     await page.check('#consentBox');
     await page.click('#scanBtn');
@@ -63,7 +63,7 @@ test.describe('EU AI Act posture card', () => {
     mockApi,
   }) => {
     mockApi.respondWith(AIACT_FINDINGS_RESPONSE);
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.fill('#urlInput', 'example.com');
     await page.check('#consentBox');
     await page.click('#scanBtn');
@@ -81,7 +81,7 @@ test.describe('EU AI Act posture card', () => {
     mockApi,
   }) => {
     mockApi.respondWith(SAMPLE_FINDINGS_RESPONSE); // no posture_scores at all
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.fill('#urlInput', 'example.com');
     await page.check('#consentBox');
     await page.click('#scanBtn');
@@ -99,7 +99,7 @@ test.describe('EU AI Act posture card', () => {
     mockApi,
   }) => {
     mockApi.respondWith({ ...SAMPLE_FINDINGS_RESPONSE, posture_scores: [] });
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.fill('#urlInput', 'example.com');
     await page.check('#consentBox');
     await page.click('#scanBtn');
@@ -117,7 +117,7 @@ test.describe('EU AI Act posture card', () => {
     mockApi,
   }) => {
     mockApi.respondWith(AIACT_FINDINGS_RESPONSE);
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.fill('#urlInput', 'example.com');
     await page.check('#consentBox');
     await page.click('#scanBtn');

@@ -23,7 +23,8 @@ const MIME: Record<string, string> = {
 function startStaticServer(): Promise<http.Server> {
   const server = http.createServer((req, res) => {
     const urlPath = (req.url || '/').split('?')[0];
-    const rel = urlPath === '/' ? 'index.html' : urlPath.replace(/^\//, '');
+    // Directory URLs ("/", "/dpdp/") resolve to their index.html, as on GitHub Pages.
+    const rel = urlPath.endsWith('/') ? urlPath.replace(/^\//, '') + 'index.html' : urlPath.replace(/^\//, '');
     const full = path.join(REPO_ROOT, rel);
     if (!full.startsWith(REPO_ROOT) || !fs.existsSync(full) || !fs.statSync(full).isFile()) {
       res.statusCode = 404;

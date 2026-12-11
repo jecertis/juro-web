@@ -11,7 +11,7 @@ import { test, expect, SAMPLE_FINDINGS_RESPONSE, EMPTY_FINDINGS_RESPONSE } from 
 test.describe('posture row labels', () => {
   test('clear status renders a green "Clear" pill', async ({ page, siteUrl, mockApi }) => {
     mockApi.respondWith(EMPTY_FINDINGS_RESPONSE);
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.fill('#urlInput', 'abhyaas.org');
     await page.check('#consentBox');
     await page.click('#scanBtn');
@@ -27,7 +27,7 @@ test.describe('posture row labels', () => {
 
   test('fail status renders a red "Gap found" pill', async ({ page, siteUrl, mockApi }) => {
     mockApi.respondWith(SAMPLE_FINDINGS_RESPONSE);
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.fill('#urlInput', 'example.com');
     await page.check('#consentBox');
     await page.click('#scanBtn');
@@ -44,7 +44,7 @@ test.describe('posture row labels', () => {
     mockApi,
   }) => {
     mockApi.respondWith(SAMPLE_FINDINGS_RESPONSE);
-    await page.goto(siteUrl);
+    await page.goto(siteUrl + '/dpdp/');
     await page.fill('#urlInput', 'example.com');
     await page.check('#consentBox');
     await page.click('#scanBtn');
