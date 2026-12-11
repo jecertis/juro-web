@@ -1,7 +1,6 @@
 /**
  * Homepage two-door entry and /dpdp/ hub (BL-MKT-125).
- * Homepage: DPDP door is live, SOC 2 door is "coming soon" with no dead link
- * and no price. /dpdp/ carries the scanner and its own canonical.
+ * Homepage: DPDP door is live, SOC 2 door is live (links /soc2/, no price). /dpdp/ carries the scanner and its own canonical.
  */
 import { test, expect } from './fixtures';
 
@@ -12,14 +11,14 @@ test.describe('home — two-door entry', () => {
     await expect(page.locator('#door-dpdp .door-status')).toHaveText('Live');
   });
 
-  test('HD2: SOC 2 door is coming soon, has no /soc2/ link and shows no price', async ({ page, siteUrl }) => {
+  test('HD2: SOC 2 door is live, links to /soc2/, keeps the CPA disclaimer and shows no price', async ({ page, siteUrl }) => {
     await page.goto(siteUrl + '/');
     const soc2 = page.locator('#door-soc2');
-    await expect(soc2.locator('.door-status')).toHaveText('Coming soon');
-    await expect(soc2.locator('a[href^="/soc2"]')).toHaveCount(0);
-    await expect(page.locator('a[href^="/soc2"]')).toHaveCount(0);
+    await expect(soc2.locator('.door-status')).toHaveText('Live');
+    await expect(soc2.locator('a[href="/soc2/"]')).toHaveCount(1);
     await expect(soc2).not.toContainText(/[₹€$]\s?\d/);
     await expect(soc2).toContainText('does not issue SOC 2 reports');
+    await expect(page.locator('body')).not.toContainText(/coming soon/i);
   });
 
   test('HD8: utm params on / are carried onto the /dpdp/ links', async ({ page, siteUrl }) => {
