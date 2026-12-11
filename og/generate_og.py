@@ -124,13 +124,13 @@ if __name__ == "__main__":
     posts = [
         (
             "dora-gdpr-scanner-india.png",
-            "DORA, GDPR, and DPDP compliance scanning India 2026",
-            "DORA",
+            "GDPR and DORA for Indian vendors: what EU buyers ask",
+            "EU buyers",
         ),
         (
             "gdpr-dpdp-compliance-tools-compared.png",
-            "GDPR and DPDP Compliance Tools Compared for India SaaS",
-            "GDPR",
+            "DPDP compliance tools compared: four kinds of tooling",
+            "DPDP",
         ),
         (
             "compliance-scan-insurance-premium.png",
