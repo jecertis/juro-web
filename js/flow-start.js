@@ -5,6 +5,8 @@
   var form = $('startForm'), msg = $('msg'), go = $('go'), status = $('status');
   if (F.isLocal()) $('demoChip').hidden = false;
 
+  var qd = new URLSearchParams(location.search).get('domain');
+  if (qd) $('domain').value = qd.slice(0, 253);
   var t = new URLSearchParams(location.search).get('type');
   if (t === 'soc2' || t === 'dpdp') document.querySelector('input[name=framework][value=' + t + ']').checked = true;
 

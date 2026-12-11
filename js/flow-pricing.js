@@ -61,6 +61,10 @@
   $('ty').addEventListener('click', function () { setInterval_('annual'); });
   bothCur.addEventListener('change', draw);
 
-  F.call('GET', '/payments/pricing').then(function (r) { plans = r.body.plans || []; draw(); })
+  F.call('GET', '/flow/pricing').then(function (r) {
+    plans = r.body.plans || [];
+    if (r.body.returning_customer) $('retMsg').appendChild(F.el('div', 'note', 'Welcome back. Founding prices are for first-time customers, so your plan is at the list price.'));
+    draw();
+  })
     .catch(function () { $('pmsg').appendChild(F.el('div', 'err', 'Could not load pricing.')); });
 })();

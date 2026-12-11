@@ -139,7 +139,7 @@
       }
     } else {
       ec.appendChild(F.el('b', null, 'Free plan: score and what is wrong.'));
-      ec.appendChild(F.el('p', null, 'What to fix, re-scans and the signed report are locked.'));
+      ec.appendChild(F.el('p', null, 'Free means 3 logins per domain and 1 free scan, shared by everyone on this domain. What to fix, re-scans and the signed report are locked.'));
       var ub = F.el('a', 'btn yellow', 'See plans'); ub.href = '/account/pricing.html';
       ec.appendChild(ub);
     }
