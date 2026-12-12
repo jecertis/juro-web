@@ -17,6 +17,7 @@
       var o = opt(p, cur);
       var hl = mine ? mine === p.product : p.product === 'dpdp';
       var card = F.el('div', 'plan' + (hl ? ' hl' : ''));
+      card.id = 'plan-' + p.product; card.tabIndex = -1;
       if (hl && mine && active !== p.product) card.appendChild(F.el('span', 'match', 'Matches your scan'));
       card.appendChild(F.el('h3', null, LABEL[p.product]));
       card.appendChild(F.el('div', 'muted blurb', BLURB[p.product]));
@@ -109,6 +110,7 @@
     var e = r.body.entitlement || {};
     if (!e.active) $('freeNote').hidden = false;
     if (e.active) { mine = e.product; active = e.product; activeEnt = e; upgradeCredit = r.body.upgrade_credit || null; }
+    else if (want === 'dpdp' || want === 'soc2') mine = want;
     else if (r.body.scans && r.body.scans.length) mine = r.body.scans[0].framework;
   }).catch(function () {}) : Promise.resolve();
   Promise.all([F.call('GET', '/flow/pricing'), meP]).then(function (rs) {
@@ -116,6 +118,8 @@
     plans = r.body.plans || [];
     if (r.body.returning_customer && !active) $('retMsg').appendChild(F.el('div', 'note', 'Welcome back. Founding prices are for first-time customers, so your plan is at the list price.'));
     draw();
+    var target = location.hash && document.getElementById(location.hash.slice(1));
+    if (target && target.classList.contains('plan')) { target.scrollIntoView({ block: 'center' }); target.focus({ preventScroll: true }); }
   })
     .catch(function () { $('pmsg').appendChild(F.el('div', 'err', 'Could not load pricing.')); });
 })();

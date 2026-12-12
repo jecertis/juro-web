@@ -46,6 +46,7 @@
 .lockrow{margin-top:8px}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:1rem}
 .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:1.25rem 0}
+.plan:focus{outline:3px solid #1a1a1a;outline-offset:4px}
 .plan{border:2px solid #d4d4d4;border-radius:16px;padding:1.4rem;background:#fff;display:flex;flex-direction:column}
 .plan.hl{border-color:#0A0A0A;box-shadow:0 0 0 4px #F5C400}
 .plan h3{margin:0 0 .25rem;font-size:22px}

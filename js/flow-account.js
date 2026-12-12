@@ -65,7 +65,7 @@
     return frag;
   }
 
-  function findingNode(f, entitled) {
+  function findingNode(f, entitled, fw) {
     var d = F.el('div', 'finding');
     var top = F.el('div', 'ftop');
     top.appendChild(F.el('span', 'sev ' + f.sev, f.sev));
@@ -76,7 +76,11 @@
     if (typeof f.remediation === 'string') {
       var fx = F.el('div', 'fix'); fx.appendChild(F.el('b', null, 'How to fix: ')); fx.appendChild(codeText(f.remediation)); d.appendChild(fx);
     } else if (!entitled) {
-      d.appendChild(F.el('div', 'quiet', '🔒 How to fix this is included in a plan'));
+      var q = F.el('div', 'quiet', '🔒 ');
+      var la = F.el('a', null, 'How to fix this is included in a plan');
+      la.href = '/account/pricing.html?product=' + encodeURIComponent(fw) + '#plan-' + encodeURIComponent(fw);
+      la.addEventListener('click', function () { F.trackEvent('flow_compare_plans_clicked', 'finding'); });
+      q.appendChild(la); d.appendChild(q);
     }
     if (f.rule) d.setAttribute('data-rule', f.rule);
     return d;
@@ -133,7 +137,7 @@
     c.appendChild(row);
     if (s.findings.length) c.appendChild(F.el('p', 'sumline', counts(s.findings)));
     c.appendChild(F.el('h3', null, s.findings.length ? 'What is wrong' : 'No gaps found in this scan'));
-    s.findings.forEach(function (f) { c.appendChild(findingNode(f, entitled)); });
+    s.findings.forEach(function (f) { c.appendChild(findingNode(f, entitled, me && me.entitlement && me.entitlement.active ? 'both' : s.framework)); });
     wrap.appendChild(c);
 
     if (!entitled) { wrap.appendChild(offerCard(s.framework, s.findings.length)); return wrap; }
