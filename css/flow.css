@@ -96,3 +96,6 @@ body.page-left{background:#fff}
 @media (prefers-reduced-motion:reduce){.fact-text,.step-dot,.step{transition:none!important;animation:none!important}}
 .card>h2:first-child,.card .row h2{margin-top:0}
 .fix code{background:#fff;border:1px solid #d4d4d4;border-radius:4px;padding:0 4px;word-break:break-word}
+.plan .price{font-size:28px;gap:0 2px}
+.plan .price s{font-size:16px;margin-right:6px}
+.plan .price small{font-size:13px;margin-left:4px}
