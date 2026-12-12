@@ -105,9 +105,10 @@
     var acts = F.el('div', 'acts');
     var b = F.el('button', 'btn yellow', 'Subscribe to ' + NAMES[fw]); b.type = 'button';
     if (!o) b.disabled = true;
-    b.addEventListener('click', function () { checkout(fw, b); });
+    b.addEventListener('click', function () { F.trackEvent('flow_subscribe_clicked', fw + ':dashboard'); checkout(fw, b); });
     acts.appendChild(b);
     var a = F.el('a', null, 'Compare plans'); a.href = '/account/pricing.html?product=' + encodeURIComponent(fw);
+    a.addEventListener('click', function () { F.trackEvent('flow_compare_plans_clicked'); });
     acts.appendChild(a);
     c.appendChild(acts);
     if (freeUser) c.appendChild(F.el('p', 'muted', 'Free means 3 logins per domain and 1 free scan, shared by everyone on your domain. More scans come with a plan.'));
@@ -190,6 +191,8 @@
   function render(me) {
     login.hidden = true; dash.hidden = false; dash.textContent = '';
     var q = new URLSearchParams(location.search).get('checkout');
+    if (q === 'success' || q === 'failed') F.trackEvent('flow_checkout_returned', q);
+    F.trackEvent('flow_dashboard_viewed', me.entitlement && me.entitlement.active ? 'paid' : 'free');
     if (q === 'success') {
       var upgraded = false;
       try { upgraded = sessionStorage.getItem('juro_upgrade_refund') === '1'; sessionStorage.removeItem('juro_upgrade_refund'); } catch (e) {}

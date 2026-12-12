@@ -27,7 +27,7 @@
   }
   if (hasType) {
     $('chosen').hidden = false;
-    $('switchType').addEventListener('click', function () { cur = cur === 'dpdp' ? 'soc2' : 'dpdp'; applyType(); });
+    $('switchType').addEventListener('click', function () { cur = cur === 'dpdp' ? 'soc2' : 'dpdp'; F.trackEvent('flow_scan_switched', cur); applyType(); });
     applyType();
   } else {
     $('pickerSet').hidden = false;
@@ -153,6 +153,7 @@
     e.preventDefault();
     msg.textContent = '';
     go.disabled = true;
+    F.trackEvent('flow_scan_submitted', framework());
     F.call('POST', '/flow/start', {
       domain: $('domain').value,
       email: $('email').value,

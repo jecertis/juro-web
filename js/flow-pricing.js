@@ -60,7 +60,7 @@
         var sel = F.el('select', 'cur');
         sel.setAttribute('aria-label', 'Currency for the DPDP + SOC 2 plan');
         ['INR', 'USD'].forEach(function (c) { var op = F.el('option', null, c); op.value = c; if (c === bothCur) op.selected = true; sel.appendChild(op); });
-        sel.addEventListener('change', function () { bothCur = sel.value; draw(); });
+        sel.addEventListener('change', function () { bothCur = sel.value; F.trackEvent('flow_currency_changed', sel.value); draw(); });
         lab.appendChild(sel); card.appendChild(lab);
       }
       var ul = F.el('ul');
@@ -73,7 +73,11 @@
       var upg = active && p.product === 'both' && active !== 'both';
       var b = F.el('button', 'btn yellow', upg ? 'Upgrade to both' : BTN[p.product]); b.type = 'button'; b.style.marginTop = 'auto';
       if (!o) b.disabled = true;
-      b.addEventListener('click', function () { subscribe(p.product, cur, b); });
+      b.addEventListener('click', function () {
+        if (p.product === 'both' && active && active !== 'both') F.trackEvent('flow_upgrade_clicked', 'both');
+        else F.trackEvent('flow_subscribe_clicked', p.product + ':pricing');
+        subscribe(p.product, cur, b);
+      });
       card.appendChild(b);
       if (upg) {
         var uc = upgradeCredit, txt = 'Replaces your current plan today.';
@@ -97,8 +101,8 @@
   }
 
   function setInterval_(i) { interval = i; $('tm').setAttribute('aria-pressed', i === 'monthly'); $('ty').setAttribute('aria-pressed', i === 'annual'); draw(); }
-  $('tm').addEventListener('click', function () { setInterval_('monthly'); });
-  $('ty').addEventListener('click', function () { setInterval_('annual'); });
+  $('tm').addEventListener('click', function () { F.trackEvent('flow_interval_changed', 'monthly'); setInterval_('monthly'); });
+  $('ty').addEventListener('click', function () { F.trackEvent('flow_interval_changed', 'annual'); setInterval_('annual'); });
 
   var meP = F.session() ? F.call('GET', '/flow/me').then(function (r) {
     if (!r.ok) return;

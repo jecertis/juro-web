@@ -50,6 +50,22 @@
     var l = document.querySelectorAll('[data-account-link]');
     for (var i = 0; i < l.length; i++) l[i].textContent = 'Dashboard';
   };
+  // Clickstream: cookieless, no ids, fire-and-forget. Never pass personal data in detail.
+  F.trackPageview = function () {
+    try {
+      var q = new URLSearchParams(window.location.search);
+      var p = { path: window.location.pathname, referrer: document.referrer || undefined, utm_source: q.get('utm_source') || undefined, utm_medium: q.get('utm_medium') || undefined, utm_campaign: q.get('utm_campaign') || undefined };
+      fetch(F.apiRoot() + '/api/v1/pageview', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p), keepalive: true, mode: 'cors', credentials: 'omit' }).catch(function () {});
+    } catch (_) {}
+  };
+  F.trackEvent = function (name, detail) {
+    try {
+      var p = { event: name, path: window.location.pathname };
+      if (detail != null) p.detail = JSON.stringify(detail);
+      fetch(F.apiRoot() + '/api/v1/scan-event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p), keepalive: true, mode: 'cors', credentials: 'omit' }).catch(function () {});
+    } catch (_) {}
+  };
+  F.trackPageview();
   F.initNav();
   F.err = function (code) { return F.errors[code] || 'Something went wrong. Please try again.'; };
 })();
