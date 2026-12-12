@@ -26,6 +26,29 @@
     if (text != null) e.textContent = text;
     return e;
   };
+  // Services sold by scoping call (shared by dashboard and pricing page).
+  F.SERVICES = {
+    soc2_type1: { fw: 'soc2', name: 'SOC 2 Type 1 audit', price: 'From \u20B91,50,000 + GST', note: 'Delivered with an independent CPA firm' },
+    dpdp_assessment: { fw: 'dpdp', name: 'DPDP compliance assessment', price: 'From \u20B940,000 + GST', note: 'Full data landscape, gap report and fix plan' }
+  };
+  F.serviceFor = function (fw) { return fw === 'soc2' ? 'soc2_type1' : 'dpdp_assessment'; };
+  F.serviceKeys = function (fw) {
+    return Object.keys(F.SERVICES).sort(function (a, b) { return (F.SERVICES[a].fw === fw ? 0 : 1) - (F.SERVICES[b].fw === fw ? 0 : 1); });
+  };
+  F.serviceRows = function (fw, known) {
+    var ul = F.el('ul', 'svc-rows');
+    F.serviceKeys(fw).forEach(function (key, i) {
+      var sv = F.SERVICES[key];
+      var li = F.el('li', i === 0 && known ? 'lead' : null);
+      var left = F.el('span', 'svc-name');
+      left.appendChild(F.el('b', null, sv.name));
+      left.appendChild(F.el('span', 'muted', sv.note + (i === 0 && known ? '. Matches your scan.' : '.')));
+      li.appendChild(left);
+      li.appendChild(F.el('span', 'svc-price', sv.price));
+      ul.appendChild(li);
+    });
+    return ul;
+  };
   F.isLocal = function () { return ['localhost', '127.0.0.1'].indexOf(location.hostname) !== -1; };
   F.apiRoot = function () { return (window.JURO_API_URL || 'http://localhost:3000'); };
   F.errors = {

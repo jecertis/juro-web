@@ -9,6 +9,7 @@
 
   function showLogin(note) {
     dash.hidden = true; login.hidden = false;
+    if (memPending) { storePending(memPending); memPending = null; }
     if (note) { $('lmsg').textContent = ''; $('lmsg').appendChild(F.el('div', 'err', note)); }
   }
 
@@ -267,28 +268,48 @@
   }
 
   // ---- Services: scoping-call requests (no online payment) ----
-  var SERVICES = {
-    soc2_type1: {
-      fw: 'soc2', name: 'SOC 2 Type 1 audit',
-      desc: 'Delivered with an independent CPA firm. We prepare your evidence and controls; the CPA firm issues the report.',
-      price: 'From ₹1,50,000 + GST'
-    },
-    dpdp_assessment: {
-      fw: 'dpdp', name: 'DPDP compliance assessment',
-      desc: 'Your full data landscape: systems, data flows, consent, notices and vendors, with a signed gap report and a fix plan.',
-      price: 'From ₹40,000 + GST'
-    }
-  };
+  var SERVICES = F.SERVICES;
 
   function fmtLong(s) {
     var d = new Date(s);
     return isNaN(d.getTime()) ? fmtDate(s) : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
   }
 
-  function primaryFramework(me) {
+  function latestScan(me) {
     var best = null;
     me.scans.forEach(function (s) { if (!best || String(s.scanned_at) > String(best.scanned_at)) best = s; });
-    return best ? best.framework : 'dpdp';
+    return best;
+  }
+  function primaryFramework(me) { var b = latestScan(me); return b ? b.framework : 'dpdp'; }
+  function sentFor(me, key) { return (me.enquiries || []).filter(function (x) { return x.service === key; })[0]; }
+
+  // Deep link /account/?enquiry=<service>: kept across login in localStorage for one hour.
+  var PENDING_KEY = 'juro_pending_enquiry', PENDING_TTL = 3600000;
+  var memPending = null;
+  function validService(v) { return v === 'soc2_type1' || v === 'dpdp_assessment' ? v : null; }
+  (function readDeepLink() {
+    var u = new URL(location.href);
+    var v = validService(u.searchParams.get('enquiry'));
+    if (u.searchParams.has('enquiry')) {
+      u.searchParams.delete('enquiry');
+      history.replaceState(null, '', u.pathname + (u.search || '') + u.hash);
+    }
+    memPending = v;
+  })();
+  function storePending(svc) {
+    try { localStorage.setItem(PENDING_KEY, JSON.stringify({ service: svc, ts: Date.now() })); } catch (e) {}
+  }
+  function takePending() {
+    var svc = memPending; memPending = null;
+    try {
+      var raw = localStorage.getItem(PENDING_KEY);
+      localStorage.removeItem(PENDING_KEY);
+      if (!svc && raw) {
+        var o = JSON.parse(raw);
+        if (o && typeof o.ts === 'number' && Date.now() - o.ts < PENDING_TTL) svc = validService(o.service);
+      }
+    } catch (e) {}
+    return svc;
   }
 
   function servicesSection(me) {
@@ -296,31 +317,21 @@
     sec.setAttribute('aria-labelledby', 'svc-h');
     var h = F.el('h2', null, 'Want us to do the work with you?'); h.id = 'svc-h';
     sec.appendChild(h);
-    sec.appendChild(F.el('p', 'lede', 'Two services for teams that want a bigger fix than a monthly scan. You request a scoping call and we talk first. Nothing is charged online.'));
-    var primary = primaryFramework(me);
-    var keys = Object.keys(SERVICES).sort(function (a, b) { return (SERVICES[a].fw === primary ? 0 : 1) - (SERVICES[b].fw === primary ? 0 : 1); });
-    var grid = F.el('div', 'svc-grid');
-    keys.forEach(function (key, i) {
-      var sv = SERVICES[key];
-      var card = F.el('article', 'svc' + (i === 0 ? ' lead' : ''));
-      card.setAttribute('aria-labelledby', 'svc-' + key);
-      if (i === 0) card.appendChild(F.el('span', 'match', 'Matches your ' + NAMES[sv.fw] + ' scan'));
-      var t = F.el('h3', null, sv.name); t.id = 'svc-' + key;
-      card.appendChild(t);
-      card.appendChild(F.el('p', 'svc-desc', sv.desc));
-      card.appendChild(F.el('p', 'svc-price', sv.price));
-      var sent = (me.enquiries || []).filter(function (x) { return x.service === key; })[0];
-      if (sent) {
-        card.appendChild(F.el('p', 'svc-sent', 'Request sent on ' + fmtLong(sent.created_at)));
-      } else {
-        var b = F.el('button', 'btn ' + (i === 0 ? 'yellow' : 'ghost'), 'Request a scoping call'); b.type = 'button';
-        b.setAttribute('aria-describedby', 'svc-' + key);
-        b.addEventListener('click', function () { openEnquiry(key, me, b, sec); });
-        card.appendChild(b);
-      }
-      grid.appendChild(card);
-    });
-    sec.appendChild(grid);
+    sec.appendChild(F.el('p', 'lede', 'A scan shows the gaps. We can help you close them. Tell us what you need and we will set up a call. Nothing is charged online.'));
+    sec.appendChild(F.serviceRows(primaryFramework(me), me.scans.length > 0));
+    var keys = Object.keys(SERVICES);
+    var sent = keys.map(function (k) { return sentFor(me, k); }).filter(Boolean);
+    if (sent.length === keys.length) {
+      var latest = sent.map(function (x) { return x.created_at; }).sort().pop();
+      sec.appendChild(F.el('p', 'svc-sent', 'Request sent on ' + fmtLong(latest)));
+      return sec;
+    }
+    var def = F.serviceFor(primaryFramework(me));
+    if (sentFor(me, def)) def = keys.filter(function (k) { return k !== def; })[0];
+    if (sent.length) sec.appendChild(F.el('p', 'muted', 'Request sent on ' + fmtLong(sent[0].created_at) + ' for the ' + SERVICES[sent[0].service].name + '.'));
+    var b = F.el('button', 'btn yellow', 'Talk to us about a full assessment'); b.type = 'button';
+    b.addEventListener('click', function () { openEnquiry(def, me, b, sec); });
+    sec.appendChild(b);
     return sec;
   }
 
@@ -341,7 +352,6 @@
   function closeEnquiry() { if (dlg && dlg.open) dlg.close(); }
 
   function openEnquiry(key, me, opener, sec) {
-    var sv = SERVICES[key];
     dlgOpener = opener;
     if (dlg) dlg.remove();
     dlg = F.el('dialog', 'enq');
@@ -349,8 +359,23 @@
     var box = F.el('div', 'enq-box');
     var h = F.el('h2', null, 'Request a scoping call'); h.id = 'enq-h';
     box.appendChild(h);
-    box.appendChild(F.el('p', 'muted', sv.name + '. ' + sv.price + '.'));
+    box.appendChild(F.el('p', 'muted', 'Nothing is charged online. We email you within one working day to book a call.'));
     var form = F.el('form'); form.noValidate = true;
+    var fs = F.el('fieldset', 'field svc-pick');
+    fs.appendChild(F.el('legend', null, 'Service (required)'));
+    var opts = [
+      ['dpdp_assessment', SERVICES.dpdp_assessment.name + ', ' + SERVICES.dpdp_assessment.price.charAt(0).toLowerCase() + SERVICES.dpdp_assessment.price.slice(1)],
+      ['soc2_type1', SERVICES.soc2_type1.name + ', ' + SERVICES.soc2_type1.price.charAt(0).toLowerCase() + SERVICES.soc2_type1.price.slice(1)],
+      ['unsure', 'Not sure yet, help me choose']
+    ];
+    opts.forEach(function (o, i) {
+      var lb = F.el('label', 'radio');
+      var r = F.el('input'); r.type = 'radio'; r.name = 'enq-service'; r.value = o[0]; r.required = true;
+      r.id = 'enq-svc-' + i; r.checked = o[0] === key;
+      lb.appendChild(r); lb.appendChild(F.el('span', null, o[1]));
+      fs.appendChild(lb);
+    });
+    form.appendChild(fs);
     var dom = F.el('input'); dom.type = 'text'; dom.readOnly = true; dom.value = me.domain;
     var em = F.el('input'); em.type = 'email'; em.readOnly = true; em.value = me.email;
     form.appendChild(field('enq-domain', 'Domain', dom));
@@ -379,10 +404,19 @@
         size.setAttribute('aria-invalid', 'true'); size.focus(); return;
       }
       size.removeAttribute('aria-invalid');
-      var body = { service: key, company_size: size.value };
+      var picked = form.querySelector('input[name="enq-service"]:checked');
+      if (!picked) {
+        err.appendChild(F.el('div', 'err', 'Choose a service, or "Not sure yet" and we will help you decide.'));
+        fs.querySelector('input').focus(); return;
+      }
+      var unsure = picked.value === 'unsure';
+      var svc = unsure ? F.serviceFor(primaryFramework(me)) : picked.value;
+      var body = { service: svc, company_size: size.value };
       if (cloud.value.trim()) body.cloud = cloud.value.trim().slice(0, 60);
       if (dl.value) body.deadline = dl.value;
-      if (notes.value.trim()) body.notes = notes.value.trim().slice(0, 1000);
+      var nt = notes.value.trim();
+      if (unsure) nt = 'Not sure which service' + (nt ? '. ' + nt : '');
+      if (nt) body.notes = nt.slice(0, 1000);
       send.disabled = true; send.textContent = 'Sending...';
       F.call('POST', '/flow/enquiry', body).then(function (r) {
         if (r.status === 401) { F.clearSession(); location.href = '/account/'; return; }
@@ -391,8 +425,8 @@
           var msg = r.status === 429 ? 'Too many requests. Try again in a few minutes, or email help@jurocompliant.com.' : 'We could not send your request. Check the details and try again, or email help@jurocompliant.com.';
           err.textContent = ''; err.appendChild(F.el('div', 'err', msg)); return;
         }
-        F.trackEvent('flow_enquiry_sent', key);
-        me.enquiries = (me.enquiries || []).concat([{ service: key, created_at: new Date().toISOString() }]);
+        F.trackEvent('flow_enquiry_sent', svc);
+        me.enquiries = (me.enquiries || []).concat([{ service: svc, created_at: new Date().toISOString() }]);
         box.textContent = '';
         var h2 = F.el('h2', null, 'Request sent'); h2.id = 'enq-h'; h2.tabIndex = -1;
         box.appendChild(h2);
@@ -407,6 +441,7 @@
         sec.replaceWith(fresh);
         dlgOpener = fresh.querySelector('h2');
         if (dlgOpener) dlgOpener.tabIndex = -1;
+        sec = fresh;
       });
     });
     box.appendChild(form);
@@ -514,6 +549,11 @@
       if (r.status === 401) { F.clearSession(); return showLogin(); }
       PLANS = (rs[1].body && rs[1].body.plans) || [];
       render(r.body);
+      var want = takePending();
+      if (want) {
+        var me = r.body, btn = dash.querySelector('.services .btn');
+        if (btn && Object.keys(SERVICES).some(function (k) { return !sentFor(me, k); })) openEnquiry(want, me, btn, dash.querySelector('.services'));
+      }
     }).catch(function () { showLogin('Could not reach the server.'); });
   }
 

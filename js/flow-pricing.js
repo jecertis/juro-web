@@ -105,6 +105,19 @@
   $('tm').addEventListener('click', function () { F.trackEvent('flow_interval_changed', 'monthly'); setInterval_('monthly'); });
   $('ty').addEventListener('click', function () { F.trackEvent('flow_interval_changed', 'annual'); setInterval_('annual'); });
 
+  var scanFw = null;
+  function drawServices() {
+    var root = $('services'); root.textContent = '';
+    var h = F.el('h2', null, 'Want us to do the work with you?'); h.id = 'svc-h';
+    root.appendChild(h);
+    root.appendChild(F.el('p', 'lede', 'A plan keeps scanning. If you want help closing the gaps, tell us what you need and we will set up a call. Nothing is charged online.'));
+    root.appendChild(F.serviceRows(scanFw, !!scanFw));
+    var a = F.el('a', 'btn yellow', 'Talk to us about a full assessment');
+    a.href = '/account/?enquiry=' + F.serviceFor(scanFw);
+    root.appendChild(a);
+  }
+  drawServices();
+
   var meP = F.session() ? F.call('GET', '/flow/me').then(function (r) {
     if (!r.ok) return;
     var e = r.body.entitlement || {};
@@ -112,6 +125,9 @@
     if (e.active) { mine = e.product; active = e.product; activeEnt = e; upgradeCredit = r.body.upgrade_credit || null; }
     else if (want === 'dpdp' || want === 'soc2') mine = want;
     else if (r.body.scans && r.body.scans.length) mine = r.body.scans[0].framework;
+    var best = null;
+    (r.body.scans || []).forEach(function (x) { if (!best || String(x.scanned_at) > String(best.scanned_at)) best = x; });
+    if (best) { scanFw = best.framework; drawServices(); }
   }).catch(function () {}) : Promise.resolve();
   Promise.all([F.call('GET', '/flow/pricing'), meP]).then(function (rs) {
     var r = rs[0];
