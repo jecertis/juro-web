@@ -65,3 +65,32 @@
 body.page-left{background:#fff}
 .flow{background:#fff;min-height:70vh}
 .flow a.btn.yellow,.flow .card.dark a.btn.yellow{color:#0A0A0A;text-decoration:none}
+/* Flow v2 round 2 */
+.plain-set{border:0;padding:0;margin:0}
+.chosen{margin:1rem 0 0;font-weight:600}
+.linkbtn{font:inherit;font-weight:500;background:none;border:0;padding:0;margin-left:6px;color:#0A0A0A;text-decoration:underline;text-decoration-color:#F5C400;text-underline-offset:3px;cursor:pointer}
+.expect{margin:.75rem 0 0;font-size:15px;color:#333}
+.flow h1:focus{outline:none}
+.sumline{font-size:16px;color:#333;margin:.5rem 0 0}
+.sev.low{background:#e5e5e5;color:#333}
+.finding .ftop{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0}
+.finding .quiet{color:#555;font-size:14px;margin-top:4px}
+.finding details{margin-top:4px;font-size:13px;color:#555}
+.finding details summary{cursor:pointer;display:inline}
+.offer{border:2px solid #0A0A0A;box-shadow:0 0 0 4px #F5C400;border-radius:16px;padding:1.4rem;margin:1.5rem 0;background:#fff}
+.offer h2{margin:0 0 .5rem}
+.offer ul{margin:.5rem 0 1rem;padding-left:1.2rem;line-height:1.6}
+.offer .price{font-size:30px;margin:.25rem 0}
+.offer .seats{margin:.25rem 0 1rem}
+.offer .acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.price small{white-space:nowrap}
+.price s{color:#595959}
+.plan .price{min-height:48px;display:flex;align-items:baseline;flex-wrap:wrap}
+.plan .blurb{min-height:42px}
+.plan .seats{min-height:22px}
+.plan .curwrap{margin:.25rem 0 0;font-size:14px;color:#555}
+.plan .match{display:inline-block;font-size:13px;font-weight:600;background:#F5C400;color:#0A0A0A;border-radius:4px;padding:2px 8px;margin-bottom:6px;align-self:flex-start}
+.mobile-nav-drawer .drawer-link{color:rgba(255,255,255,.85)}
+.scan-notice-card .scan-progress{display:block}
+.scan-notice-card .step-label{white-space:normal;text-align:center;max-width:70px}
+@media (prefers-reduced-motion:reduce){.fact-text,.step-dot,.step{transition:none!important;animation:none!important}}

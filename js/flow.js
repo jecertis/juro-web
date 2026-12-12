@@ -44,5 +44,12 @@
     payment_required: 'This needs a subscription.',
     rescan_limit_reached: 'You have used all 10 re-scans for this period.'
   };
+  // When logged in, the "Log in" nav links read "Dashboard".
+  F.initNav = function () {
+    if (!F.session()) return;
+    var l = document.querySelectorAll('[data-account-link]');
+    for (var i = 0; i < l.length; i++) l[i].textContent = 'Dashboard';
+  };
+  F.initNav();
   F.err = function (code) { return F.errors[code] || 'Something went wrong. Please try again.'; };
 })();

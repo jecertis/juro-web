@@ -5,18 +5,20 @@
   var LABEL = { soc2: 'SOC 2', dpdp: 'DPDP', both: 'DPDP + SOC 2' };
   var BLURB = { soc2: 'Ten public-footprint readiness signals mapped to Trust Services Criteria.', dpdp: 'Consent, trackers and notice signals under the DPDP Act.', both: 'Both scans on one domain.' };
   var interval = 'monthly', plans = [], want = new URLSearchParams(location.search).get('product');
-  var bothCur = $('bothCur');
+  var bothCur = 'INR', mine = null;
 
   function opt(p, cur) { return p.options.filter(function (o) { return o.interval === interval && o.currency === cur; })[0]; }
 
   function draw() {
     var root = $('plans'); root.textContent = '';
     plans.forEach(function (p) {
-      var cur = p.product === 'both' ? bothCur.value : (p.options[0] || {}).currency;
+      var cur = p.product === 'both' ? bothCur : (p.options[0] || {}).currency;
       var o = opt(p, cur);
-      var card = F.el('div', 'plan' + (want === p.product ? ' hl' : ''));
+      var hl = mine ? mine === p.product : p.product === 'dpdp';
+      var card = F.el('div', 'plan' + (hl ? ' hl' : ''));
+      if (hl && mine) card.appendChild(F.el('span', 'match', 'Matches your scan'));
       card.appendChild(F.el('h3', null, LABEL[p.product]));
-      card.appendChild(F.el('div', 'muted', BLURB[p.product]));
+      card.appendChild(F.el('div', 'muted blurb', BLURB[p.product]));
       var pr = F.el('div', 'price');
       if (!o) {
         pr.textContent = 'Not available';
@@ -26,18 +28,26 @@
         // A struck price appears only when it is a real list price AND the founding price is charged.
         if (o.struck_minor) pr.appendChild(F.el('s', null, F.money(o.struck_minor, cur)));
         pr.appendChild(document.createTextNode(F.money(o.base_minor, cur)));
-        pr.appendChild(F.el('small', null, (interval === 'monthly' ? ' / month' : ' / year') + (o.plus_gst ? ' + GST' : '')));
+        pr.appendChild(F.el('small', null, '\u00A0/\u00A0' + (interval === 'monthly' ? 'month' : 'year') + (o.plus_gst ? '\u00A0+\u00A0GST' : '')));
         card.appendChild(pr);
         if (interval === 'monthly') {
           card.appendChild(F.el('div', 'seats', o.founding
-            ? 'Founding price. ' + p.founding_seats_left + ' of 50 founding seats left.'
-            : 'Founding seats are sold out. This is the list price.'));
+            ? 'Founding price. ' + p.founding_seats_left + ' of 50 founding places open.'
+            : 'Founding places are sold out. This is the list price.'));
         } else card.appendChild(F.el('div', 'seats', 'Two months free against the monthly price.'));
       }
+      if (p.product === 'both') {
+        var lab = F.el('label', 'curwrap', 'Currency ');
+        var sel = F.el('select', 'cur');
+        sel.setAttribute('aria-label', 'Currency for the DPDP + SOC 2 plan');
+        ['INR', 'USD'].forEach(function (c) { var op = F.el('option', null, c); op.value = c; if (c === bothCur) op.selected = true; sel.appendChild(op); });
+        sel.addEventListener('change', function () { bothCur = sel.value; draw(); });
+        lab.appendChild(sel); card.appendChild(lab);
+      }
       var ul = F.el('ul');
-      ['1 domain', 'Up to 10 re-scans a month', 'Signed report monthly and on demand', 'History and change alerts', 'What to fix guidance'].forEach(function (t) { ul.appendChild(F.el('li', null, t)); });
+      ['How to fix each issue', '1 domain', 'Up to 10 re-scans a month', 'Signed report monthly and on demand', 'History and change alerts'].forEach(function (t) { ul.appendChild(F.el('li', null, t)); });
       card.appendChild(ul);
-      var b = F.el('button', 'btn yellow', 'Subscribe'); b.type = 'button'; b.style.marginTop = 'auto';
+      var b = F.el('button', 'btn yellow', 'Subscribe to ' + LABEL[p.product]); b.type = 'button'; b.style.marginTop = 'auto';
       if (!o) b.disabled = true;
       b.addEventListener('click', function () { subscribe(p.product, cur, b); });
       card.appendChild(b);
@@ -51,7 +61,7 @@
     btn.disabled = true; btn.textContent = 'Opening checkout...';
     F.call('POST', '/flow/checkout', { product: product, interval: interval, currency: cur }).then(function (r) {
       if (r.status === 401) { F.clearSession(); location.href = '/account/'; return; }
-      if (!r.ok) { btn.disabled = false; btn.textContent = 'Subscribe'; $('pmsg').appendChild(F.el('div', 'err', F.err(r.body.error))); return; }
+      if (!r.ok) { btn.disabled = false; btn.textContent = 'Subscribe to ' + LABEL[product]; $('pmsg').appendChild(F.el('div', 'err', F.err(r.body.error))); return; }
       location.href = r.body.checkout_url;
     });
   }
@@ -59,9 +69,15 @@
   function setInterval_(i) { interval = i; $('tm').setAttribute('aria-pressed', i === 'monthly'); $('ty').setAttribute('aria-pressed', i === 'annual'); draw(); }
   $('tm').addEventListener('click', function () { setInterval_('monthly'); });
   $('ty').addEventListener('click', function () { setInterval_('annual'); });
-  bothCur.addEventListener('change', draw);
 
-  F.call('GET', '/flow/pricing').then(function (r) {
+  var meP = F.session() ? F.call('GET', '/flow/me').then(function (r) {
+    if (!r.ok) return;
+    var e = r.body.entitlement || {};
+    if (e.active) mine = e.product;
+    else if (r.body.scans && r.body.scans.length) mine = r.body.scans[0].framework;
+  }).catch(function () {}) : Promise.resolve();
+  Promise.all([F.call('GET', '/flow/pricing'), meP]).then(function (rs) {
+    var r = rs[0];
     plans = r.body.plans || [];
     if (r.body.returning_customer) $('retMsg').appendChild(F.el('div', 'note', 'Welcome back. Founding prices are for first-time customers, so your plan is at the list price.'));
     draw();

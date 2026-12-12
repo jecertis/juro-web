@@ -19,9 +19,18 @@
     <a href="/dpdp/">DPDP</a>
     <a href="/soc2/">SOC 2</a>
     <a href="/account/pricing.html">Pricing</a>
-    <a href="/account/">Log in</a>
+    <a href="/account/" data-account-link>Log in</a>
   </nav>
+  <button id="navHamburger" class="nav-hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNavDrawer">
+    <span></span><span></span><span></span>
+  </button>
 </header>
+<nav id="mobileNavDrawer" class="mobile-nav-drawer" aria-label="Mobile menu">
+  <a href="/dpdp/" class="drawer-link">DPDP</a>
+  <a href="/soc2/" class="drawer-link">SOC 2</a>
+  <a href="/account/pricing.html" class="drawer-link">Pricing</a>
+  <a href="/account/" class="drawer-link" data-account-link>Log in</a>
+</nav>
 <main class="flow" id="main">
   <section id="login" hidden>
     <h1>Log in</h1>
@@ -36,6 +45,7 @@
   <section id="dash" hidden></section>
 
 </main>
+<script src="/js/nav.js"></script>
 <script src="/js/flow.js"></script>
 <script src="/js/flow-account.js"></script>
 </body>
