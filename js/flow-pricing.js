@@ -6,7 +6,7 @@
   var BLURB = { soc2: 'Ten public-footprint readiness signals mapped to Trust Services Criteria.', dpdp: 'Consent, trackers and notice signals under the DPDP Act.', both: 'Both scans on one domain.' };
   var BTN = { soc2: 'Subscribe to SOC 2', dpdp: 'Subscribe to DPDP', both: 'Subscribe to both' };
   var interval = 'monthly', plans = [], want = new URLSearchParams(location.search).get('product');
-  var bothCur = 'INR', mine = null, active = null;
+  var bothCur = 'INR', mine = null, active = null, activeEnt = null;
 
   function opt(p, cur) { return p.options.filter(function (o) { return o.interval === interval && o.currency === cur; })[0]; }
 
@@ -17,9 +17,19 @@
       var o = opt(p, cur);
       var hl = mine ? mine === p.product : p.product === 'dpdp';
       var card = F.el('div', 'plan' + (hl ? ' hl' : ''));
-      if (hl && mine) card.appendChild(F.el('span', 'match', 'Matches your scan'));
+      if (hl && mine && active !== p.product) card.appendChild(F.el('span', 'match', 'Matches your scan'));
       card.appendChild(F.el('h3', null, LABEL[p.product]));
       card.appendChild(F.el('div', 'muted blurb', BLURB[p.product]));
+      if (active === p.product) {
+        var cur2 = F.el('div', 'seats', 'Your current plan');
+        card.appendChild(cur2);
+        card.appendChild(F.el('div', 'muted', 'Billed ' + (activeEnt.interval === 'annual' ? 'yearly' : 'monthly') + (activeEnt.period_end ? '. ' + (activeEnt.cancelled ? 'Access until ' : 'Renews around ') + activeEnt.period_end.slice(0, 10) + '.' : '.')));
+        var ul0 = F.el('ul');
+        ['How to fix each issue', '1 domain', 'Up to 10 re-scans a month', 'Signed report monthly and on demand', 'History and change alerts'].forEach(function (t) { ul0.appendChild(F.el('li', null, t)); });
+        card.appendChild(ul0);
+        var dl = F.el('a', 'btn ghost', 'Go to dashboard'); dl.href = '/account/'; dl.style.marginTop = 'auto';
+        card.appendChild(dl); root.appendChild(card); return;
+      }
       var pr = F.el('div', 'price');
       if (!o) {
         pr.textContent = 'Not available';
@@ -50,11 +60,6 @@
       var ul = F.el('ul');
       ['How to fix each issue', '1 domain', 'Up to 10 re-scans a month', 'Signed report monthly and on demand', 'History and change alerts'].forEach(function (t) { ul.appendChild(F.el('li', null, t)); });
       card.appendChild(ul);
-      if (active === p.product) {
-        card.appendChild(F.el('div', 'seats', 'Your current plan'));
-        var dl = F.el('a', 'btn ghost', 'Go to dashboard'); dl.href = '/account/'; dl.style.marginTop = 'auto';
-        card.appendChild(dl); root.appendChild(card); return;
-      }
       var b = F.el('button', 'btn yellow', BTN[p.product]); b.type = 'button'; b.style.marginTop = 'auto';
       if (!o) b.disabled = true;
       b.addEventListener('click', function () { subscribe(p.product, cur, b); });
@@ -81,7 +86,7 @@
   var meP = F.session() ? F.call('GET', '/flow/me').then(function (r) {
     if (!r.ok) return;
     var e = r.body.entitlement || {};
-    if (e.active) { mine = e.product; active = e.product; }
+    if (e.active) { mine = e.product; active = e.product; activeEnt = e; }
     else if (r.body.scans && r.body.scans.length) mine = r.body.scans[0].framework;
   }).catch(function () {}) : Promise.resolve();
   Promise.all([F.call('GET', '/flow/pricing'), meP]).then(function (rs) {
