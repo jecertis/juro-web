@@ -86,6 +86,7 @@
   var meP = F.session() ? F.call('GET', '/flow/me').then(function (r) {
     if (!r.ok) return;
     var e = r.body.entitlement || {};
+    if (!e.active) $('freeNote').hidden = false;
     if (e.active) { mine = e.product; active = e.product; activeEnt = e; }
     else if (r.body.scans && r.body.scans.length) mine = r.body.scans[0].framework;
   }).catch(function () {}) : Promise.resolve();

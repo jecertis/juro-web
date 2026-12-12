@@ -28,7 +28,7 @@
 
   function fmtDate(s) { return s ? s.slice(0, 10) : ''; }
 
-  var PLANS = [];
+  var PLANS = [], freeUser = false;
   var CUR = { dpdp: 'INR', soc2: 'USD', both: 'INR' };
   function planFor(product) { return PLANS.filter(function (p) { return p.product === product; })[0]; }
   function optFor(product) {
@@ -109,6 +109,7 @@
     var a = F.el('a', null, 'Compare plans'); a.href = '/account/pricing.html?product=' + encodeURIComponent(fw);
     acts.appendChild(a);
     c.appendChild(acts);
+    if (freeUser) c.appendChild(F.el('p', 'muted', 'Free means 3 logins per domain and 1 free scan, shared by everyone on your domain. More scans come with a plan.'));
     return c;
   }
 
@@ -198,6 +199,7 @@
     h.appendChild(out); dash.appendChild(h);
 
     var e = me.entitlement;
+    freeUser = !e.active;
     if (e.active) {
       var ec = F.el('div', 'card');
       ec.appendChild(F.el('b', null, 'Plan: ' + (e.product === 'both' ? 'DPDP + SOC 2' : NAMES[e.product]) + ' (' + e.interval + ')'));
