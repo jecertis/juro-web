@@ -42,6 +42,7 @@
     F.call('POST', '/flow/checkout', { product: product, interval: 'monthly', currency: CUR[product] }).then(function (r) {
       if (r.status === 401) { F.clearSession(); location.href = '/account/'; return; }
       if (!r.ok) { btn.disabled = false; btn.textContent = old; alert(F.err(r.body.error)); return; }
+      try { if (typeof r.body.credit_minor === 'number' && r.body.credit_minor > 0) sessionStorage.setItem('juro_upgrade_refund', '1'); else sessionStorage.removeItem('juro_upgrade_refund'); } catch (e) {}
       location.href = r.body.checkout_url;
     });
   }
@@ -189,7 +190,11 @@
   function render(me) {
     login.hidden = true; dash.hidden = false; dash.textContent = '';
     var q = new URLSearchParams(location.search).get('checkout');
-    if (q === 'success') dash.appendChild(F.el('div', 'ok', 'Payment received (test). Your plan is active: how to fix each issue, re-scans and the signed report are open.'));
+    if (q === 'success') {
+      var upgraded = false;
+      try { upgraded = sessionStorage.getItem('juro_upgrade_refund') === '1'; sessionStorage.removeItem('juro_upgrade_refund'); } catch (e) {}
+      dash.appendChild(F.el('div', 'ok', 'Payment received (test). Your plan is active: how to fix each issue, re-scans and the signed report are open.' + (upgraded ? ' The unused days of your old plan are being refunded to your card.' : '')));
+    }
     if (q === 'failed') dash.appendChild(F.el('div', 'err', 'The test payment failed. Nothing was charged and nothing was unlocked.'));
     var h = F.el('div', 'row');
     var t = F.el('div'); t.appendChild(F.el('h1', null, me.domain)); t.appendChild(F.el('div', 'muted', 'Logged in as ' + me.email));
