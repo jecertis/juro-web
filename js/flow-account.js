@@ -189,7 +189,7 @@
   function render(me) {
     login.hidden = true; dash.hidden = false; dash.textContent = '';
     var q = new URLSearchParams(location.search).get('checkout');
-    if (q === 'success') dash.appendChild(F.el('div', 'ok', 'Payment received (test). Your plan is active and fix steps, re-scans and the signed report are open.'));
+    if (q === 'success') dash.appendChild(F.el('div', 'ok', 'Payment received (test). Your plan is active: how to fix each issue, re-scans and the signed report are open.'));
     if (q === 'failed') dash.appendChild(F.el('div', 'err', 'The test payment failed. Nothing was charged and nothing was unlocked.'));
     var h = F.el('div', 'row');
     var t = F.el('div'); t.appendChild(F.el('h1', null, me.domain)); t.appendChild(F.el('div', 'muted', 'Logged in as ' + me.email));
