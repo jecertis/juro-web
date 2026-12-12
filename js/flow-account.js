@@ -203,6 +203,7 @@
     if (e.active) {
       var ec = F.el('div', 'card');
       ec.appendChild(F.el('b', null, 'Plan: ' + (e.product === 'both' ? 'DPDP + SOC 2' : NAMES[e.product]) + ' (' + e.interval + ')'));
+      if (typeof e.amount_minor === 'number') ec.appendChild(F.el('div', null, F.money(e.amount_minor, e.currency) + (e.interval === 'annual' ? ' a year' : ' a month') + (e.currency === 'INR' ? ' incl. GST' : '') + (e.founding === true ? ', founding price' : '')));
       ec.appendChild(F.el('div', 'muted', e.cancelled ? 'Cancelled. Access continues until ' + fmtDate(e.period_end) + '.' : 'Active. Renews around ' + fmtDate(e.period_end) + '.'));
       if (!e.cancelled) {
         var cb = F.el('button', 'btn ghost', 'Cancel plan'); cb.type = 'button'; cb.style.marginTop = '10px';

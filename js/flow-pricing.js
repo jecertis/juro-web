@@ -23,6 +23,12 @@
       if (active === p.product) {
         var cur2 = F.el('div', 'seats', 'Your current plan');
         card.appendChild(cur2);
+        if (typeof activeEnt.amount_minor === 'number') {
+          var amt = F.money(activeEnt.amount_minor, activeEnt.currency);
+          card.appendChild(F.el('div', 'price', ''));
+          var pl = card.lastChild; pl.appendChild(document.createTextNode(amt)); pl.appendChild(F.el('small', null, '\u00A0/\u00A0' + (activeEnt.interval === 'annual' ? 'year' : 'month')));
+          card.appendChild(F.el('div', 'muted', (activeEnt.currency === 'INR' ? 'Includes GST. ' : '') + (activeEnt.founding === true ? 'Founding price.' : '')));
+        }
         card.appendChild(F.el('div', 'muted', 'Billed ' + (activeEnt.interval === 'annual' ? 'yearly' : 'monthly') + (activeEnt.period_end ? '. ' + (activeEnt.cancelled ? 'Access until ' : 'Renews around ') + activeEnt.period_end.slice(0, 10) + '.' : '.')));
         var ul0 = F.el('ul');
         ['How to fix each issue', '1 domain', 'Up to 10 re-scans a month', 'Signed report monthly and on demand', 'History and change alerts'].forEach(function (t) { ul0.appendChild(F.el('li', null, t)); });
@@ -60,10 +66,12 @@
       var ul = F.el('ul');
       ['How to fix each issue', '1 domain', 'Up to 10 re-scans a month', 'Signed report monthly and on demand', 'History and change alerts'].forEach(function (t) { ul.appendChild(F.el('li', null, t)); });
       card.appendChild(ul);
-      var b = F.el('button', 'btn yellow', BTN[p.product]); b.type = 'button'; b.style.marginTop = 'auto';
+      var upg = active && p.product === 'both' && active !== 'both';
+      var b = F.el('button', 'btn yellow', upg ? 'Upgrade to both' : BTN[p.product]); b.type = 'button'; b.style.marginTop = 'auto';
       if (!o) b.disabled = true;
       b.addEventListener('click', function () { subscribe(p.product, cur, b); });
       card.appendChild(b);
+      if (upg) card.appendChild(F.el('p', 'muted', 'Replaces your current plan today. The rest of this month on your current plan is not refunded.'));
       root.appendChild(card);
     });
   }
@@ -74,7 +82,7 @@
     btn.disabled = true; btn.textContent = 'Opening checkout...';
     F.call('POST', '/flow/checkout', { product: product, interval: interval, currency: cur }).then(function (r) {
       if (r.status === 401) { F.clearSession(); location.href = '/account/'; return; }
-      if (!r.ok) { btn.disabled = false; btn.textContent = BTN[product]; $('pmsg').appendChild(F.el('div', 'err', F.err(r.body.error))); return; }
+      if (!r.ok) { btn.disabled = false; btn.textContent = (active && product === 'both' && active !== 'both') ? 'Upgrade to both' : BTN[product]; $('pmsg').appendChild(F.el('div', 'err', F.err(r.body.error))); return; }
       location.href = r.body.checkout_url;
     });
   }
