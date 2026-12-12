@@ -6,6 +6,14 @@ import type { AddressInfo } from 'net';
 
 const REPO_ROOT = path.resolve(__dirname, '..');
 
+// BL-MKT-134: JURO_TEST_CSP=1 serves the production Content-Security-Policy and
+// Referrer-Policy (scripts/csp-policy.txt) and fails any test whose page logs a
+// CSP violation. Off by default so the regular suite is unchanged.
+const CSP_ON = process.env.JURO_TEST_CSP === '1';
+const CSP_POLICY = CSP_ON
+  ? fs.readFileSync(path.join(REPO_ROOT, 'scripts', 'csp-policy.txt'), 'utf8').trim()
+  : '';
+
 const MIME: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'application/javascript',
@@ -32,7 +40,12 @@ function startStaticServer(): Promise<http.Server> {
       return;
     }
     const ext = path.extname(full);
-    res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
+    const headers: Record<string, string> = { 'Content-Type': MIME[ext] || 'application/octet-stream' };
+    if (CSP_ON) {
+      headers['Content-Security-Policy'] = CSP_POLICY;
+      headers['Referrer-Policy'] = 'strict-origin-when-cross-origin';
+    }
+    res.writeHead(200, headers);
     fs.createReadStream(full).pipe(res);
   });
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server)));
@@ -109,6 +122,7 @@ export interface MockApi {
 type Fixtures = {
   siteUrl: string;
   mockApi: MockApi;
+  cspGuard: void;
 };
 
 type WorkerFixtures = {
@@ -123,6 +137,21 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
       await new Promise<void>((r) => s.close(() => r()));
     },
     { scope: 'worker', auto: true },
+  ],
+
+  cspGuard: [
+    async ({ page }, use) => {
+      const violations: string[] = [];
+      if (CSP_ON) {
+        page.on('console', (m) => {
+          const t = m.text();
+          if (/Content Security Policy|Refused to/i.test(t)) violations.push(t);
+        });
+      }
+      await use();
+      if (CSP_ON) expect(violations, 'CSP violations').toEqual([]);
+    },
+    { auto: true },
   ],
 
   siteUrl: async ({ staticServer }, use) => {

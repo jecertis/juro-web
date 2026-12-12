@@ -471,6 +471,7 @@
     .install-copy-btn { position: static; margin-top: var(--s2); }
   }
 </style>
+<link rel="stylesheet" href="/css/cookie-banner.css">
 </head>
 <body>
 
@@ -606,54 +607,10 @@
 </footer>
 
 <script src="/config.js"></script>
-<script>
-  // Pageview beacon — fires on every page load
-  (function beacon() {
-    try {
-      var base = (window.JURO_API_URL) || 'http://localhost:3000';
-      var q = new URLSearchParams(window.location.search);
-      var payload = {
-        path: window.location.pathname,
-        referrer: document.referrer || undefined,
-        utm_source: q.get('utm_source') || undefined,
-        utm_medium: q.get('utm_medium') || undefined,
-        utm_campaign: q.get('utm_campaign') || undefined
-      };
-      fetch(base + '/api/v1/pageview', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-        keepalive: true,
-        mode: 'cors',
-        credentials: 'omit'
-      }).catch(function () {});
-    } catch (_) {}
-  })();
-</script>
-<script>
-  // Mobile nav hamburger
-  const btn = document.getElementById('navHamburger');
-  const drawer = document.getElementById('mobileNavDrawer');
-  if (btn && drawer) {
-    btn.addEventListener('click', () => {
-      const open = drawer.classList.toggle('is-open');
-      btn.setAttribute('aria-expanded', open);
-    });
-  }
-</script>
-<script>
-  // Copy install command to clipboard
-  const copyBtn = document.getElementById('copyBtn');
-  const cmdEl = document.getElementById('installCmd');
-  if (copyBtn && cmdEl) {
-    copyBtn.addEventListener('click', () => {
-      navigator.clipboard.writeText(cmdEl.textContent.trim()).then(() => {
-        copyBtn.textContent = 'Copied';
-        setTimeout(() => { copyBtn.textContent = 'Copy'; }, 2000);
-      }).catch(() => {});
-    });
-  }
-</script>
+<script src="/js/inline/beacon-dora.js"></script>
+<script src="/js/inline/nav-hamburger-b.js"></script>
+<script src="/js/inline/install-copy.js"></script>
 
+<script src="/js/cookie-banner.js" defer></script>
 </body>
 </html>

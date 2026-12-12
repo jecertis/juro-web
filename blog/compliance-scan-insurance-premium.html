@@ -476,6 +476,7 @@
     .waitlist-form-btn { width: 100%; }
   }
 </style>
+<link rel="stylesheet" href="/css/cookie-banner.css">
 </head>
 <body>
 
@@ -688,99 +689,10 @@
 
 <script src="/config.js"></script>
 <script src="/js/blog-post.js" defer></script>
-<script>
-  // Pageview beacon — fires on every blog post load
-  (function beacon() {
-    try {
-      var base = (window.JURO_API_URL) || 'http://localhost:3000';
-      var q = new URLSearchParams(window.location.search);
-      var payload = {
-        path: window.location.pathname,
-        referrer: document.referrer || undefined,
-        utm_source: q.get('utm_source') || undefined,
-        utm_medium: q.get('utm_medium') || undefined,
-        utm_campaign: q.get('utm_campaign') || undefined
-      };
-      fetch(base + '/api/v1/pageview', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-        keepalive: true,
-        mode: 'cors',
-        credentials: 'omit'
-      }).catch(function () {});
-    } catch (_) {}
-  })();
-</script>
-<script>
-  // Mobile nav hamburger
-  const btn = document.getElementById('navHamburger');
-  const drawer = document.getElementById('mobileNavDrawer');
-  if (btn && drawer) {
-    btn.addEventListener('click', () => {
-      const open = drawer.classList.toggle('is-open');
-      btn.setAttribute('aria-expanded', open);
-    });
-  }
-</script>
-<script>
-  // Insurance waitlist form
-  (function () {
-    var form = document.getElementById('insuranceWaitlistForm');
-    var emailInput = document.getElementById('waitlistEmail');
-    var submitBtn = document.getElementById('waitlistBtn');
-    var errorEl = document.getElementById('waitlistError');
-    var successEl = document.getElementById('waitlistSuccess');
+<script src="/js/inline/beacon-blog.js"></script>
+<script src="/js/inline/nav-hamburger-b.js"></script>
+<script src="/js/inline/insurance-waitlist.js"></script>
 
-    if (!form) return;
-
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-
-      var email = emailInput.value.trim();
-      errorEl.style.display = 'none';
-      errorEl.textContent = '';
-
-      if (!email) {
-        errorEl.textContent = 'Please enter your email address.';
-        errorEl.style.display = 'block';
-        emailInput.focus();
-        return;
-      }
-
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Submitting…';
-
-      var base = (window.JURO_API_URL) || 'http://localhost:3000';
-      fetch(base + '/api/v1/leads', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email, source: 'insurance-waitlist', consent_version: '2026-04' }),
-        mode: 'cors',
-        credentials: 'omit'
-      })
-        .then(function (res) {
-          if (!res.ok) {
-            return res.text().then(function () {
-              throw new Error('server_error');
-            });
-          }
-          return res;
-        })
-        .then(function () {
-          form.style.display = 'none';
-          errorEl.style.display = 'none';
-          successEl.style.display = 'block';
-        })
-        .catch(function () {
-          submitBtn.disabled = false;
-          submitBtn.textContent = 'Join the cohort';
-          errorEl.textContent = 'Something went wrong — please try again or email help@jurocompliant.com.';
-          errorEl.style.display = 'block';
-        });
-    });
-  })();
-</script>
-
+<script src="/js/cookie-banner.js" defer></script>
 </body>
 </html>

@@ -230,6 +230,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:title" content="Privacy Notice, JuroCompliant">
 <meta property="og:description" content="Privacy notice for jurocompliant.com: what data we collect, why, how long we keep it, and your rights under GDPR and DPDP.">
+<link rel="stylesheet" href="/css/cookie-banner.css">
 </head>
 <body>
 
@@ -244,7 +245,7 @@
 <div class="main">
   <div class="page-label">Legal</div>
   <h1>Privacy Notice</h1>
-  <div class="updated">Last updated: July 2026 &nbsp;·&nbsp; Applies to jurocompliant.com</div>
+  <div class="updated">Last updated: December 2026 &nbsp;·&nbsp; Applies to jurocompliant.com</div>
 
   <h2>Who we are</h2>
   <p>Jurocompliant is operated by JeCertis Private Limited (trading as Juro). We build non-custodial compliance scanning tools. Our contact is <a href="mailto:help@jurocompliant.com">help@jurocompliant.com</a>.</p>
@@ -313,7 +314,17 @@
       </tr>
     </tbody>
   </table>
-  <p>We do not use third-party analytics, advertising pixels, or tracking cookies. We do not set any cookies on this site, and we do not write to your browser's localStorage or sessionStorage for tracking purposes. The pageview beacon described above sends one request to our own API (<code>api.jurocompliant.com</code>) and stores no identifiers on your device — because nothing is written to your device, the ePrivacy Directive Article 5(3) consent requirement does not apply to this mechanism. The only other third-party request made on page load is for self-hosted fonts served from this domain.</p>
+  <p>We do not use third-party analytics, advertising pixels, or tracking cookies. We do not set any cookies on this site. We do write a few items to your browser's localStorage and sessionStorage so that features work, never for tracking. They are listed under <a href="#cookies">Cookies and browser storage</a> below. The pageview beacon described above sends one request to our own API (<code>api.jurocompliant.com</code>) and stores no identifiers on your device — because nothing is written to your device, the ePrivacy Directive Article 5(3) consent requirement does not apply to this mechanism. The only other third-party request made on page load is for self-hosted fonts served from this domain.</p>
+
+  <h2 id="cookies">Cookies and browser storage</h2>
+  <p>This site sets no cookies. It loads no third-party scripts, analytics or advertising trackers. We count page visits with a request to our own API that stores nothing on your device.</p>
+  <p>The only items we write to your browser are these. None of them is sent to us automatically, and none identifies you across sites.</p>
+  <ul>
+    <li><strong>Cookie notice</strong>: when you press Close on the cookie notice, a flag (<code>juro_cookie_notice_closed</code>) is saved in sessionStorage so the notice stays closed until you end the browser session.</li>
+    <li><strong>Scanner page</strong>: localStorage keeps <code>juro_has_scanned</code> and <code>juro_email_provided</code>, two flags that remember you have already run a scan or shared an email, so the form does not ask again. Clear them any time in your browser settings.</li>
+    <li><strong>Account pages</strong>: if you sign in, your browser keeps the login session in localStorage. During sign-in or checkout, a short-lived item may also be held in sessionStorage or localStorage so the page can resume. These are removed when you sign out or finish.</li>
+  </ul>
+  <p>Because we set no cookies, there is nothing to accept or reject. The cookie notice only tells you this and links here.</p>
 
   <h2>Who we share data with</h2>
   <p>Email submissions are received and stored directly on infrastructure we operate — we do not use a third-party form handler. We do not sell personal data, and we do not share it with any other party.</p>
@@ -355,34 +366,8 @@
 </div>
 
 <script src="/config.js"></script>
-<script>
-// First-party pageview beacon. No cookies, no localStorage — see this notice.
-// Uses fetch + keepalive rather than navigator.sendBeacon: sendBeacon with
-// application/json Blob doesn't perform the CORS preflight correctly in
-// Chromium and silently drops. fetch handles the preflight and lets a
-// failure surface via .catch (still swallowed — fire-and-forget).
-(function beacon() {
-  try {
-    var base = (window.JURO_API_URL) || 'http://localhost:3000';
-    var q = new URLSearchParams(window.location.search);
-    var payload = {
-      path: window.location.pathname,
-      referrer: document.referrer || undefined,
-      utm_source: q.get('utm_source') || undefined,
-      utm_medium: q.get('utm_medium') || undefined,
-      utm_campaign: q.get('utm_campaign') || undefined,
-    };
-    fetch(base + '/api/v1/pageview', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-      keepalive: true,
-      mode: 'cors',
-      credentials: 'omit',
-    }).catch(function () { /* fire-and-forget */ });
-  } catch (_) { /* never block the page */ }
-})();
-</script>
+<script src="/js/inline/beacon-privacy.js"></script>
 
+<script src="/js/cookie-banner.js" defer></script>
 </body>
 </html>

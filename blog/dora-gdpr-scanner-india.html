@@ -386,6 +386,7 @@
     .post-cta { padding: var(--s3) var(--s3); }
   }
 </style>
+<link rel="stylesheet" href="/css/cookie-banner.css">
 </head>
 <body>
 
@@ -585,40 +586,9 @@
 
 <script src="/config.js"></script>
 <script src="/js/blog-post.js" defer></script>
-<script>
-  // Pageview beacon — fires on every blog post load
-  (function beacon() {
-    try {
-      var base = (window.JURO_API_URL) || 'http://localhost:3000';
-      var q = new URLSearchParams(window.location.search);
-      var payload = {
-        path: window.location.pathname,
-        referrer: document.referrer || undefined,
-        utm_source: q.get('utm_source') || undefined,
-        utm_medium: q.get('utm_medium') || undefined,
-        utm_campaign: q.get('utm_campaign') || undefined
-      };
-      fetch(base + '/api/v1/pageview', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-        keepalive: true,
-        mode: 'cors',
-        credentials: 'omit'
-      }).catch(function () {});
-    } catch (_) {}
-  })();
-</script>
-<script>
-  const btn = document.getElementById('navHamburger');
-  const drawer = document.getElementById('mobileNavDrawer');
-  if (btn && drawer) {
-    btn.addEventListener('click', () => {
-      const open = drawer.classList.toggle('is-open');
-      btn.setAttribute('aria-expanded', open);
-    });
-  }
-</script>
+<script src="/js/inline/beacon-blog.js"></script>
+<script src="/js/inline/nav-hamburger.js"></script>
 
+<script src="/js/cookie-banner.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,41 @@
+/* Cookie settings notice. Self-contained: no dependency on page tokens. */
+.cookie-banner {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 24px;
+  background: #0A0A0A;
+  color: #F5F5F5;
+  border-top: 2px solid #F5C400;
+  font: 400 14px/1.5 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  animation: cookie-banner-in 0.25s ease-out;
+}
+.cookie-banner-text { min-width: 0; }
+.cookie-banner-title { margin: 0 0 2px; font-weight: 600; font-size: 14px; color: #FFFFFF; }
+.cookie-banner-body { margin: 0; color: #D4D4D4; }
+.cookie-banner a { color: #F5C400; text-decoration: underline; text-underline-offset: 2px; }
+.cookie-banner-close {
+  flex: 0 0 auto;
+  min-width: 80px;
+  min-height: 44px;
+  padding: 0 18px;
+  background: transparent;
+  color: #FFFFFF;
+  border: 1px solid #A3A3A3;
+  border-radius: 6px;
+  font: 500 14px/1 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  cursor: pointer;
+}
+.cookie-banner-close:hover { border-color: #FFFFFF; }
+.cookie-banner a:focus-visible,
+.cookie-banner-close:focus-visible { outline: 3px solid #F5C400; outline-offset: 2px; }
+@media (max-width: 600px) {
+  .cookie-banner { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px 16px; }
+  .cookie-banner-close { align-self: flex-start; }
+}
+@keyframes cookie-banner-in { from { transform: translateY(100%); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .cookie-banner { animation: none; } }
