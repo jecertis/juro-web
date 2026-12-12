@@ -4,8 +4,9 @@
   var $ = function (id) { return document.getElementById(id); };
   var LABEL = { soc2: 'SOC 2', dpdp: 'DPDP', both: 'DPDP + SOC 2' };
   var BLURB = { soc2: 'Ten public-footprint readiness signals mapped to Trust Services Criteria.', dpdp: 'Consent, trackers and notice signals under the DPDP Act.', both: 'Both scans on one domain.' };
+  var BTN = { soc2: 'Subscribe to SOC 2', dpdp: 'Subscribe to DPDP', both: 'Subscribe to both' };
   var interval = 'monthly', plans = [], want = new URLSearchParams(location.search).get('product');
-  var bothCur = 'INR', mine = null;
+  var bothCur = 'INR', mine = null, active = null;
 
   function opt(p, cur) { return p.options.filter(function (o) { return o.interval === interval && o.currency === cur; })[0]; }
 
@@ -33,7 +34,9 @@
         if (interval === 'monthly') {
           card.appendChild(F.el('div', 'seats', o.founding
             ? 'Founding price. ' + p.founding_seats_left + ' of 50 founding places open.'
-            : 'Founding places are sold out. This is the list price.'));
+            : (p.founding_seats_left > 0
+              ? 'Founding price is for first-time customers. This is the list price.'
+              : 'Founding places are sold out. This is the list price.')));
         } else card.appendChild(F.el('div', 'seats', 'Two months free against the monthly price.'));
       }
       if (p.product === 'both') {
@@ -47,7 +50,12 @@
       var ul = F.el('ul');
       ['How to fix each issue', '1 domain', 'Up to 10 re-scans a month', 'Signed report monthly and on demand', 'History and change alerts'].forEach(function (t) { ul.appendChild(F.el('li', null, t)); });
       card.appendChild(ul);
-      var b = F.el('button', 'btn yellow', 'Subscribe to ' + LABEL[p.product]); b.type = 'button'; b.style.marginTop = 'auto';
+      if (active === p.product) {
+        card.appendChild(F.el('div', 'seats', 'Your current plan'));
+        var dl = F.el('a', 'btn ghost', 'Go to dashboard'); dl.href = '/account/'; dl.style.marginTop = 'auto';
+        card.appendChild(dl); root.appendChild(card); return;
+      }
+      var b = F.el('button', 'btn yellow', BTN[p.product]); b.type = 'button'; b.style.marginTop = 'auto';
       if (!o) b.disabled = true;
       b.addEventListener('click', function () { subscribe(p.product, cur, b); });
       card.appendChild(b);
@@ -61,7 +69,7 @@
     btn.disabled = true; btn.textContent = 'Opening checkout...';
     F.call('POST', '/flow/checkout', { product: product, interval: interval, currency: cur }).then(function (r) {
       if (r.status === 401) { F.clearSession(); location.href = '/account/'; return; }
-      if (!r.ok) { btn.disabled = false; btn.textContent = 'Subscribe to ' + LABEL[product]; $('pmsg').appendChild(F.el('div', 'err', F.err(r.body.error))); return; }
+      if (!r.ok) { btn.disabled = false; btn.textContent = BTN[product]; $('pmsg').appendChild(F.el('div', 'err', F.err(r.body.error))); return; }
       location.href = r.body.checkout_url;
     });
   }
@@ -73,13 +81,13 @@
   var meP = F.session() ? F.call('GET', '/flow/me').then(function (r) {
     if (!r.ok) return;
     var e = r.body.entitlement || {};
-    if (e.active) mine = e.product;
+    if (e.active) { mine = e.product; active = e.product; }
     else if (r.body.scans && r.body.scans.length) mine = r.body.scans[0].framework;
   }).catch(function () {}) : Promise.resolve();
   Promise.all([F.call('GET', '/flow/pricing'), meP]).then(function (rs) {
     var r = rs[0];
     plans = r.body.plans || [];
-    if (r.body.returning_customer) $('retMsg').appendChild(F.el('div', 'note', 'Welcome back. Founding prices are for first-time customers, so your plan is at the list price.'));
+    if (r.body.returning_customer && !active) $('retMsg').appendChild(F.el('div', 'note', 'Welcome back. Founding prices are for first-time customers, so your plan is at the list price.'));
     draw();
   })
     .catch(function () { $('pmsg').appendChild(F.el('div', 'err', 'Could not load pricing.')); });

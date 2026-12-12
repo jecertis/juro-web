@@ -54,6 +54,16 @@
     return findings.length + (findings.length === 1 ? ' issue: ' : ' issues: ') + parts.join(', ');
   }
 
+  // Text with `code` spans -> text nodes plus <code>; never innerHTML.
+  function codeText(str) {
+    var frag = document.createDocumentFragment();
+    String(str).split('`').forEach(function (part, i) {
+      if (!part) return;
+      if (i % 2) frag.appendChild(F.el('code', 'mono', part)); else frag.appendChild(document.createTextNode(part));
+    });
+    return frag;
+  }
+
   function findingNode(f, entitled) {
     var d = F.el('div', 'finding');
     var top = F.el('div', 'ftop');
@@ -63,15 +73,11 @@
     var tt = String(f.title).trim().toLowerCase().replace(/(\.\.\.|\u2026)$/, ''), dd = String(f.desc || '').trim().toLowerCase();
     if (dd && dd.indexOf(tt) !== 0 && tt.indexOf(dd) !== 0) d.appendChild(F.el('div', 'muted', f.desc));
     if (typeof f.remediation === 'string') {
-      var fx = F.el('div', 'fix'); fx.appendChild(F.el('b', null, 'How to fix: ')); fx.appendChild(document.createTextNode(f.remediation)); d.appendChild(fx);
+      var fx = F.el('div', 'fix'); fx.appendChild(F.el('b', null, 'How to fix: ')); fx.appendChild(codeText(f.remediation)); d.appendChild(fx);
     } else if (!entitled) {
-      d.appendChild(F.el('div', 'quiet', '🔒 Fix steps included in a plan'));
+      d.appendChild(F.el('div', 'quiet', '🔒 How to fix this is included in a plan'));
     }
-    if (f.rule) {
-      var det = F.el('details'); det.appendChild(F.el('summary', null, 'Rule id'));
-      det.appendChild(F.el('span', 'mono', ' ' + f.rule));
-      d.appendChild(det);
-    }
+    if (f.rule) d.setAttribute('data-rule', f.rule);
     return d;
   }
 
