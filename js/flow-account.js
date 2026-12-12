@@ -93,6 +93,7 @@
     var h = F.el('h2', null, n ? 'Fix these ' + n + (n === 1 ? ' issue' : ' issues') + ' and prove it' : 'Keep ' + NAMES[fw] + ' checks running and prove it');
     h.id = 'offer-' + fw;
     c.appendChild(h);
+    c.appendChild(F.el('p', 'offer-lede', 'Fix, re-scan, and send buyers a report that shows it.'));
     var ul = F.el('ul');
     [n ? 'Fix guidance for ' + (n === 1 ? 'this issue' : 'these ' + n + ' issues') : 'Fix guidance if a check fails',
      'Re-scan up to 10 times a month to show they are fixed',
@@ -119,28 +120,122 @@
     return c;
   }
 
-  function scanCard(s, entitled, me) {
-    var wrap = F.el('div');
-    var c = F.el('div', 'card');
-    var row = F.el('div', 'row');
-    var l = F.el('div');
-    l.appendChild(F.el('h2', null, NAMES[s.framework] + ' scan'));
-    l.appendChild(F.el('div', 'muted', 'Last run ' + s.scanned_at + ' UTC (' + (s.kind === 'free' ? 'free run' : 're-scan') + ')'));
-    if (s.demo) l.appendChild(F.el('span', 'demo-chip', 'DEMO RESULT, NOT A REAL SCAN'));
-    row.appendChild(l);
-    var sc = F.el('div', 'score');
+  var SEV_ORDER = ['critical', 'high', 'medium', 'low'];
+
+  // Whole months from now until May 2027 (the DPDP Rules main obligations date). 0 once reached.
+  function monthsToMay2027() {
+    var d = new Date();
+    var m = (2027 - d.getFullYear()) * 12 + (4 - d.getMonth());
+    return m > 0 ? m : 0;
+  }
+
+  function reasonNode(fw) {
+    var p = F.el('p', 'why');
+    if (fw === 'dpdp') {
+      var m = monthsToMay2027();
+      p.textContent = 'The main DPDP Rules obligations (notice, consent, security safeguards, user rights) apply from May 2027, 18 months after the Rules were notified on 13 Nov 2025' + (m ? ' (' + m + (m === 1 ? ' month' : ' months') + ' away)' : '') + '. Failing to take reasonable security safeguards can bring a penalty of up to ₹250 crore.';
+    } else {
+      p.textContent = 'Buyers ask for a SOC 2 report in vendor security reviews, and a Type 1 audit takes weeks to prepare. What is visible from outside is what their reviewers see first.';
+    }
+    return p;
+  }
+
+  function riskPanel(s, domain) {
+    var n = s.findings.length;
+    var c = F.el('section', 'risk');
+    var hid = 'risk-' + s.framework;
+    c.setAttribute('aria-labelledby', hid);
+    var top = F.el('div', 'risk-top');
+    var l = F.el('div', 'risk-main');
+    l.appendChild(F.el('p', 'risk-scan', NAMES[s.framework] + ' scan, last run ' + s.scanned_at + ' UTC (' + (s.kind === 'free' ? 'free run' : 're-scan') + ')'));
+    var h = F.el('h2', 'risk-h');
+    h.id = hid;
+    h.appendChild(F.el('span', 'risk-n', String(n)));
+    h.appendChild(document.createTextNode((n === 1 ? ' issue' : ' issues') + ' anyone can see on ' + domain));
+    l.appendChild(h);
+    l.appendChild(F.el('p', 'risk-sub', 'Anyone can see these from outside, including your customers and their security reviewers.'));
+    top.appendChild(l);
+    var sc = F.el('div', 'risk-score');
     if (s.score) {
-      sc.textContent = s.score.value;
-      sc.appendChild(F.el('small', null, ' / ' + s.score.of + (s.score.kind === 'signals' ? ' signals observed' : ' posture score')));
-    } else sc.textContent = 'n/a';
-    row.appendChild(sc);
-    c.appendChild(row);
-    if (s.findings.length) c.appendChild(F.el('p', 'sumline', counts(s.findings)));
-    c.appendChild(F.el('h3', null, s.findings.length ? 'What is wrong' : 'No gaps found in this scan'));
-    s.findings.forEach(function (f) { c.appendChild(findingNode(f, entitled, me && me.entitlement && me.entitlement.active ? 'both' : s.framework)); });
+      sc.appendChild(F.el('span', 'risk-score-v', String(s.score.value)));
+      sc.appendChild(F.el('span', 'risk-score-of', ' / ' + s.score.of));
+      sc.appendChild(F.el('span', 'risk-score-k', s.score.kind === 'signals' ? 'signals observed' : 'posture score'));
+    } else sc.appendChild(F.el('span', 'risk-score-v', 'n/a'));
+    top.appendChild(sc);
+    c.appendChild(top);
+    // One block per finding, coloured by severity; the legend repeats the counts in text.
+    var ledger = F.el('div', 'ledger');
+    ledger.setAttribute('aria-hidden', 'true');
+    var cnt = {};
+    SEV_ORDER.forEach(function (k) {
+      s.findings.filter(function (f) { return f.sev === k; }).forEach(function () { ledger.appendChild(F.el('i', 'cell ' + k)); });
+    });
+    s.findings.forEach(function (f) { cnt[f.sev] = (cnt[f.sev] || 0) + 1; });
+    s.findings.filter(function (f) { return SEV_ORDER.indexOf(f.sev) === -1; }).forEach(function () { ledger.appendChild(F.el('i', 'cell low')); });
+    c.appendChild(ledger);
+    var lg = F.el('ul', 'legend');
+    SEV_ORDER.forEach(function (k) {
+      if (!cnt[k]) return;
+      var li = F.el('li', null);
+      li.appendChild(F.el('i', 'cell ' + k));
+      li.appendChild(document.createTextNode(cnt[k] + ' ' + k));
+      lg.appendChild(li);
+    });
+    c.appendChild(lg);
+    c.appendChild(reasonNode(s.framework));
+    if (s.demo) c.appendChild(F.el('span', 'demo-chip', 'DEMO RESULT, NOT A REAL SCAN'));
+    return c;
+  }
+
+  function downloadReport(s, me, fmt, btn, status) {
+    var old = btn.textContent;
+    btn.disabled = true; status.textContent = 'Preparing the report...';
+    var url = F.api + '/flow/report?framework=' + encodeURIComponent(s.framework) + (fmt === 'pdf' ? '&format=pdf' : '');
+    fetch(url, { headers: { Authorization: 'Bearer ' + F.session() } })
+      .then(function (r) {
+        if (r.status === 402) { paywall(s.framework); throw 0; }
+        if (r.status === 401) { F.clearSession(); location.href = '/account/'; throw 0; }
+        if (!r.ok) throw new Error('report');
+        return r.blob();
+      })
+      .then(function (b) {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(b);
+        a.download = 'juro-report-' + me.domain + '-' + s.framework + (fmt === 'pdf' ? '.pdf' : '.json');
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+        F.trackEvent('flow_report_downloaded', fmt);
+        status.textContent = 'Report downloaded.';
+      })
+      .catch(function (e) { if (e !== 0) status.textContent = 'The report could not be prepared. Try again in a minute, or email help@jurocompliant.com.'; })
+      .then(function () { btn.disabled = false; btn.textContent = old; });
+  }
+
+  function scanCard(s, entitled, me) {
+    var wrap = F.el('div', 'scan');
+    var fwKey = me && me.entitlement && me.entitlement.active ? 'both' : s.framework;
+    if (s.findings.length) wrap.appendChild(riskPanel(s, me.domain));
+    var c = F.el('div', 'card');
+    if (!s.findings.length) {
+      var row = F.el('div', 'row');
+      var l = F.el('div');
+      l.appendChild(F.el('h2', null, NAMES[s.framework] + ' scan: no gaps found'));
+      l.appendChild(F.el('div', 'muted', 'Last run ' + s.scanned_at + ' UTC (' + (s.kind === 'free' ? 'free run' : 're-scan') + ')'));
+      if (s.demo) l.appendChild(F.el('span', 'demo-chip', 'DEMO RESULT, NOT A REAL SCAN'));
+      row.appendChild(l);
+      var sc = F.el('div', 'score');
+      if (s.score) { sc.textContent = s.score.value; sc.appendChild(F.el('small', null, ' / ' + s.score.of + (s.score.kind === 'signals' ? ' signals observed' : ' posture score'))); }
+      else sc.textContent = 'n/a';
+      row.appendChild(sc);
+      c.appendChild(row);
+      c.appendChild(F.el('p', 'muted', 'Nothing public failed the checks in this scan. Re-scan after any change to keep the evidence current.'));
+    } else {
+      c.appendChild(F.el('h3', null, 'What to fix'));
+    }
+    s.findings.forEach(function (f) { c.appendChild(findingNode(f, entitled, fwKey)); });
     wrap.appendChild(c);
 
-    if (!entitled) { wrap.appendChild(offerCard(s.framework, s.findings.length)); return wrap; }
+    if (!entitled) { if (s.findings.length) wrap.appendChild(offerCard(s.framework, s.findings.length)); return wrap; }
 
     var act = F.el('div', 'actions');
     var rs = F.el('button', 'btn yellow', 'Re-scan now'); rs.type = 'button';
@@ -154,22 +249,189 @@
         load();
       });
     });
-    var rp = F.el('button', 'btn ghost', 'Download signed report'); rp.type = 'button';
-    rp.addEventListener('click', function () {
-      fetch(F.api + '/flow/report?framework=' + s.framework, { headers: { Authorization: 'Bearer ' + F.session() } })
-        .then(function (r) { if (r.status === 402) { paywall(s.framework); throw 0; } return r.blob(); })
-        .then(function (b) { var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'juro-report-' + me.domain + '-' + s.framework + '.json'; a.click(); })
-        .catch(function () {});
-    });
-    act.appendChild(rs); act.appendChild(rp);
+    var status = F.el('p', 'muted dl-status'); status.setAttribute('role', 'status');
+    var rp = F.el('button', 'btn ghost', 'Download signed report (PDF)'); rp.type = 'button';
+    rp.addEventListener('click', function () { downloadReport(s, me, 'pdf', rp, status); });
+    var js = F.el('button', 'linkbtn', 'Machine-readable copy (JSON)'); js.type = 'button';
+    js.addEventListener('click', function () { downloadReport(s, me, 'json', js, status); });
+    act.appendChild(rs); act.appendChild(rp); act.appendChild(js);
     c.appendChild(act);
-    c.appendChild(F.el('p', 'muted', 'Re-scans used: ' + me.rescans.used + ' of ' + me.rescans.limit + ' in the last 30 days. Local demo reports carry a sha256 digest and are marked unsigned.'));
+    c.appendChild(status);
+    c.appendChild(F.el('p', 'muted', 'Fixed something? Re-scan, then send buyers a report that shows it. Re-scans used: ' + me.rescans.used + ' of ' + me.rescans.limit + ' in the last 30 days. Local demo reports carry a sha256 digest and are marked unsigned.'));
     var chg = sessionStorage.getItem('juro_changes_' + s.framework);
     if (chg) {
       var ch2 = JSON.parse(chg);
       c.appendChild(F.el('div', 'ok', 'Change since last scan: score ' + ch2.score_from + ' to ' + ch2.score_to + '. Resolved: ' + (ch2.resolved_findings.join(', ') || 'none') + '. New: ' + (ch2.new_findings.join(', ') || 'none') + '.'));
     }
     return wrap;
+  }
+
+  // ---- Services: scoping-call requests (no online payment) ----
+  var SERVICES = {
+    soc2_type1: {
+      fw: 'soc2', name: 'SOC 2 Type 1 audit',
+      desc: 'Delivered with an independent CPA firm. We prepare your evidence and controls; the CPA firm issues the report.',
+      price: 'From ₹1,50,000 + GST'
+    },
+    dpdp_assessment: {
+      fw: 'dpdp', name: 'DPDP compliance assessment',
+      desc: 'Your full data landscape: systems, data flows, consent, notices and vendors, with a signed gap report and a fix plan.',
+      price: 'From ₹40,000 + GST'
+    }
+  };
+
+  function fmtLong(s) {
+    var d = new Date(s);
+    return isNaN(d.getTime()) ? fmtDate(s) : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  function primaryFramework(me) {
+    var best = null;
+    me.scans.forEach(function (s) { if (!best || String(s.scanned_at) > String(best.scanned_at)) best = s; });
+    return best ? best.framework : 'dpdp';
+  }
+
+  function servicesSection(me) {
+    var sec = F.el('section', 'services');
+    sec.setAttribute('aria-labelledby', 'svc-h');
+    var h = F.el('h2', null, 'Want us to do the work with you?'); h.id = 'svc-h';
+    sec.appendChild(h);
+    sec.appendChild(F.el('p', 'lede', 'Two services for teams that want a bigger fix than a monthly scan. You request a scoping call and we talk first. Nothing is charged online.'));
+    var primary = primaryFramework(me);
+    var keys = Object.keys(SERVICES).sort(function (a, b) { return (SERVICES[a].fw === primary ? 0 : 1) - (SERVICES[b].fw === primary ? 0 : 1); });
+    var grid = F.el('div', 'svc-grid');
+    keys.forEach(function (key, i) {
+      var sv = SERVICES[key];
+      var card = F.el('article', 'svc' + (i === 0 ? ' lead' : ''));
+      card.setAttribute('aria-labelledby', 'svc-' + key);
+      if (i === 0) card.appendChild(F.el('span', 'match', 'Matches your ' + NAMES[sv.fw] + ' scan'));
+      var t = F.el('h3', null, sv.name); t.id = 'svc-' + key;
+      card.appendChild(t);
+      card.appendChild(F.el('p', 'svc-desc', sv.desc));
+      card.appendChild(F.el('p', 'svc-price', sv.price));
+      var sent = (me.enquiries || []).filter(function (x) { return x.service === key; })[0];
+      if (sent) {
+        card.appendChild(F.el('p', 'svc-sent', 'Request sent on ' + fmtLong(sent.created_at)));
+      } else {
+        var b = F.el('button', 'btn ' + (i === 0 ? 'yellow' : 'ghost'), 'Request a scoping call'); b.type = 'button';
+        b.setAttribute('aria-describedby', 'svc-' + key);
+        b.addEventListener('click', function () { openEnquiry(key, me, b, sec); });
+        card.appendChild(b);
+      }
+      grid.appendChild(card);
+    });
+    sec.appendChild(grid);
+    return sec;
+  }
+
+  var dlg = null, dlgOpener = null;
+  function field(id, label, node, hint) {
+    var w = F.el('div', 'field');
+    var l = F.el('label', null, label); l.setAttribute('for', id);
+    w.appendChild(l); node.id = id; w.appendChild(node);
+    if (hint) { var hh = F.el('div', 'muted', hint); hh.id = id + '-hint'; node.setAttribute('aria-describedby', hh.id); w.appendChild(hh); }
+    return w;
+  }
+  function select(opts) {
+    var s = F.el('select', 'sel');
+    opts.forEach(function (o) { var e = F.el('option', null, o[1]); e.value = o[0]; s.appendChild(e); });
+    return s;
+  }
+
+  function closeEnquiry() { if (dlg && dlg.open) dlg.close(); }
+
+  function openEnquiry(key, me, opener, sec) {
+    var sv = SERVICES[key];
+    dlgOpener = opener;
+    if (dlg) dlg.remove();
+    dlg = F.el('dialog', 'enq');
+    dlg.setAttribute('aria-labelledby', 'enq-h');
+    var box = F.el('div', 'enq-box');
+    var h = F.el('h2', null, 'Request a scoping call'); h.id = 'enq-h';
+    box.appendChild(h);
+    box.appendChild(F.el('p', 'muted', sv.name + '. ' + sv.price + '.'));
+    var form = F.el('form'); form.noValidate = true;
+    var dom = F.el('input'); dom.type = 'text'; dom.readOnly = true; dom.value = me.domain;
+    var em = F.el('input'); em.type = 'email'; em.readOnly = true; em.value = me.email;
+    form.appendChild(field('enq-domain', 'Domain', dom));
+    form.appendChild(field('enq-email', 'Your email', em));
+    var size = select([['', 'Select a size'], ['1-50', '1 to 50 people'], ['51-200', '51 to 200 people'], ['201-1000', '201 to 1,000 people'], ['1000+', 'More than 1,000 people']]);
+    size.required = true;
+    form.appendChild(field('enq-size', 'Company size (required)', size));
+    var cloud = F.el('input'); cloud.type = 'text'; cloud.maxLength = 60; cloud.autocomplete = 'off';
+    form.appendChild(field('enq-cloud', 'Cloud provider (optional)', cloud, 'For example AWS, Azure, GCP or none.'));
+    var dl = select([['', 'No preference'], ['1m', 'Within 1 month'], ['3m', 'Within 3 months'], ['6m', 'Within 6 months'], ['none', 'No deadline']]);
+    form.appendChild(field('enq-deadline', 'Target timeline (optional)', dl));
+    var notes = F.el('textarea'); notes.maxLength = 1000; notes.rows = 4;
+    form.appendChild(field('enq-notes', 'Anything we should know (optional)', notes));
+    var err = F.el('div'); err.setAttribute('role', 'alert'); form.appendChild(err);
+    var acts = F.el('div', 'actions');
+    var send = F.el('button', 'btn yellow', 'Send request'); send.type = 'submit';
+    var cancel = F.el('button', 'btn ghost', 'Cancel'); cancel.type = 'button';
+    cancel.addEventListener('click', closeEnquiry);
+    acts.appendChild(send); acts.appendChild(cancel);
+    form.appendChild(acts);
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      err.textContent = '';
+      if (!size.value) {
+        err.appendChild(F.el('div', 'err', 'Select your company size so we can prepare for the call.'));
+        size.setAttribute('aria-invalid', 'true'); size.focus(); return;
+      }
+      size.removeAttribute('aria-invalid');
+      var body = { service: key, company_size: size.value };
+      if (cloud.value.trim()) body.cloud = cloud.value.trim().slice(0, 60);
+      if (dl.value) body.deadline = dl.value;
+      if (notes.value.trim()) body.notes = notes.value.trim().slice(0, 1000);
+      send.disabled = true; send.textContent = 'Sending...';
+      F.call('POST', '/flow/enquiry', body).then(function (r) {
+        if (r.status === 401) { F.clearSession(); location.href = '/account/'; return; }
+        if (!r.ok || !r.body.ok) {
+          send.disabled = false; send.textContent = 'Send request';
+          var msg = r.status === 429 ? 'Too many requests. Try again in a few minutes, or email help@jurocompliant.com.' : 'We could not send your request. Check the details and try again, or email help@jurocompliant.com.';
+          err.textContent = ''; err.appendChild(F.el('div', 'err', msg)); return;
+        }
+        F.trackEvent('flow_enquiry_sent', key);
+        me.enquiries = (me.enquiries || []).concat([{ service: key, created_at: new Date().toISOString() }]);
+        box.textContent = '';
+        var h2 = F.el('h2', null, 'Request sent'); h2.id = 'enq-h'; h2.tabIndex = -1;
+        box.appendChild(h2);
+        var ok = F.el('div', 'ok'); ok.setAttribute('role', 'status');
+        ok.textContent = 'Request sent. We\'ll email ' + me.email + ' within one working day to book the call.';
+        box.appendChild(ok);
+        var done = F.el('button', 'btn yellow', 'Close'); done.type = 'button';
+        done.addEventListener('click', closeEnquiry);
+        box.appendChild(done);
+        h2.focus();
+        var fresh = servicesSection(me);
+        sec.replaceWith(fresh);
+        dlgOpener = fresh.querySelector('h2');
+        if (dlgOpener) dlgOpener.tabIndex = -1;
+      });
+    });
+    box.appendChild(form);
+    dlg.appendChild(box);
+    document.body.appendChild(dlg);
+    dlg.addEventListener('close', function () {
+      document.body.classList.remove('enq-open');
+      var o = dlgOpener && document.body.contains(dlgOpener) ? dlgOpener : null;
+      dlg.remove(); dlg = null;
+      if (o) o.focus();
+    });
+    // Keep Tab inside the dialog (showModal also makes the page inert).
+    dlg.addEventListener('keydown', function (e) {
+      if (e.key !== 'Tab') return;
+      var f = dlg.querySelectorAll('button:not([disabled]),input:not([readonly]),select,textarea,[tabindex="-1"]');
+      var list = Array.prototype.filter.call(f, function (n) { return n.tabIndex !== -1 || n === document.activeElement; });
+      if (!list.length) return;
+      var first = list[0], last = list[list.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+    document.body.classList.add('enq-open');
+    dlg.showModal();
+    size.focus();
+    F.trackEvent('flow_enquiry_opened', key);
   }
 
   function emptyCard(fw, entitled, me) {
@@ -210,7 +472,7 @@
     out.addEventListener('click', function () { F.call('POST', '/flow/logout').then(function () { F.clearSession(); location.href = '/account/'; }); });
     h.appendChild(out); dash.appendChild(h);
 
-    var e = me.entitlement;
+    var e = me.entitlement, planCard = null;
     freeUser = !e.active;
     if (e.active) {
       var ec = F.el('div', 'card');
@@ -225,7 +487,7 @@
         });
         ec.appendChild(cb);
       }
-      dash.appendChild(ec);
+      planCard = ec;
     }
 
     ['dpdp', 'soc2'].forEach(function (fw) {
@@ -234,6 +496,9 @@
       if (s) dash.appendChild(scanCard(s, ent, me));
       else dash.appendChild(emptyCard(fw, ent, me));
     });
+
+    if (planCard) dash.appendChild(planCard);
+    dash.appendChild(servicesSection(me));
 
     if (me.history.length) {
       var hc = F.el('div', 'card'); hc.appendChild(F.el('h2', null, 'History'));
