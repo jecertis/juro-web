@@ -114,6 +114,7 @@ a.cta-action-btn{display:inline-block;text-decoration:none;text-align:center}
 .footer-brand-desc{color:rgba(255,255,255,0.72)}
 .footer-bottom-bar,.footer-dpiit{color:rgba(255,255,255,0.72)}
 .footer-dpiit{text-align:left;width:auto;margin:0}
+#cookie-notice a{color:rgba(255,255,255,0.92);text-decoration:underline}
 
 /* ---- FAQ and partners aligned left ---- */
 .col .faq-section{margin-left:0;margin-right:0;max-width:760px}
