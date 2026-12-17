@@ -42,6 +42,10 @@
 	}
 }
 
-next.jurocompliant.com {
+jurocompliant.com {
 	import juro_web_site
+}
+
+www.jurocompliant.com {
+	redir https://jurocompliant.com{uri} 301
 }
