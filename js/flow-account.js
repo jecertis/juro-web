@@ -508,6 +508,11 @@
     h.appendChild(out); dash.appendChild(h);
 
     var e = me.entitlement, planCard = null;
+    // Renewal waiting on the buyer (past_due): access continues, so this is a notice, not an error.
+    if (e.active && typeof e.renewal_notice === 'string' && e.renewal_notice) {
+      var rb = F.el('div', 'note renewal-notice', e.renewal_notice); rb.setAttribute('role', 'status');
+      dash.appendChild(rb);
+    }
     freeUser = !e.active;
     if (e.active) {
       var ec = F.el('div', 'card');
