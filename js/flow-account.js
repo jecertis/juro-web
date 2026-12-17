@@ -552,16 +552,41 @@
   }
 
   // Free scan animation (moved from /start/). Runs while /flow/me says free_scan === "scanning".
-  var STEPS = [
-    ['Check Site', 'Checking if the website is reachable...'],
-    ['Load Page', 'Loading the website in a browser...'],
-    ['Collect Signals', 'Collecting public signals from the site...'],
-    ['Run Checks', 'Running the checks for your scan...'],
-    ['Match Rules', 'Matching findings to the framework...'],
-    ['Show Results', 'Building your report...']
+  var STEPS = {
+    generic: [
+      ['Check Site', 'Checking if the website is reachable...'],
+      ['Load Page', 'Loading the website in a browser...'],
+      ['Collect Signals', 'Collecting public signals from the site...'],
+      ['Run Checks', 'Running the checks for your scan...'],
+      ['Match Rules', 'Matching findings to the framework...'],
+      ['Show Results', 'Building your report...']
+    ],
+    dpdp: [
+      ['Check Site', 'Checking if the website is reachable...'],
+      ['Load Page', 'Loading the website in a browser...'],
+      ['Check Data Collection', 'Checking what data is being collected...'],
+      ['Check Permission', 'Checking if the site asks your permission...'],
+      ['Match Privacy Rules', 'Matching findings to privacy rules...'],
+      ['Show Results', 'Building your report...']
+    ],
+    soc2: [
+      ['Check Site', 'Checking if the website is reachable...'],
+      ['Load Page', 'Loading the homepage...'],
+      ['Headers', 'Reading security headers...'],
+      ['DNS', 'Looking up SPF and DMARC records...'],
+      ['Policies', 'Checking security and privacy page links...'],
+      ['Results', 'Building your SOC 2 signals...']
+    ]
+  };
+  // Facts reused verbatim from the DPDP scanner hub (js/main.js). DPDP scans only.
+  var FACTS = [
+    ['79.6% of sites that ask for permission still collect your data before you click anything.', 'ComplyZero Research (2026)', '6,000+ Indian websites \u00B7 Feb 2026', 'https://www.complyzero.com/research/state-of-cookie-compliance-india-2026'],
+    ['Only 4.1% of Indian websites ask for your permission before collecting data.', 'ComplyZero', 'State of Cookie Compliance in India 2026', 'https://www.complyzero.com/research/state-of-cookie-compliance-india-2026'],
+    ['85% of websites collect your data before you agree to anything.', 'PreConsent.io', '10,228 sites scanned \u00B7 Mar 2026', 'https://preconsent.io/'],
+    ['82% of data collected on Indian sites is for ads, not necessary site functions.', 'ComplyZero', '6,000+ Indian sites \u00B7 Feb 2026', 'https://www.complyzero.com/research/state-of-cookie-compliance-india-2026']
   ];
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var modal = $('scanModal'), timers = [], pipeIdx = 0;
+  var modal = $('scanModal'), timers = [], pipeIdx = 0, pipeSteps = STEPS.generic;
   function setSteps(idx, allDone) {
     var els = document.querySelectorAll('#scanModal .step');
     for (var i = 0; i < els.length; i++) {
@@ -569,14 +594,23 @@
       els[i].classList.toggle('is-active', !allDone && i === idx);
     }
   }
-  function startPipeline() {
+  function showFact(i) {
+    var f = FACTS[i % FACTS.length];
+    $('factText').textContent = f[0]; $('factSource').textContent = f[1]; $('factSource').href = f[3]; $('factDetail').textContent = f[2];
+  }
+  function startPipeline(fw) {
     if (modal.classList.contains('is-open')) return;
+    var key = (fw === 'dpdp' || fw === 'soc2') ? fw : 'generic', st = STEPS[key];
     var labels = document.querySelectorAll('#scanModal .step-label');
-    for (var i = 0; i < labels.length; i++) labels[i].textContent = STEPS[i][0];
-    pipeIdx = 0; $('progressStatus').textContent = STEPS[0][1]; setSteps(0, false);
+    for (var i = 0; i < labels.length; i++) labels[i].textContent = st[i][0];
+    pipeSteps = st;
+    pipeIdx = 0; $('progressStatus').textContent = st[0][1]; setSteps(0, false);
+    var fi = 0;
+    $('factCard').hidden = key !== 'dpdp';
+    if (key === 'dpdp') { showFact(0); timers.push(setInterval(function () { showFact(++fi); }, 6000)); }
     // Steps 1-5 advance on a timer; the last step stays active until the scan is really done.
     timers.push(setInterval(function () {
-      if (pipeIdx < STEPS.length - 1) { pipeIdx++; $('progressStatus').textContent = STEPS[pipeIdx][1]; setSteps(pipeIdx, false); }
+      if (pipeIdx < pipeSteps.length - 1) { pipeIdx++; $('progressStatus').textContent = pipeSteps[pipeIdx][1]; setSteps(pipeIdx, false); }
     }, 4000));
     modal.classList.add('is-open');
   }
@@ -617,7 +651,7 @@
       if (r.status === 401) { F.clearSession(); return showLogin(); }
       PLANS = (rs[1].body && rs[1].body.plans) || [];
       render(r.body);
-      if (r.body.free_scan === 'scanning') { startPipeline(); pollScan(0); }
+      if (r.body.free_scan === 'scanning') { startPipeline(r.body.free_scan_framework); pollScan(0); }
       var want = takePending();
       if (want) {
         var me = r.body, btn = dash.querySelector('.services .btn');

@@ -228,14 +228,32 @@ test.describe('flow v2 flag', () => {
     await expect(page.locator('#scanModal')).toHaveClass(/is-open/);
     await expect(page.locator('#scanModal .step')).toHaveCount(6);
     await expect(page.locator('#scanModal .step.is-done')).toHaveCount(0);
+    await expect(page.locator('#scanModal .step-label').nth(2)).toHaveText('Collect Signals');
+    await expect(page.locator('#factCard')).toBeHidden();
     await expect(page.locator('#scanModal')).not.toHaveClass(/is-open/, { timeout: 10000 });
     expect(n).toBeGreaterThanOrEqual(3);
   });
 
+  for (const [fw, label, fact] of [['dpdp', 'Check Data Collection', true], ['soc2', 'Headers', false]] as const) {
+    test(`FF13-${fw}: account shows ${fw} step labels${fact ? ' and the did-you-know card' : ', no facts card'} when free_scan_framework is set`, async ({ page, siteUrl }) => {
+      await page.addInitScript(() => { (window as any).JURO_FLOW_V2 = true; sessionStorage.setItem('juro_session', 't'); });
+      await mockPricing(page);
+      let n = 0;
+      const base = { domain: 'example.com', email: 'a@example.com', scans: [], history: [], entitlement: { active: false, frameworks: [] }, rescans: { used: 0, limit: 10 }, enquiries: [] };
+      await page.route('**/api/v1/flow/me', (r: any) => { n++; r.fulfill({ json: { ...base, free_scan: n < 3 ? 'scanning' : null, free_scan_framework: n < 3 ? fw : null } }); });
+      await page.goto(siteUrl + '/account/');
+      await expect(page.locator('#scanModal')).toHaveClass(/is-open/);
+      await expect(page.locator('#scanModal .step-label').nth(2)).toHaveText(label);
+      if (fact) { await expect(page.locator('#factCard')).toBeVisible(); await expect(page.locator('#factText')).not.toBeEmpty(); }
+      else await expect(page.locator('#factCard')).toBeHidden();
+      await expect(page.locator('#scanModal')).not.toHaveClass(/is-open/, { timeout: 10000 });
+    });
+  }
+
   test('FF14: account shows a failed state with retry guidance, no animation', async ({ page, siteUrl }) => {
     await page.addInitScript(() => { (window as any).JURO_FLOW_V2 = true; sessionStorage.setItem('juro_session', 't'); });
     await mockPricing(page);
-    await page.route('**/api/v1/flow/me', (r: any) => r.fulfill({ json: { domain: 'example.com', email: 'a@example.com', scans: [], history: [], entitlement: { active: false, frameworks: [] }, rescans: { used: 0, limit: 10 }, enquiries: [], free_scan: 'failed' } }));
+    await page.route('**/api/v1/flow/me', (r: any) => r.fulfill({ json: { domain: 'example.com', email: 'a@example.com', scans: [], history: [], entitlement: { active: false, frameworks: [] }, rescans: { used: 0, limit: 10 }, enquiries: [], free_scan: 'failed', free_scan_framework: 'dpdp' } }));
     await page.goto(siteUrl + '/account/');
     await expect(page.locator('#dash .err')).toContainText('did not finish');
     await expect(page.locator('#dash .err')).toContainText('free run was not used');
