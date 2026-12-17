@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Start a free scan | JuroCompliant</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="theme-color" content="#0A0A0A">
+<link rel="stylesheet" href="/css/main.css">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/flow.css">
+<script src="/config.js"></script>
+</head>
+<body class="page-left">
+<header class="header">
+  <a class="logo" href="/">juro<span class="accent">compliant</span></a>
+  <nav class="header-right site-nav" aria-label="Primary">
+    <a href="/dpdp/">DPDP</a>
+    <a href="/soc2/">SOC 2</a>
+    <a href="/account/pricing.html">Pricing</a>
+    <a href="/account/" data-account-link>Log in</a>
+  </nav>
+  <button id="navHamburger" class="nav-hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNavDrawer">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+<nav id="mobileNavDrawer" class="mobile-nav-drawer" aria-label="Mobile menu">
+  <a href="/dpdp/" class="drawer-link">DPDP</a>
+  <a href="/soc2/" class="drawer-link">SOC 2</a>
+  <a href="/account/pricing.html" class="drawer-link">Pricing</a>
+  <a href="/account/" class="drawer-link" data-account-link>Log in</a>
+</nav>
+<main class="flow" id="main">
+  <p><span class="demo-chip" id="demoChip" hidden>LOCAL DEMO</span></p>
+  <div id="formHead">
+    <h1 id="startH1">Start your free scan</h1>
+    <p class="lede">Enter your domain and your work email. We run the scan, then email you a login link. No password.</p>
+  </div>
+  <form id="startForm" novalidate>
+    <fieldset id="pickerSet" class="plain-set" hidden>
+      <legend class="muted">Which scan?</legend>
+      <div class="picker">
+        <label class="pick"><input type="radio" name="framework" value="dpdp" checked><b>DPDP</b><span>Consent, trackers and notice signals under India's DPDP Act. For Indian companies.</span></label>
+        <label class="pick"><input type="radio" name="framework" value="soc2"><b>SOC 2</b><span>Ten public-footprint readiness signals mapped to Trust Services Criteria. For companies selling to US buyers.</span></label>
+      </div>
+    </fieldset>
+    <p class="chosen" id="chosen" hidden><span id="chosenText"></span> <button type="button" class="linkbtn" id="switchType"></button></p>
+    <div class="field"><label for="domain">Domain to scan</label><input id="domain" type="text" inputmode="url" autocomplete="off" placeholder="example.com" required></div>
+    <div class="field"><label for="email">Work email on that domain</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+      <p class="muted">Free email providers are not accepted. The email domain must match the domain you scan.</p></div>
+    <div id="msg" role="alert"></div>
+    <button class="btn yellow" id="go" type="submit">Run free scan</button>
+    <p class="expect" id="expect"></p>
+    <p class="muted">We store findings and metadata only, never your page content. <a href="/privacy.html">Privacy notice</a></p>
+  </form>
+  <section id="status" hidden></section>
+
+</main>
+<div id="scanModal" class="notice-overlay" role="dialog" aria-modal="true" aria-labelledby="scanModalTitle">
+  <div class="notice-card scan-notice-card">
+    <div class="notice-title" id="scanModalTitle">Scanning in progress</div>
+    <div class="scan-progress" id="scanProgress">
+      <div class="step-pipeline">
+        <div class="step" data-step="1"><span class="step-dot"></span><span class="step-label"></span></div>
+        <div class="step-connector"></div>
+        <div class="step" data-step="2"><span class="step-dot"></span><span class="step-label"></span></div>
+        <div class="step-connector"></div>
+        <div class="step" data-step="3"><span class="step-dot"></span><span class="step-label"></span></div>
+        <div class="step-connector"></div>
+        <div class="step" data-step="4"><span class="step-dot"></span><span class="step-label"></span></div>
+        <div class="step-connector"></div>
+        <div class="step" data-step="5"><span class="step-dot"></span><span class="step-label"></span></div>
+        <div class="step-connector"></div>
+        <div class="step" data-step="6"><span class="step-dot"></span><span class="step-label"></span></div>
+      </div>
+      <div class="progress-status" id="progressStatus" role="status" aria-live="polite">Starting scan...</div>
+      <div class="fact-card" id="factCard" hidden>
+        <div class="fact-prefix">Did you know?</div>
+        <div class="fact-text" id="factText"></div>
+        <a class="fact-source" id="factSource" target="_blank" rel="noopener"></a>
+        <div class="fact-detail" id="factDetail"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="/js/nav.js"></script>
+<script src="/js/flow.js"></script>
+<script src="/js/flow-start.js"></script>
+</body>
+</html>
