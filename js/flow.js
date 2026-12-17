@@ -2,11 +2,17 @@
 (function () {
   var API = (window.JURO_API_URL || 'http://localhost:3000') + '/api/v1';
   var KEY = 'juro_session';
+  // S11 (BL-MKT-133 security review): the 7-day bearer token lives in sessionStorage, not localStorage.
+  // Trade-off: it is per tab and gone when the tab closes, so people log in again with a magic link in a
+  // new tab or browser session. It shrinks the window for theft and stops it persisting on disk; it does
+  // not stop script running on the page from reading it, so the enforced CSP on /account/ and /start/ is
+  // the main control. A legacy localStorage copy is deleted on load.
+  try { localStorage.removeItem(KEY); } catch (e) {}
   var F = (window.JuroFlow = {});
   F.api = API;
-  F.session = function () { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
-  F.setSession = function (t) { try { localStorage.setItem(KEY, t); } catch (e) {} };
-  F.clearSession = function () { try { localStorage.removeItem(KEY); } catch (e) {} };
+  F.session = function () { try { return sessionStorage.getItem(KEY); } catch (e) { return null; } };
+  F.setSession = function (t) { try { sessionStorage.setItem(KEY, t); } catch (e) {} };
+  F.clearSession = function () { try { sessionStorage.removeItem(KEY); } catch (e) {} };
   F.call = function (method, path, body) {
     var h = { 'Content-Type': 'application/json' };
     var s = F.session();
@@ -50,6 +56,17 @@
     return ul;
   };
   F.isLocal = function () { return ['localhost', '127.0.0.1'].indexOf(location.hostname) !== -1; };
+  // Only https Razorpay hosts (or localhost when the site itself runs on localhost, for the demo provider).
+  F.checkoutUrlOk = function (u) {
+    if (typeof u !== 'string' || u.length > 2048) return false;
+    var p; try { p = new URL(u); } catch (e) { return false; }
+    if (p.username || p.password) return false;
+    var h = p.hostname.toLowerCase();
+    if (p.protocol === 'https:') return h === 'rzp.io' || h === 'razorpay.com' || /\.razorpay\.com$/.test(h);
+    return F.isLocal() && p.protocol === 'http:' && (h === 'localhost' || h === '127.0.0.1');
+  };
+  // Strict address for mailto: links. No ? & # or whitespace can ride along.
+  F.emailOk = function (v) { return typeof v === 'string' && v.length <= 254 && /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/.test(v); };
   F.apiRoot = function () { return (window.JURO_API_URL || 'http://localhost:3000'); };
   F.errors = {
     invalid_domain: 'That does not look like a domain. Enter something like example.com.',

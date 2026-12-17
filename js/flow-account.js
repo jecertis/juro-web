@@ -44,6 +44,7 @@
       if (r.status === 401) { F.clearSession(); location.href = '/account/'; return; }
       if (!r.ok) { btn.disabled = false; btn.textContent = old; alert(F.err(r.body.error)); return; }
       try { if (typeof r.body.credit_minor === 'number' && r.body.credit_minor > 0) sessionStorage.setItem('juro_upgrade_refund', '1'); else sessionStorage.removeItem('juro_upgrade_refund'); } catch (e) {}
+      if (!F.checkoutUrlOk(r.body.checkout_url)) { btn.disabled = false; btn.textContent = old; alert('Checkout could not be opened. Please try again or email us.'); return; }
       location.href = r.body.checkout_url;
     });
   }
@@ -564,8 +565,9 @@
 
   var token = new URLSearchParams(location.search).get('token');
   if (token) {
+    // Strip the one-time token from the address bar before anything else runs.
+    history.replaceState(null, '', '/account/');
     F.call('POST', '/flow/session', { token: token }).then(function (r) {
-      history.replaceState(null, '', '/account/');
       if (!r.ok) return showLogin('That login link has expired or was already used. Request a new one below.');
       F.setSession(r.body.session_token); F.initNav(); load();
     });

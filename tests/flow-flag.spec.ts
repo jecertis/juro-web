@@ -125,7 +125,7 @@ test.describe('flow v2 flag', () => {
   test('FF7d: upgrade UI needs both the site flag and the API upgrades_enabled', async ({ page, siteUrl }) => {
     const entitled = { entitlement: { active: true, product: 'dpdp', frameworks: ['dpdp'], status: 'active', period_end: '2027-01-17T00:00:00Z', cancelled: false, interval: 'monthly', amount_minor: 499900, currency: 'INR', founding: true }, scans: [], history: [] };
     const run = async (siteFlag: boolean, apiFlag: boolean) => {
-      await page.addInitScript(([f]: any) => { (window as any).JURO_FLOW_V2 = true; (window as any).JURO_FLOW_UPGRADES = f; localStorage.setItem('juro_session', 't'); }, [siteFlag]);
+      await page.addInitScript(([f]: any) => { (window as any).JURO_FLOW_V2 = true; (window as any).JURO_FLOW_UPGRADES = f; sessionStorage.setItem('juro_session', 't'); }, [siteFlag]);
       await mockPricing(page, { upgrades_enabled: apiFlag });
       await page.route('**/api/v1/flow/me', (r: any) => r.fulfill({ json: entitled }));
       await page.goto(siteUrl + '/account/pricing.html');
@@ -138,7 +138,7 @@ test.describe('flow v2 flag', () => {
 
   test('FF7e: upgrade button shows when site flag and API flag are both true', async ({ page, siteUrl }) => {
     const entitled = { entitlement: { active: true, product: 'dpdp', frameworks: ['dpdp'], status: 'active', period_end: '2027-01-17T00:00:00Z', cancelled: false, interval: 'monthly', amount_minor: 499900, currency: 'INR', founding: true }, scans: [], history: [] };
-    await page.addInitScript(() => { (window as any).JURO_FLOW_V2 = true; (window as any).JURO_FLOW_UPGRADES = true; localStorage.setItem('juro_session', 't'); });
+    await page.addInitScript(() => { (window as any).JURO_FLOW_V2 = true; (window as any).JURO_FLOW_UPGRADES = true; sessionStorage.setItem('juro_session', 't'); });
     await mockPricing(page, { upgrades_enabled: true });
     await page.route('**/api/v1/flow/me', (r: any) => r.fulfill({ json: entitled }));
     await page.goto(siteUrl + '/account/pricing.html');
@@ -147,7 +147,7 @@ test.describe('flow v2 flag', () => {
 
   test('FF7f: API upgrades_enabled true but site flag off keeps upgrades hidden', async ({ page, siteUrl }) => {
     const entitled = { entitlement: { active: true, product: 'dpdp', frameworks: ['dpdp'], status: 'active', period_end: '2027-01-17T00:00:00Z', cancelled: false, interval: 'monthly', amount_minor: 499900, currency: 'INR', founding: true }, scans: [], history: [] };
-    await page.addInitScript(() => { (window as any).JURO_FLOW_V2 = true; localStorage.setItem('juro_session', 't'); });
+    await page.addInitScript(() => { (window as any).JURO_FLOW_V2 = true; sessionStorage.setItem('juro_session', 't'); });
     await mockPricing(page, { upgrades_enabled: true });
     await page.route('**/api/v1/flow/me', (r: any) => r.fulfill({ json: entitled }));
     await page.goto(siteUrl + '/account/pricing.html');
@@ -157,7 +157,7 @@ test.describe('flow v2 flag', () => {
 
   test('FF9: dashboard shows the past_due renewal notice as a banner', async ({ page, siteUrl }) => {
     const NOTICE = 'Your renewal is waiting for your approval. Your access continues while we retry.';
-    await page.addInitScript(() => { (window as any).JURO_FLOW_V2 = true; localStorage.setItem('juro_session', 't'); });
+    await page.addInitScript(() => { (window as any).JURO_FLOW_V2 = true; sessionStorage.setItem('juro_session', 't'); });
     await mockPricing(page);
     await page.route('**/api/v1/flow/me', (r: any) => r.fulfill({ json: {
       domain: 'example.com', email: 'a@example.com', scans: [], history: [],

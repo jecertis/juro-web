@@ -118,11 +118,12 @@
   function subscribe(product, cur, btn) {
     $('pmsg').textContent = '';
     if (!F.session()) { location.href = '/start/?type=' + (product === 'soc2' ? 'soc2' : 'dpdp'); return; }
-    btn.disabled = true; btn.textContent = 'Opening checkout...';
+    var oldLabel = btn.textContent; btn.disabled = true; btn.textContent = 'Opening checkout...';
     F.call('POST', '/flow/checkout', { product: product, interval: interval, currency: cur }).then(function (r) {
       if (r.status === 401) { F.clearSession(); location.href = '/account/'; return; }
       if (!r.ok) { btn.disabled = false; btn.textContent = (active && product === 'both' && active !== 'both') ? 'Upgrade to both' : BTN[product]; $('pmsg').appendChild(F.el('div', 'err', F.err(r.body.error))); return; }
       try { if (typeof r.body.credit_minor === 'number' && r.body.credit_minor > 0) sessionStorage.setItem('juro_upgrade_refund', '1'); else sessionStorage.removeItem('juro_upgrade_refund'); } catch (e) {}
+      if (!F.checkoutUrlOk(r.body.checkout_url)) { btn.disabled = false; btn.textContent = oldLabel; $('pmsg').appendChild(F.el('div', 'err', 'Checkout could not be opened. Please try again or email us.')); return; }
       location.href = r.body.checkout_url;
     });
   }
@@ -160,7 +161,7 @@
     plans = r.body.plans || [];
     UPGRADES = window.JURO_FLOW_UPGRADES === true && r.body.upgrades_enabled === true;
     otpNotice = typeof r.body.renewal_otp_notice === 'string' ? r.body.renewal_otp_notice : '';
-    if (typeof r.body.contact_email === 'string' && /^[^\s@]+@[^\s@]+$/.test(r.body.contact_email)) contactEmail = r.body.contact_email;
+    if (typeof r.body.contact_email === 'string' && F.emailOk(r.body.contact_email)) contactEmail = r.body.contact_email;
     if (r.body.returning_customer && !active) $('retMsg').appendChild(F.el('div', 'note', 'Welcome back. Founding prices are for first-time customers, so your plan is at the list price.'));
     draw();
     var target = location.hash && document.getElementById(location.hash.slice(1));
