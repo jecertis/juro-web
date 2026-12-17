@@ -497,9 +497,9 @@
     if (q === 'success') {
       var upgraded = false;
       try { upgraded = sessionStorage.getItem('juro_upgrade_refund') === '1'; sessionStorage.removeItem('juro_upgrade_refund'); } catch (e) {}
-      dash.appendChild(F.el('div', 'ok', 'Payment received (test). Your plan is active: how to fix each issue, re-scans and the signed report are open.' + (upgraded ? ' The unused days of your old plan are being refunded to your card.' : '')));
+      dash.appendChild(F.el('div', 'ok', 'Payment received. Your plan is active: how to fix each issue, re-scans and the signed report are open.' + (upgraded ? ' The unused days of your old plan are being refunded to your card.' : '')));
     }
-    if (q === 'failed') dash.appendChild(F.el('div', 'err', 'The test payment failed. Nothing was charged and nothing was unlocked.'));
+    if (q === 'failed') dash.appendChild(F.el('div', 'err', 'The payment failed. Nothing was charged and nothing was unlocked.'));
     var h = F.el('div', 'row');
     var t = F.el('div'); t.appendChild(F.el('h1', null, me.domain)); t.appendChild(F.el('div', 'muted', 'Logged in as ' + me.email));
     h.appendChild(t);

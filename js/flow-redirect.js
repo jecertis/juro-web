@@ -10,11 +10,14 @@
     var q = '?type=' + type + (DOMAIN.test(raw) ? '&domain=' + encodeURIComponent(raw) : '');
     location.href = '/start/' + q;
   }
+  // Flag is read at event time: config.js is deferred on the hubs.
+  function on() { return window.JURO_FLOW_V2 === true; }
   document.addEventListener('click', function (e) {
+    if (!on()) return;
     var t = e.target;
     if (t && t.closest && t.closest('#scanBtn')) { e.preventDefault(); e.stopImmediatePropagation(); go(); }
   }, true);
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' && e.target && e.target.id === 'urlInput') { e.preventDefault(); e.stopImmediatePropagation(); go(); }
+    if (on() && e.key === 'Enter' && e.target && e.target.id === 'urlInput') { e.preventDefault(); e.stopImmediatePropagation(); go(); }
   }, true);
 })();
