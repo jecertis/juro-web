@@ -69,6 +69,27 @@ test.describe('flow security (S11)', () => {
   });
 });
 
+test.describe('flow token handling', () => {
+  test('SEC3b: with no token and no session the login form shows and no session call is made', async ({ page, siteUrl }) => {
+    await page.addInitScript(ON);
+    let called = false;
+    await page.route('**/api/v1/flow/session', (r: any) => { called = true; r.fulfill({ json: {} }); });
+    await mockFlowApi(page);
+    await page.goto(siteUrl + '/account/');
+    await expect(page.locator('#login')).toBeVisible();
+    expect(called).toBe(false);
+  });
+
+  test('SEC3c: an invalid token is rejected by the API and grants no session', async ({ page, siteUrl }) => {
+    await page.addInitScript(ON);
+    await mockFlowApi(page);
+    await page.route('**/api/v1/flow/session', (r: any) => r.fulfill({ status: 401, json: { error: 'invalid_token' } }));
+    await page.goto(siteUrl + '/account/?token=' + 'b'.repeat(64));
+    await expect(page.locator('#login')).toBeVisible();
+    expect(await page.evaluate(() => Object.keys(sessionStorage).length)).toBe(0);
+  });
+});
+
 test.describe('flow web nits', () => {
   async function subscribe(page: any, siteUrl: string, checkout_url: string) {
     await page.addInitScript(ON);
@@ -82,7 +103,7 @@ test.describe('flow web nits', () => {
   test('NIT1: checkout navigates to an https razorpay host', async ({ page, siteUrl }) => {
     await page.route('https://rzp.io/**', (r: any) => r.fulfill({ contentType: 'text/html', body: '<title>rzp</title>' }));
     await subscribe(page, siteUrl, 'https://rzp.io/i/abc');
-    await page.waitForURL(/rzp\.io\/i\/abc/);
+    await page.waitForURL(/^https:\/\/rzp\.io\/i\/abc$/);
   });
 
   for (const bad of ['https://evil.example/pay', 'http://rzp.io/i/abc', 'https://razorpay.com.evil.example/x', 'https://rzp.io@evil.example/x', 'javascript:alert(1)', '//evil.example']) {

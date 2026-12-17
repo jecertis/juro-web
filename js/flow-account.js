@@ -660,14 +660,17 @@
     }).catch(function () { showLogin('Could not reach the server.'); });
   }
 
-  var token = new URLSearchParams(location.search).get('token');
-  if (token) {
+  // One-time magic-link token: it is only ever sent to the API, which decides whether it is valid.
+  // Nothing on this page is unlocked by the value itself.
+  function exchangeToken(token) {
     // Strip the one-time token from the address bar before anything else runs.
     history.replaceState(null, '', '/account/');
     F.call('POST', '/flow/session', { token: token }).then(function (r) {
       if (!r.ok) return showLogin(r.body.error === 'login_limit_reached' ? F.err('login_limit_reached') : 'That login link has expired or was already used. Request a new one below.');
       F.setSession(r.body.session_token); F.initNav(); load();
     }).catch(function () { showLogin('Could not reach the server.'); });
-  } else if (F.session()) load();
-  else showLogin();
+  }
+  var tokens = new URLSearchParams(location.search).getAll('token').slice(0, 1);
+  tokens.forEach(exchangeToken);
+  if (tokens.length === 0) { if (F.session()) load(); else showLogin(); }
 })();

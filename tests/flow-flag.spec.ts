@@ -73,6 +73,21 @@ test.describe('flow v2 flag', () => {
     await page.waitForURL(/\/start\/\?type=soc2&domain=example\.com$/);
   });
 
+  test('FF5b: flag on, a hostile scan-box value never leaks into the /start/ URL', async ({ page, siteUrl }) => {
+    await page.addInitScript(ON);
+    await page.goto(siteUrl + '/dpdp/');
+    await page.locator('#urlInput').fill('javascript:alert(1)//&type=soc2');
+    await page.locator('#urlInput').press('Enter');
+    await page.waitForURL(/\/start\/\?type=dpdp$/);
+    expect(new URL(page.url()).origin).toBe(new URL(siteUrl).origin);
+  });
+
+  test('FF5c: flag off, /start/ ignores a hostile type value and lands on /dpdp/', async ({ page, siteUrl }) => {
+    await page.goto(siteUrl + '/start/?type=' + encodeURIComponent('//evil.example'));
+    await page.waitForURL(/\/dpdp\/$/);
+    expect(new URL(page.url()).origin).toBe(new URL(siteUrl).origin);
+  });
+
   test('FF6: flag on, pricing: INR plans get checkout, SOC 2 USD says Email us, + GST kept', async ({ page, siteUrl }) => {
     await page.addInitScript(ON);
     await mockPricing(page);
