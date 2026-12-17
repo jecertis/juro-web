@@ -190,4 +190,64 @@ test.describe('flow v2 flag', () => {
     await expect(page.locator('#plan-dpdp')).toBeVisible();
     await expect(page.locator('main')).not.toContainText(/hurry|ends (today|soon|tonight)|countdown|last chance|only \d+ (left|remaining)/i);
   });
+  // ---- flow v2 contract after juro#362: /flow/start only mails a link, the free scan starts at /flow/session ----
+  const noisy = async (page: any) => { await page.route('**/api/v1/pageview', (r: any) => r.fulfill({ status: 204, body: '' })); await page.route('**/api/v1/scan-event', (r: any) => r.fulfill({ status: 204, body: '' })); };
+  const fillStart = async (page: any, siteUrl: string) => {
+    await page.addInitScript(ON);
+    await noisy(page);
+    await page.goto(siteUrl + '/start/?type=dpdp&domain=example.com');
+    await page.locator('#email').fill('a@example.com');
+    await page.locator('#go').click();
+  };
+
+  test('FF11: start shows a neutral check-your-email message and never polls', async ({ page, siteUrl }) => {
+    const calls: string[] = [];
+    await page.route('**/api/v1/flow/**', (r: any) => { calls.push(r.request().method() + ' ' + new URL(r.request().url()).pathname); r.fulfill({ json: { status: 'link_sent' } }); });
+    await fillStart(page, siteUrl);
+    await expect(page.locator('#status h1')).toHaveText('Check your email for a login link');
+    await expect(page.locator('#status')).not.toContainText(/already|existing|free scan has/i);
+    await page.waitForTimeout(2500);
+    expect(calls).toEqual(['POST /api/v1/flow/start']);
+    await expect(page.locator('#scanModal')).toHaveCount(0);
+  });
+
+  test('FF12: start handles 429 politely and lets the visitor retry', async ({ page, siteUrl }) => {
+    await page.route('**/api/v1/flow/start', (r: any) => r.fulfill({ status: 429, json: { error: 'too_many_requests' } }));
+    await fillStart(page, siteUrl);
+    await expect(page.locator('#msg .err')).toContainText('Too many requests');
+    await expect(page.locator('#go')).toBeEnabled();
+  });
+
+  test('FF13: account runs the scan animation while free_scan is scanning and finishes only when done', async ({ page, siteUrl }) => {
+    await page.addInitScript(() => { (window as any).JURO_FLOW_V2 = true; sessionStorage.setItem('juro_session', 't'); });
+    await mockPricing(page);
+    let n = 0;
+    const base = { domain: 'example.com', email: 'a@example.com', scans: [], history: [], entitlement: { active: false, frameworks: [] }, rescans: { used: 0, limit: 10 }, enquiries: [] };
+    await page.route('**/api/v1/flow/me', (r: any) => { n++; r.fulfill({ json: { ...base, free_scan: n < 3 ? 'scanning' : null } }); });
+    await page.goto(siteUrl + '/account/');
+    await expect(page.locator('#scanModal')).toHaveClass(/is-open/);
+    await expect(page.locator('#scanModal .step')).toHaveCount(6);
+    await expect(page.locator('#scanModal .step.is-done')).toHaveCount(0);
+    await expect(page.locator('#scanModal')).not.toHaveClass(/is-open/, { timeout: 10000 });
+    expect(n).toBeGreaterThanOrEqual(3);
+  });
+
+  test('FF14: account shows a failed state with retry guidance, no animation', async ({ page, siteUrl }) => {
+    await page.addInitScript(() => { (window as any).JURO_FLOW_V2 = true; sessionStorage.setItem('juro_session', 't'); });
+    await mockPricing(page);
+    await page.route('**/api/v1/flow/me', (r: any) => r.fulfill({ json: { domain: 'example.com', email: 'a@example.com', scans: [], history: [], entitlement: { active: false, frameworks: [] }, rescans: { used: 0, limit: 10 }, enquiries: [], free_scan: 'failed' } }));
+    await page.goto(siteUrl + '/account/');
+    await expect(page.locator('#dash .err')).toContainText('did not finish');
+    await expect(page.locator('#dash .err')).toContainText('free run was not used');
+    await expect(page.locator('#scanModal')).not.toHaveClass(/is-open/);
+  });
+
+  test('FF15: session exchange shows the 3-logins message on login_limit_reached', async ({ page, siteUrl }) => {
+    await page.addInitScript(ON);
+    await noisy(page);
+    await page.route('**/api/v1/flow/session', (r: any) => r.fulfill({ status: 403, json: { error: 'login_limit_reached' } }));
+    await page.goto(siteUrl + '/account/?token=' + 'a'.repeat(64));
+    await expect(page.locator('#lmsg .err')).toContainText('3 logins');
+    expect(await page.evaluate(() => sessionStorage.getItem('juro_session'))).toBeNull();
+  });
 });

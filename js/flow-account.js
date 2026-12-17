@@ -490,8 +490,10 @@
     return c;
   }
 
-  function render(me) {
+  function render(me, note) {
     login.hidden = true; dash.hidden = false; dash.textContent = '';
+    if (me.free_scan === 'failed') dash.appendChild(scanNote('failed'));
+    else if (note === 'slow') dash.appendChild(scanNote('slow'));
     var q = new URLSearchParams(location.search).get('checkout');
     if (q === 'success' || q === 'failed') F.trackEvent('flow_checkout_returned', q);
     F.trackEvent('flow_dashboard_viewed', me.entitlement && me.entitlement.active ? 'paid' : 'free');
@@ -549,12 +551,73 @@
     dash.appendChild(F.el('p', 'muted', 'Findings are public-footprint posture gaps to review. They are not an attestation, audit opinion or legal conclusion.'));
   }
 
+  // Free scan animation (moved from /start/). Runs while /flow/me says free_scan === "scanning".
+  var STEPS = [
+    ['Check Site', 'Checking if the website is reachable...'],
+    ['Load Page', 'Loading the website in a browser...'],
+    ['Collect Signals', 'Collecting public signals from the site...'],
+    ['Run Checks', 'Running the checks for your scan...'],
+    ['Match Rules', 'Matching findings to the framework...'],
+    ['Show Results', 'Building your report...']
+  ];
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var modal = $('scanModal'), timers = [], pipeIdx = 0;
+  function setSteps(idx, allDone) {
+    var els = document.querySelectorAll('#scanModal .step');
+    for (var i = 0; i < els.length; i++) {
+      els[i].classList.toggle('is-done', allDone || i < idx);
+      els[i].classList.toggle('is-active', !allDone && i === idx);
+    }
+  }
+  function startPipeline() {
+    if (modal.classList.contains('is-open')) return;
+    var labels = document.querySelectorAll('#scanModal .step-label');
+    for (var i = 0; i < labels.length; i++) labels[i].textContent = STEPS[i][0];
+    pipeIdx = 0; $('progressStatus').textContent = STEPS[0][1]; setSteps(0, false);
+    // Steps 1-5 advance on a timer; the last step stays active until the scan is really done.
+    timers.push(setInterval(function () {
+      if (pipeIdx < STEPS.length - 1) { pipeIdx++; $('progressStatus').textContent = STEPS[pipeIdx][1]; setSteps(pipeIdx, false); }
+    }, 4000));
+    modal.classList.add('is-open');
+  }
+  function stopPipeline() { timers.forEach(clearInterval); timers = []; modal.classList.remove('is-open'); }
+  function finishPipeline(cb) {
+    timers.forEach(clearInterval); timers = [];
+    setSteps(0, true);
+    var labels = document.querySelectorAll('#scanModal .step-label');
+    labels[labels.length - 1].textContent = 'Scan complete';
+    $('progressStatus').textContent = 'Scan complete.';
+    setTimeout(function () { modal.classList.remove('is-open'); cb(); }, reduce ? 300 : 700);
+  }
+  function pollScan(tries) {
+    setTimeout(function () {
+      F.call('GET', '/flow/me').then(function (r) {
+        if (r.status === 401) { stopPipeline(); F.clearSession(); return showLogin(); }
+        var fs = r.body && r.body.free_scan;
+        if (fs === 'scanning' && tries < 150) return pollScan(tries + 1);
+        if (fs === 'scanning') { stopPipeline(); return render(r.body, 'slow'); }
+        if (fs === 'failed') { stopPipeline(); return render(r.body); }
+        finishPipeline(function () { render(r.body); });
+      }).catch(function () { if (tries < 150) pollScan(tries + 1); else { stopPipeline(); showLogin('Could not reach the server.'); } });
+    }, 2000);
+  }
+  function scanNote(kind) {
+    var c = F.el('div', kind === 'failed' ? 'err' : 'note');
+    c.setAttribute('role', 'status');
+    c.appendChild(F.el('b', null, kind === 'failed' ? 'Your free scan did not finish. ' : 'Your free scan is taking longer than usual. '));
+    c.appendChild(document.createTextNode(kind === 'failed'
+      ? 'Your free run was not used. Check that the site is public, then log in again from a new link to retry, or email help@jurocompliant.com and we will run it for you.'
+      : 'Refresh this page in a minute to see the result, or email help@jurocompliant.com.'));
+    return c;
+  }
+
   function load() {
     Promise.all([F.call('GET', '/flow/me'), F.call('GET', '/flow/pricing').catch(function () { return { body: {} }; })]).then(function (rs) {
       var r = rs[0];
       if (r.status === 401) { F.clearSession(); return showLogin(); }
       PLANS = (rs[1].body && rs[1].body.plans) || [];
       render(r.body);
+      if (r.body.free_scan === 'scanning') { startPipeline(); pollScan(0); }
       var want = takePending();
       if (want) {
         var me = r.body, btn = dash.querySelector('.services .btn');
@@ -568,9 +631,9 @@
     // Strip the one-time token from the address bar before anything else runs.
     history.replaceState(null, '', '/account/');
     F.call('POST', '/flow/session', { token: token }).then(function (r) {
-      if (!r.ok) return showLogin('That login link has expired or was already used. Request a new one below.');
+      if (!r.ok) return showLogin(r.body.error === 'login_limit_reached' ? F.err('login_limit_reached') : 'That login link has expired or was already used. Request a new one below.');
       F.setSession(r.body.session_token); F.initNav(); load();
-    });
+    }).catch(function () { showLogin('Could not reach the server.'); });
   } else if (F.session()) load();
   else showLogin();
 })();
