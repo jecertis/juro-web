@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.jurocompliant.com http://localhost:3000 http://127.0.0.1:3000; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your dashboard | JuroCompliant</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="theme-color" content="#0A0A0A">
+<link rel="stylesheet" href="/css/main.css">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/flow.css">
+<script src="/config.js"></script>
+<script src="/js/flow-gate.js" data-fallback="/"></script>
+</head>
+<body class="page-left">
+<header class="header">
+  <a class="logo" href="/">juro<span class="accent">compliant</span></a>
+  <nav class="header-right site-nav" aria-label="Primary">
+    <a href="/dpdp/">DPDP</a>
+    <a href="/soc2/">SOC 2</a>
+    <a href="/account/pricing.html">Pricing</a>
+    <a href="/account/" data-account-link>Log in</a>
+  </nav>
+  <button id="navHamburger" class="nav-hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNavDrawer">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+<nav id="mobileNavDrawer" class="mobile-nav-drawer" aria-label="Mobile menu">
+  <a href="/dpdp/" class="drawer-link">DPDP</a>
+  <a href="/soc2/" class="drawer-link">SOC 2</a>
+  <a href="/account/pricing.html" class="drawer-link">Pricing</a>
+  <a href="/account/" class="drawer-link" data-account-link>Log in</a>
+</nav>
+<main class="flow" id="main">
+  <section id="login" hidden>
+    <h1>Log in</h1>
+    <p class="lede">Enter your work email and we will send a login link. No password.</p>
+    <form id="loginForm" novalidate>
+      <div class="field"><label for="lemail">Work email</label><input id="lemail" type="email" autocomplete="email" required></div>
+      <div id="lmsg" role="alert"></div>
+      <button class="btn yellow" type="submit">Send login link</button>
+      <p class="muted">New here? <a href="/start/">Start a free scan</a>.</p>
+    </form>
+  </section>
+  <section id="dash" hidden></section>
+
+</main>
+<div id="scanModal" class="notice-overlay" role="dialog" aria-modal="true" aria-labelledby="scanModalTitle">
+  <div class="notice-card scan-notice-card">
+    <div class="notice-title" id="scanModalTitle">Running your free scan</div>
+    <div class="scan-progress" id="scanProgress">
+      <div class="step-pipeline">
+        <div class="step" data-step="1"><span class="step-dot"></span><span class="step-label"></span></div>
+        <div class="step-connector"></div>
+        <div class="step" data-step="2"><span class="step-dot"></span><span class="step-label"></span></div>
+        <div class="step-connector"></div>
+        <div class="step" data-step="3"><span class="step-dot"></span><span class="step-label"></span></div>
+        <div class="step-connector"></div>
+        <div class="step" data-step="4"><span class="step-dot"></span><span class="step-label"></span></div>
+        <div class="step-connector"></div>
+        <div class="step" data-step="5"><span class="step-dot"></span><span class="step-label"></span></div>
+        <div class="step-connector"></div>
+        <div class="step" data-step="6"><span class="step-dot"></span><span class="step-label"></span></div>
+      </div>
+      <div class="progress-status" id="progressStatus" role="status" aria-live="polite">Starting scan...</div>
+      <div class="fact-card" id="factCard" hidden>
+        <div class="fact-prefix">Did you know?</div>
+        <div class="fact-text" id="factText"></div>
+        <a class="fact-source" id="factSource" target="_blank" rel="noopener"></a>
+        <div class="fact-detail" id="factDetail"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="/js/nav.js"></script>
+<script src="/js/flow.js"></script>
+<script src="/js/flow-account.js"></script>
+</body>
+</html>
