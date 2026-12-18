@@ -5,7 +5,7 @@
   var NAMES = { dpdp: 'DPDP', soc2: 'SOC 2' };
   var dash = $('dash'), login = $('login');
 
-  function paywall(fw) { location.href = '/account/pricing.html?product=' + encodeURIComponent(fw || 'both'); }
+  function paywall(fw) { location.href = '/account/pricing.html?product=' + encodeURIComponent(fw === 'soc2' ? 'soc2' : 'dpdp') + '#unlock'; }
 
   function showLogin(note) {
     dash.hidden = true; login.hidden = false;
@@ -29,25 +29,7 @@
 
   function fmtDate(s) { return s ? s.slice(0, 10) : ''; }
 
-  var PLANS = [], freeUser = false;
-  var CUR = { dpdp: 'INR', soc2: 'USD', both: 'INR' };
-  function planFor(product) { return PLANS.filter(function (p) { return p.product === product; })[0]; }
-  function optFor(product) {
-    var p = planFor(product);
-    if (!p) return null;
-    return p.options.filter(function (o) { return o.interval === 'monthly' && o.currency === CUR[product]; })[0] || null;
-  }
-
-  function checkout(product, btn) {
-    btn.disabled = true; var old = btn.textContent; btn.textContent = 'Opening checkout...';
-    F.call('POST', '/flow/checkout', { product: product, interval: 'monthly', currency: CUR[product] }).then(function (r) {
-      if (r.status === 401) { F.clearSession(); location.href = '/account/'; return; }
-      if (!r.ok) { btn.disabled = false; btn.textContent = old; alert(F.err(r.body.error)); return; }
-      try { if (typeof r.body.credit_minor === 'number' && r.body.credit_minor > 0) sessionStorage.setItem('juro_upgrade_refund', '1'); else sessionStorage.removeItem('juro_upgrade_refund'); } catch (e) {}
-      if (!F.checkoutUrlOk(r.body.checkout_url)) { btn.disabled = false; btn.textContent = old; alert('Checkout could not be opened. Please try again or email us.'); return; }
-      location.href = r.body.checkout_url;
-    });
-  }
+  var PRICING = {};
 
   function counts(findings) {
     var order = ['critical', 'high', 'medium', 'low'], c = {};
@@ -79,8 +61,8 @@
       var fx = F.el('div', 'fix'); fx.appendChild(F.el('b', null, 'How to fix: ')); fx.appendChild(codeText(f.remediation)); d.appendChild(fx);
     } else if (!entitled) {
       var q = F.el('div', 'quiet', '🔒 ');
-      var la = F.el('a', null, 'How to fix this is included in a plan');
-      la.href = '/account/pricing.html?product=' + encodeURIComponent(fw) + '#plan-' + encodeURIComponent(fw);
+      var la = F.el('a', null, 'How to fix this unlocks with the full report');
+      la.href = '#unlock-' + (fw === 'soc2' ? 'soc2' : 'dpdp');
       la.addEventListener('click', function () { F.trackEvent('flow_compare_plans_clicked', 'finding'); });
       q.appendChild(la); d.appendChild(q);
     }
@@ -88,39 +70,29 @@
     return d;
   }
 
-  function offerCard(fw, n) {
-    var o = optFor(fw), p = planFor(fw);
+  // Unlock section (report pricing v3). Built once in flow-unlock.js; here it only gets this dashboard's data.
+  var unlockState = {};
+  function offerCard(fw, n, me, omitOnetime) {
     var c = F.el('section', 'offer');
     c.setAttribute('aria-labelledby', 'offer-' + fw);
-    var h = F.el('h2', null, n ? 'Fix these ' + n + (n === 1 ? ' issue' : ' issues') + ' and prove it' : 'Keep ' + NAMES[fw] + ' checks running and prove it');
+    var h = F.el('h2', null, omitOnetime ? 'Keep ' + NAMES[fw] + ' checks running and prove it' : n ? 'Fix these ' + n + (n === 1 ? ' issue' : ' issues') + ' and prove it' : 'Keep ' + NAMES[fw] + ' checks running and prove it');
     h.id = 'offer-' + fw;
     c.appendChild(h);
     c.appendChild(F.el('p', 'offer-lede', 'Fix, re-scan, and send buyers a report that shows it.'));
-    var ul = F.el('ul');
-    [n ? 'Fix guidance for ' + (n === 1 ? 'this issue' : 'these ' + n + ' issues') : 'Fix guidance if a check fails',
-     'Re-scan up to 10 times a month to show they are fixed',
-     'A signed report you can send to buyers'].forEach(function (t) { ul.appendChild(F.el('li', null, t)); });
-    c.appendChild(ul);
-    if (o) {
-      var pr = F.el('div', 'price');
-      if (o.struck_minor && o.founding) pr.appendChild(F.el('s', null, F.money(o.struck_minor, o.currency)));
-      pr.appendChild(document.createTextNode(F.money(o.base_minor, o.currency)));
-      pr.appendChild(F.el('small', null, ' / month' + (o.plus_gst ? ' + GST' : '')));
-      c.appendChild(pr);
-      if (o.founding && p) c.appendChild(F.el('div', 'seats', p.founding_seats_left + ' of 50 founding places open'));
-    }
-    var acts = F.el('div', 'acts');
-    var b = F.el('button', 'btn yellow', 'Subscribe to ' + NAMES[fw]); b.type = 'button';
-    if (!o) b.disabled = true;
-    b.addEventListener('click', function () { F.trackEvent('flow_subscribe_clicked', fw + ':dashboard'); checkout(fw, b); });
-    acts.appendChild(b);
-    var a = F.el('a', null, 'Compare plans'); a.href = '/account/pricing.html?product=' + encodeURIComponent(fw);
-    a.addEventListener('click', function () { F.trackEvent('flow_compare_plans_clicked'); });
-    acts.appendChild(a);
-    c.appendChild(acts);
-    if (freeUser) c.appendChild(F.el('p', 'muted', 'Free means 3 logins per domain and 1 free scan, shared by everyone on your domain. More scans come with a plan.'));
+    var host = F.el('div'), msg = F.el('div'); msg.setAttribute('role', 'alert');
+    var st = unlockState[fw] || (unlockState[fw] = { sel: 'year' });
+    F.unlock.render(host, {
+      id: 'unlock-' + fw, fw: fw, plans: PRICING.plans || [], oneTime: PRICING.one_time || null, credit: PRICING.onetime_credit || null,
+      otpNotice: typeof PRICING.renewal_otp_notice === 'string' ? PRICING.renewal_otp_notice : '', source: 'dashboard',
+      omitOnetime: !!omitOnetime, loggedIn: true,
+      onTalk: function (btn) { openEnquiry(F.serviceFor(fw), me, btn, dash.querySelector('.services')); },
+      onBuy: function (kind, btn) { F.unlock.buy(kind, fw, btn, msg, 'dashboard'); }
+    }, st);
+    c.appendChild(host); c.appendChild(msg);
+    if (freeUser) c.appendChild(F.el('p', 'muted', 'Free means 3 logins per domain and 1 free scan, shared by everyone on your domain.'));
     return c;
   }
+  var freeUser = false;
 
   var SEV_ORDER = ['critical', 'high', 'medium', 'low'];
 
@@ -213,9 +185,13 @@
       .then(function () { btn.disabled = false; btn.textContent = old; });
   }
 
-  function scanCard(s, entitled, me) {
+  function parseUtc(t) { var d = new Date(String(t || '').replace(' ', 'T') + (/Z$|[+-]\d\d:?\d\d$/.test(String(t || '')) ? '' : 'Z')); return isNaN(d.getTime()) ? null : d; }
+
+  function scanCard(s, subscribed, me) {
+    var once = !subscribed && s.one_time_unlocked === true;
+    var entitled = subscribed || once;
     var wrap = F.el('div', 'scan');
-    var fwKey = me && me.entitlement && me.entitlement.active ? 'both' : s.framework;
+    var fwKey = s.framework;
     if (s.findings.length) wrap.appendChild(riskPanel(s, me.domain));
     var c = F.el('div', 'card');
     if (!s.findings.length) {
@@ -237,15 +213,16 @@
     s.findings.forEach(function (f) { c.appendChild(findingNode(f, entitled, fwKey)); });
     wrap.appendChild(c);
 
-    if (!entitled) { if (s.findings.length) wrap.appendChild(offerCard(s.framework, s.findings.length)); return wrap; }
+    if (!entitled) { if (s.findings.length) wrap.appendChild(offerCard(s.framework, s.findings.length, me)); return wrap; }
 
     var act = F.el('div', 'actions');
-    var rs = F.el('button', 'btn yellow', 'Re-scan now'); rs.type = 'button';
+    var ot = once ? (me.one_time || []).filter(function (x) { return x.framework === s.framework; }).sort(function (a, b) { return (a.recheck.used ? 1 : 0) - (b.recheck.used ? 1 : 0); })[0] : null;
+    var rs = F.el('button', 'btn yellow', once ? 'Use your re-check' : 'Re-scan now'); rs.type = 'button';
     rs.addEventListener('click', function () {
       rs.disabled = true; rs.textContent = 'Scanning...';
       F.call('POST', '/flow/rescan', { framework: s.framework }).then(function (r) {
         if (r.status === 402) return paywall(s.framework);
-        if (!r.ok) { rs.disabled = false; rs.textContent = 'Re-scan now'; return alert(F.err(r.body.error)); }
+        if (!r.ok) { rs.disabled = false; rs.textContent = once ? 'Use your re-check' : 'Re-scan now'; return alert(F.err(r.body.error)); }
         var ch = r.body.changes;
         if (ch) sessionStorage.setItem('juro_changes_' + s.framework, JSON.stringify(ch));
         load();
@@ -256,9 +233,24 @@
     rp.addEventListener('click', function () { downloadReport(s, me, 'pdf', rp, status); });
     var js = F.el('button', 'linkbtn', 'Machine-readable copy (JSON)'); js.type = 'button';
     js.addEventListener('click', function () { downloadReport(s, me, 'json', js, status); });
+    var rcNote = null;
+    if (once) {
+      if (ot && ot.recheck && ot.recheck.available_now) { /* button stays */ }
+      else {
+        rs.disabled = true; rs.style.cursor = 'default';
+        var when = ot && ot.recheck && !ot.recheck.used ? parseUtc(ot.recheck.available_at) : null;
+        rcNote = F.el('p', 'muted', ot && ot.recheck && ot.recheck.used ? 'Your re-check is used.' : when ? 'Your re-check opens on ' + fmtLong(when.toISOString()) + ', 30 days after payment.' : 'Your re-check opens 30 days after payment.');
+      }
+    }
     act.appendChild(rs); act.appendChild(rp); act.appendChild(js);
     c.appendChild(act);
     c.appendChild(status);
+    if (once) {
+      if (rcNote) c.appendChild(rcNote);
+      c.appendChild(F.el('p', 'muted', 'This report covers the scan you bought, plus one re-check 30 days after payment. Monthly re-scans, score history and change alerts come with a subscription.'));
+      wrap.appendChild(offerCard(s.framework, 0, me, true));
+      return wrap;
+    }
     c.appendChild(F.el('p', 'muted', 'Fixed something? Re-scan, then send buyers a report that shows it. Re-scans used: ' + me.rescans.used + ' of ' + me.rescans.limit + ' in the last 30 days. Local demo reports carry a sha256 digest and are marked unsigned.'));
     var chg = sessionStorage.getItem('juro_changes_' + s.framework);
     if (chg) {
@@ -365,8 +357,8 @@
     var fs = F.el('fieldset', 'field svc-pick');
     fs.appendChild(F.el('legend', null, 'Service (required)'));
     var opts = [
-      ['dpdp_assessment', SERVICES.dpdp_assessment.name + ', ' + SERVICES.dpdp_assessment.price.charAt(0).toLowerCase() + SERVICES.dpdp_assessment.price.slice(1)],
-      ['soc2_type1', SERVICES.soc2_type1.name + ', ' + SERVICES.soc2_type1.price.charAt(0).toLowerCase() + SERVICES.soc2_type1.price.slice(1)],
+      ['dpdp_assessment', SERVICES.dpdp_assessment.name],
+      ['soc2_type1', SERVICES.soc2_type1.name],
       ['unsure', 'Not sure yet, help me choose']
     ];
     opts.forEach(function (o, i) {
@@ -474,8 +466,8 @@
     var c = F.el('div', 'card');
     c.appendChild(F.el('h2', null, NAMES[fw] + ' scan'));
     if (!entitled) {
-      var p = F.el('p', null, 'Add ' + NAMES[fw] + ' with the DPDP + SOC 2 plan. ');
-      var a = F.el('a', null, 'See plans'); a.href = '/account/pricing.html?product=both';
+      var p = F.el('p', null, 'Run a free ' + NAMES[fw] + ' scan, then unlock the full report. ');
+      var a = F.el('a', null, 'See options'); a.href = '/account/pricing.html?product=' + fw + '#unlock';
       p.appendChild(a);
       c.appendChild(p);
       return c;
@@ -500,7 +492,11 @@
     if (q === 'success') {
       var upgraded = false;
       try { upgraded = sessionStorage.getItem('juro_upgrade_refund') === '1'; sessionStorage.removeItem('juro_upgrade_refund'); } catch (e) {}
-      dash.appendChild(F.el('div', 'ok', 'Payment received. Your plan is active: how to fix each issue, re-scans and the signed report are open.' + (upgraded ? ' The unused days of your old plan are being refunded to your card.' : '')));
+      var wasOnce = false;
+      try { wasOnce = sessionStorage.getItem('juro_once') === '1'; sessionStorage.removeItem('juro_once'); } catch (e) {}
+      dash.appendChild(F.el('div', 'ok', wasOnce
+        ? 'Payment received. Your report unlocks as soon as the payment confirms, usually within a minute. If the fixes below are still locked, refresh this page.'
+        : 'Payment received. Your plan is active: how to fix each issue, re-scans and the signed report are open.' + (upgraded ? ' The unused days of your old plan are being refunded to your card.' : '')));
     }
     if (q === 'failed') dash.appendChild(F.el('div', 'err', 'The payment failed. Nothing was charged and nothing was unlocked.'));
     var h = F.el('div', 'row');
@@ -649,7 +645,7 @@
     Promise.all([F.call('GET', '/flow/me'), F.call('GET', '/flow/pricing').catch(function () { return { body: {} }; })]).then(function (rs) {
       var r = rs[0];
       if (r.status === 401) { F.clearSession(); return showLogin(); }
-      PLANS = (rs[1].body && rs[1].body.plans) || [];
+      PRICING = rs[1].body || {};
       render(r.body);
       if (r.body.free_scan === 'scanning') { startPipeline(r.body.free_scan_framework); pollScan(0); }
       var want = takePending();

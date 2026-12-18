@@ -158,3 +158,37 @@ body.page-left{background:#fff}
 body.enq-open{overflow:hidden}
 @media (max-width:760px){.risk{padding:1.1rem}.risk-score{text-align:left}.ledger .cell{width:20px}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+/* Report pricing v3 unlock section (ruled 2026-12-17) */
+.unlock{margin:1.5rem 0}
+.unlock>h2{margin:0 0 .75rem}
+.unlock .toggle{margin:0 0 1rem}
+.unlock-projects{display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:space-between;align-items:center;border:1px solid #bdbdbd;border-radius:12px;padding:.9rem 1.1rem;margin:0 0 1rem;background:#fff}
+.ucards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+.ucard{border:2px solid #d4d4d4;border-radius:16px;padding:1.1rem;background:#fff;cursor:pointer;display:flex;flex-direction:column;min-width:0}
+.ucard.sel{border-color:#0A0A0A;box-shadow:0 0 0 4px #F5C400}
+.ucard:focus-visible{outline:3px solid #0A0A0A;outline-offset:4px}
+.utop{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between}
+.ucard h3{margin:0;font-size:20px}
+.badge{font-size:12px;font-weight:700;background:#0A0A0A;color:#F5C400;border-radius:4px;padding:2px 8px;letter-spacing:.04em}
+.uprice{font-size:28px;font-weight:700;margin:.5rem 0 .1rem;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px}
+.uprice s{font-size:16px;font-weight:400;color:#595959}
+.uprice small{font-size:13px;font-weight:500;color:#555;white-space:nowrap}
+.unote{font-size:14px;color:#333;min-height:2.6em;margin:0 0 .75rem}
+.ufeat{list-style:none;margin:0;padding:0;font-size:14px;line-height:1.4}
+.ufeat li{display:flex;gap:8px;align-items:flex-start;padding:4px 0}
+.ufeat .ico{flex:none;margin-top:2px}
+.ufeat .ico.yes{color:#047857}
+.ufeat li.off{color:#6b6b6b}
+.ufeat li.off .ico{color:#8a8a8a}
+.ufeat li.off span{text-decoration:none}
+.usum{background:#0A0A0A;color:#fff;border-radius:14px;padding:1.25rem;margin:1rem 0 0;display:flex;flex-direction:column;gap:10px}
+.usum-h{margin:0;font-size:13px;font-weight:700;letter-spacing:1px;color:#F5C400}
+.usum-row,.usum-total{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.usum-row.credit{color:#F5C400}
+.usum-total{border-top:1px solid #333;padding-top:10px;align-items:baseline}
+.usum-total b{font-size:28px;color:#F5C400}
+.usum .muted,.usum .otp{color:#d0d0d0;margin:0;font-size:13px}
+.usum .btn.yellow{justify-content:center;width:100%;box-sizing:border-box}
+.unlock .seats{margin:.75rem 0 0}
+.ufoot{margin:.75rem 0 0}
+@media (max-width:760px){.ucards{grid-template-columns:1fr}}

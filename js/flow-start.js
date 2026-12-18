@@ -21,9 +21,7 @@
     $('startH1').textContent = 'Start your free ' + NAMES[cur] + ' scan';
     $('chosenText').textContent = NAMES[cur] + ' scan, ' + WHO[cur] + '.';
     $('switchType').textContent = 'Switch to ' + NAMES[other];
-    $('expect').textContent = cur === 'soc2'
-      ? 'Free: your score and what is wrong. Plans from $49 a month add how to fix it, re-scans and a signed report.'
-      : 'Free: your score and what is wrong. Plans from \u20B94,999 a month + GST add how to fix it, re-scans and a signed report.';
+    $('expect').textContent = 'Free: your score and what is wrong. Unlock what to fix and a signed report afterwards, from \u20B92,999 for one scan.';
   }
   if (hasType) {
     $('chosen').hidden = false;

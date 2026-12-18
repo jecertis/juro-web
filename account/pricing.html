@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.jurocompliant.com http://localhost:3000 http://127.0.0.1:3000; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://checkout.razorpay.com; style-src 'self'; img-src 'self' data:; font-src 'self'; frame-src https://api.razorpay.com https://checkout.razorpay.com; connect-src 'self' https://api.jurocompliant.com http://localhost:3000 http://127.0.0.1:3000 https://lumberjack.razorpay.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Pricing | JuroCompliant</title>
 <meta name="robots" content="noindex">
@@ -34,21 +34,17 @@
   <a href="/account/" class="drawer-link" data-account-link>Log in</a>
 </nav>
 <main class="flow" id="main">
-  <h1>Monitoring plans</h1>
-  <p class="lede">Your free scan shows the score and what is wrong. A plan adds how to fix each issue, up to 10 re-scans a month, a signed report monthly and on demand, history and change alerts.</p>
-  <p class="note" id="freeNote" hidden><strong>3 free logins per domain, 1 free scan.</strong> Plans add how to fix each issue, re-scans and the signed report.</p>
+  <h1>Unlock the full report</h1>
+  <p class="lede">Your free scan shows the score and what is wrong. Pick how to unlock what to fix and the signed report.</p>
+  <p class="note" id="freeNote" hidden><strong>3 free logins per domain, 1 free scan.</strong> Unlocking adds what to fix and the signed report.</p>
   <div id="retMsg"></div>
   <div id="pmsg" role="alert"></div>
-  <div class="row"><div class="toggle" role="group" aria-label="Billing period"><button id="tm" aria-pressed="true">Monthly</button><button id="ty" aria-pressed="false">Yearly (2 months free)</button></div>
-</div>
-  <div class="plans" id="plans"></div>
-  <p class="muted">Each plan covers 1 domain. An extra domain is +50% of the plan price. INR prices are plus GST. Plans with a Subscribe button open card checkout. Any plan shown with Email us is set up by email. Cancel any time; access continues to the end of the period you paid for.</p>
-  <section class="services" id="services" aria-labelledby="svc-h"></section>
-  <p><strong>Need a single report?</strong> <a href="mailto:help@jurocompliant.com?subject=Single%20report">Email us</a> and we will quote it.</p>
-
+  <div id="current"></div>
+  <div id="unlockRoot"></div>
 </main>
 <script src="/js/nav.js"></script>
 <script src="/js/flow.js"></script>
+<script src="/js/flow-unlock.js"></script>
 <script src="/js/flow-pricing.js"></script>
 </body>
 </html>

@@ -8,20 +8,19 @@
 import { test, expect } from './fixtures';
 
 const OTP = 'Renewals above Rs 15,000 need your approval. Your bank asks you to confirm each charge on this plan with an OTP.';
-const opt = (interval: string, currency: string, base: number, founding = true, otp = false) =>
-  ({ interval, currency, base_minor: base, founding, plus_gst: currency === 'INR', renewal_needs_otp: otp });
+const opt = (interval: string, base: number, struck: number | null, founding = true, otp = false) =>
+  ({ interval, currency: 'INR', base_minor: base, struck_minor: founding ? struck : null, founding, plus_gst: true, renewal_needs_otp: otp });
+const planOf = (product: string, left = 50, founding = true) => ({ product, founding_seats_left: left, options: [
+  opt('monthly', founding ? 99900 : 149900, 149900, founding), opt('annual', founding ? 999900 : 1499000, 1499000, founding, !founding)] });
 const PRICING: any = {
   returning_customer: false,
-  usd_enabled: true,
+  usd_enabled: false,
   upgrades_enabled: false,
   renewal_otp_notice: OTP,
   contact_email: 'help@jurocompliant.com',
-  plans: [
-    { product: 'soc2', founding_seats_left: 50, options: [opt('monthly', 'USD', 4900), opt('annual', 'USD', 49000)] },
-    { product: 'dpdp', founding_seats_left: 50, options: [opt('monthly', 'INR', 499900), opt('annual', 'INR', 4999000, true, true)] },
-    { product: 'both', founding_seats_left: 50, options: [
-      opt('monthly', 'INR', 799900), opt('annual', 'INR', 7999000, true, true), opt('monthly', 'USD', 8900), opt('annual', 'USD', 89000)] },
-  ],
+  one_time: { currency: 'INR', base_minor: 299900, gst_minor: 53982, plus_gst: true, recheck_after_days: 30, credit_window_days: 30 },
+  onetime_credit: null,
+  plans: [planOf('soc2'), planOf('dpdp')],
 };
 const ON = () => { (window as any).JURO_FLOW_V2 = true; };
 
@@ -88,86 +87,163 @@ test.describe('flow v2 flag', () => {
     expect(new URL(page.url()).origin).toBe(new URL(siteUrl).origin);
   });
 
-  test('FF6: flag on, pricing: INR plans get checkout, SOC 2 USD says Email us, + GST kept', async ({ page, siteUrl }) => {
+  test('FF6: unlock section: Projects row first, Yearly default, three cards, no project prices', async ({ page, siteUrl }) => {
     await page.addInitScript(ON);
     await mockPricing(page);
     await page.goto(siteUrl + '/account/pricing.html');
-    const dpdp = page.locator('#plan-dpdp');
-    await expect(dpdp.getByRole('button', { name: 'Subscribe to DPDP' })).toBeVisible();
-    await expect(dpdp.locator('.price')).toContainText('+ GST');
-    const soc2 = page.locator('#plan-soc2');
-    await expect(soc2.getByRole('button')).toHaveCount(0);
-    await expect(soc2.getByRole('link', { name: 'Email us' })).toHaveAttribute('href', /^mailto:help@jurocompliant\.com/);
-    const both = page.locator('#plan-both');
-    await expect(both.getByRole('button', { name: 'Subscribe to both' })).toBeVisible();
-    await both.locator('select.cur').selectOption('USD');
-    await expect(page.locator('#plan-both').getByRole('button')).toHaveCount(0);
-    await expect(page.locator('#plan-both').getByRole('link', { name: 'Email us' })).toBeVisible();
+    const sec = page.locator('#unlock');
+    await expect(sec.locator('.unlock-projects')).toContainText('Projects by quote');
+    await expect(sec.locator('.unlock-projects').getByRole('link', { name: 'Talk to us' })).toHaveAttribute('href', /^\/account\/\?enquiry=dpdp_assessment$/);
+    const cards = sec.locator('.ucard');
+    await expect(cards).toHaveCount(3);
+    await expect(cards.nth(0)).toContainText('Yearly');
+    await expect(cards.nth(0)).toContainText('BEST VALUE');
+    await expect(cards.nth(0)).toHaveAttribute('aria-checked', 'true');
+    await expect(cards.nth(0)).toContainText('\u20B914,990');
+    await expect(cards.nth(0).locator('s')).toHaveText('\u20B914,990');
+    await expect(cards.nth(0)).toContainText('\u20B99,999');
+    await expect(cards.nth(0)).toContainText('Founding price, first 50. About \u20B9833 a month.');
+    await expect(cards.nth(1).locator('s')).toHaveText('\u20B91,499');
+    await expect(cards.nth(1)).toContainText('Cancel any time.');
+    await expect(cards.nth(2)).toContainText('\u20B92,999');
+    await expect(cards.nth(2)).toContainText('Just this scan. No monitoring.');
+    await expect(cards.nth(2).locator('s')).toHaveCount(0);
+    await expect(sec).not.toContainText(/11,988|40,000|1,50,000|\$|USD|DPDP \+ SOC 2/);
+    await expect(sec).toContainText('Report prices per domain, + GST. Bought the one-time report? Subscribe within 30 days: 3 months free on monthly, or \u20B92,999 off your first year.');
   });
 
-  test('FF7: flag on, OTP notice comes from the API and shows only on options that need it', async ({ page, siteUrl }) => {
+  test('FF6b: same six feature rows on every card, one-time crossed on the last three, SVG labels', async ({ page, siteUrl }) => {
     await page.addInitScript(ON);
     await mockPricing(page);
     await page.goto(siteUrl + '/account/pricing.html');
-    await expect(page.locator('#otpNote')).toHaveCount(0);
-    await expect(page.locator('#plans .otp')).toHaveCount(0);
-    await page.locator('#ty').click();
-    await expect(page.locator('#plan-dpdp .otp')).toHaveText(OTP);
-    await expect(page.locator('#plan-both .otp')).toHaveText(OTP);
-    await page.locator('#tm').click();
-    await expect(page.locator('#plans .otp')).toHaveCount(0);
+    const rows = ['What to fix', 'Signed PDF report', 'One re-check after 30 days', 'Monthly re-scan and score history', 'Change alerts', 'A current signed report to share with buyers'];
+    for (let c = 0; c < 3; c++) {
+      const li = page.locator('.ucard').nth(c).locator('.ufeat li');
+      await expect(li).toHaveCount(6);
+      for (let i = 0; i < 6; i++) {
+        await expect(li.nth(i)).toContainText(rows[i]);
+        const off = c === 2 && i >= 3;
+        await expect(li.nth(i).locator('svg')).toHaveAttribute('aria-label', off ? 'Not included' : 'Included');
+      }
+    }
   });
 
-  test('FF7b: monthly option flagged renewal_needs_otp shows the notice (Both list over Rs 15,000)', async ({ page, siteUrl }) => {
-    await page.addInitScript(ON);
-    const both = { product: 'both', founding_seats_left: 0, options: [opt('monthly', 'INR', 1399900, false, true), opt('annual', 'INR', 7999000, true, true)] };
-    await mockPricing(page, { plans: [PRICING.plans[1], both] });
-    await page.goto(siteUrl + '/account/pricing.html');
-    await expect(page.locator('#plan-both .otp')).toHaveText(OTP);
-    await expect(page.locator('#plan-dpdp .otp')).toHaveCount(0);
-  });
-
-  test('FF7c: contact_only product shows Email us, no price, no checkout', async ({ page, siteUrl }) => {
-    await page.addInitScript(ON);
-    await mockPricing(page, { plans: [{ product: 'soc2', founding_seats_left: 50, options: [], contact_only: true }, PRICING.plans[1], PRICING.plans[2]], usd_enabled: false });
-    await page.goto(siteUrl + '/account/pricing.html');
-    const soc2 = page.locator('#plan-soc2');
-    await expect(soc2.getByRole('button')).toHaveCount(0);
-    await expect(soc2.getByRole('link', { name: 'Email us' })).toHaveAttribute('href', /^mailto:help@jurocompliant\.com/);
-    await expect(soc2).not.toContainText('Not available');
-  });
-
-  test('FF7d: upgrade UI needs both the site flag and the API upgrades_enabled', async ({ page, siteUrl }) => {
-    const entitled = { entitlement: { active: true, product: 'dpdp', frameworks: ['dpdp'], status: 'active', period_end: '2027-01-17T00:00:00Z', cancelled: false, interval: 'monthly', amount_minor: 499900, currency: 'INR', founding: true }, scans: [], history: [] };
-    const run = async (siteFlag: boolean, apiFlag: boolean) => {
-      await page.addInitScript(([f]: any) => { (window as any).JURO_FLOW_V2 = true; (window as any).JURO_FLOW_UPGRADES = f; sessionStorage.setItem('juro_session', 't'); }, [siteFlag]);
-      await mockPricing(page, { upgrades_enabled: apiFlag });
-      await page.route('**/api/v1/flow/me', (r: any) => r.fulfill({ json: entitled }));
-      await page.goto(siteUrl + '/account/pricing.html');
-      await expect(page.locator('#plan-dpdp')).toContainText('Your current plan');
-    };
-    await run(true, false);
-    await expect(page.getByRole('button', { name: 'Upgrade to both' })).toHaveCount(0);
-    await expect(page.locator('#plan-both')).toContainText('handled by email');
-  });
-
-  test('FF7e: upgrade button shows when site flag and API flag are both true', async ({ page, siteUrl }) => {
-    const entitled = { entitlement: { active: true, product: 'dpdp', frameworks: ['dpdp'], status: 'active', period_end: '2027-01-17T00:00:00Z', cancelled: false, interval: 'monthly', amount_minor: 499900, currency: 'INR', founding: true }, scans: [], history: [] };
-    await page.addInitScript(() => { (window as any).JURO_FLOW_V2 = true; (window as any).JURO_FLOW_UPGRADES = true; sessionStorage.setItem('juro_session', 't'); });
-    await mockPricing(page, { upgrades_enabled: true });
-    await page.route('**/api/v1/flow/me', (r: any) => r.fulfill({ json: entitled }));
-    await page.goto(siteUrl + '/account/pricing.html');
-    await expect(page.getByRole('button', { name: 'Upgrade to both' })).toBeVisible();
-  });
-
-  test('FF7f: API upgrades_enabled true but site flag off keeps upgrades hidden', async ({ page, siteUrl }) => {
-    const entitled = { entitlement: { active: true, product: 'dpdp', frameworks: ['dpdp'], status: 'active', period_end: '2027-01-17T00:00:00Z', cancelled: false, interval: 'monthly', amount_minor: 499900, currency: 'INR', founding: true }, scans: [], history: [] };
+  test('FF6c: order summary shows GST 18% and the exact totals for each card; CTA copy follows', async ({ page, siteUrl }) => {
     await page.addInitScript(() => { (window as any).JURO_FLOW_V2 = true; sessionStorage.setItem('juro_session', 't'); });
-    await mockPricing(page, { upgrades_enabled: true });
+    await page.route('**/api/v1/flow/me', (r: any) => r.fulfill({ json: { domain: 'example.com', email: 'a@example.com', scans: [], history: [], entitlement: { active: false, frameworks: [] } } }));
+    await mockPricing(page);
+    await page.goto(siteUrl + '/account/pricing.html');
+    const sum = page.locator('.usum');
+    await expect(sum).toContainText('GST 18%');
+    await expect(sum).toContainText('\u20B911,798.82');
+    await expect(sum.getByRole('button')).toHaveText('Set up autopay: \u20B911,798.82 / yr');
+    await page.locator('.ucard[data-kind=month]').click();
+    await expect(sum).toContainText('\u20B91,178.82');
+    await expect(sum.getByRole('button')).toHaveText('Set up autopay: \u20B91,178.82 / mo');
+    await page.locator('.ucard[data-kind=once]').click();
+    await expect(sum).toContainText('\u20B93,538.82');
+    await expect(sum.getByRole('button')).toHaveText('Pay \u20B93,538.82');
+  });
+
+  test('FF6d: after seat 50 the list price is shown with no strike and no founding copy', async ({ page, siteUrl }) => {
+    await page.addInitScript(ON);
+    await mockPricing(page, { plans: [planOf('soc2', 0, false), planOf('dpdp', 0, false)] });
+    await page.goto(siteUrl + '/account/pricing.html');
+    await expect(page.locator('#unlock s')).toHaveCount(0);
+    await expect(page.locator('#unlock')).not.toContainText('Founding');
+    await expect(page.locator('#unlock')).not.toContainText('founding places');
+    await expect(page.locator('.ucard').first()).toContainText('\u20B914,990');
+  });
+
+  test('FF6e: framework toggle switches DPDP and SOC 2 at the same price; ?product=both lands on DPDP', async ({ page, siteUrl }) => {
+    await page.addInitScript(ON);
+    await mockPricing(page);
+    await page.goto(siteUrl + '/account/pricing.html?product=both');
+    await expect(page.locator('.unlock .toggle button[aria-pressed=true]')).toHaveText('DPDP');
+    await page.locator('.unlock .toggle button', { hasText: 'SOC 2' }).click();
+    await expect(page.locator('.unlock-projects a')).toHaveAttribute('href', '/account/?enquiry=soc2_type1');
+    await expect(page.locator('.ucard').first()).toContainText('\u20B99,999');
+  });
+
+  test('FF6f: onetime_credit from the API shows the credit note', async ({ page, siteUrl }) => {
+    await page.addInitScript(ON);
+    await mockPricing(page, { onetime_credit: { credit_base_minor: 299900, credit_gst_minor: 53982, plus_gst: true, free_months_if_monthly: 3, expires_at: '2027-01-10T00:00:00Z' } });
+    await page.goto(siteUrl + '/account/pricing.html');
+    await expect(page.locator('#unlock .note')).toContainText('3 months free on monthly, or \u20B92,999 off your first year');
+    await expect(page.locator('.usum')).toContainText('\u20B98,260.00');
+  });
+
+  test('FF7: OTP notice comes from the API and shows only on options that need it (yearly list)', async ({ page, siteUrl }) => {
+    await page.addInitScript(ON);
+    await mockPricing(page, { plans: [planOf('soc2', 0, false), planOf('dpdp', 0, false)] });
+    await page.goto(siteUrl + '/account/pricing.html');
+    await expect(page.locator('.usum .otp')).toHaveText(OTP);
+    await page.locator('.ucard[data-kind=month]').click();
+    await expect(page.locator('.usum .otp')).toHaveCount(0);
+  });
+
+  test('FF7c: missing plan shows not available, no checkout', async ({ page, siteUrl }) => {
+    await page.addInitScript(ON);
+    await mockPricing(page, { plans: [] });
+    await page.goto(siteUrl + '/account/pricing.html');
+    await expect(page.locator('.usum').getByRole('button')).toBeDisabled();
+  });
+
+  test('FF7d: an active subscriber sees the current plan, not the unlock cards', async ({ page, siteUrl }) => {
+    const entitled = { entitlement: { active: true, product: 'dpdp', frameworks: ['dpdp'], status: 'active', period_end: '2027-01-17T00:00:00Z', cancelled: false, interval: 'monthly', amount_minor: 99900, currency: 'INR', founding: true }, scans: [], history: [] };
+    await page.addInitScript(() => { (window as any).JURO_FLOW_V2 = true; sessionStorage.setItem('juro_session', 't'); });
+    await mockPricing(page);
     await page.route('**/api/v1/flow/me', (r: any) => r.fulfill({ json: entitled }));
     await page.goto(siteUrl + '/account/pricing.html');
-    await expect(page.locator('#plan-dpdp')).toContainText('Your current plan');
-    await expect(page.getByRole('button', { name: 'Upgrade to both' })).toHaveCount(0);
+    await expect(page.locator('#current')).toContainText('Your current plan');
+    await expect(page.locator('.ucard')).toHaveCount(0);
+  });
+
+  test('FF7g: one-time click fires flow_onetime_clicked and posts the framework', async ({ page, siteUrl }) => {
+    await page.addInitScript(() => { (window as any).JURO_FLOW_V2 = true; sessionStorage.setItem('juro_session', 't'); });
+    await mockPricing(page);
+    await page.route('**/api/v1/flow/me', (r: any) => r.fulfill({ json: { domain: 'example.com', email: 'a@example.com', scans: [{ framework: 'soc2', scanned_at: '2026-12-17 10:00:00' }], history: [], entitlement: { active: false, frameworks: [] } } }));
+    const events: string[] = [];
+    await page.route('**/api/v1/scan-event', (r: any) => { events.push(r.request().postData() || ''); r.fulfill({ status: 204, body: '' }); });
+    let body = '';
+    await page.route('**/api/v1/flow/checkout/once', (r: any) => { body = r.request().postData() || ''; r.fulfill({ status: 409, json: { error: 'already_purchased' } }); });
+    await page.goto(siteUrl + '/account/pricing.html');
+    await page.locator('.ucard[data-kind=once]').click();
+    await page.locator('.usum').getByRole('button').click();
+    await expect(page.locator('#pmsg .err')).toContainText('already bought');
+    expect(JSON.parse(body)).toEqual({ framework: 'soc2' });
+    expect(events.join('|')).toContain('flow_onetime_clicked');
+  });
+
+  const FIND = [{ sev: 'high', title: 'No cookie banner', desc: 'No cookie banner', rule: 'r1' }];
+  const scan = (over: any) => ({ framework: 'dpdp', kind: 'free', scanned_at: '2026-12-17 10:00:00', demo: false, score: { value: 40, of: 100, kind: 'score' }, findings: FIND, locked: ['what_to_fix', 'rescan', 'signed_report'], ...over });
+  const dashMe = (scans: any[], extra: any = {}) => ({ domain: 'example.com', email: 'a@example.com', free_scan: 'done', scans, history: [], enquiries: [], rescans: { used: 0, limit: 10 }, entitlement: { active: false, frameworks: [] }, ...extra });
+
+  test('FF16: dashboard paywall shows the unlock section with Projects row and no project prices', async ({ page, siteUrl }) => {
+    await page.addInitScript(() => { (window as any).JURO_FLOW_V2 = true; sessionStorage.setItem('juro_session', 't'); });
+    await mockPricing(page);
+    await page.route('**/api/v1/flow/me', (r: any) => r.fulfill({ json: dashMe([scan({})]) }));
+    await page.goto(siteUrl + '/account/');
+    await expect(page.locator('#unlock-dpdp .ucard')).toHaveCount(3);
+    await expect(page.locator('#unlock-dpdp .unlock-projects')).toContainText('Projects by quote');
+    await expect(page.locator('main')).not.toContainText(/40,000|1,50,000|40k|1\.5L/);
+    await page.locator('#unlock-dpdp .unlock-projects button').click();
+    await expect(page.locator('dialog.enq')).toBeVisible();
+    await expect(page.locator('dialog.enq')).not.toContainText(/\u20B9\s?\d/);
+  });
+
+  test('FF17: one-time purchase unlocks fixes and report, shows the re-check date, offers subscribe only', async ({ page, siteUrl }) => {
+    await page.addInitScript(() => { (window as any).JURO_FLOW_V2 = true; sessionStorage.setItem('juro_session', 't'); });
+    await mockPricing(page, { onetime_credit: { credit_base_minor: 299900, credit_gst_minor: 53982, plus_gst: true, free_months_if_monthly: 3, expires_at: '2027-01-10T00:00:00Z' } });
+    const fixed = [{ ...FIND[0], remediation: 'Add a consent banner' }];
+    await page.route('**/api/v1/flow/me', (r: any) => r.fulfill({ json: dashMe([scan({ findings: fixed, locked: ['rescan'], one_time_unlocked: true })], { one_time: [{ purchase_id: 'o1', framework: 'dpdp', paid_at: '2026-12-17 10:00:00', audit_ids: ['a'], recheck: { available_at: '2027-01-16 10:00:00', used: false, available_now: false } }] }) }) );
+    await page.goto(siteUrl + '/account/');
+    await expect(page.locator('.fix')).toContainText('Add a consent banner');
+    await expect(page.getByRole('button', { name: 'Download signed report (PDF)' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Use your re-check' })).toBeDisabled();
+    await expect(page.locator('.scan')).toContainText('Your re-check opens on');
+    await expect(page.locator('#unlock-dpdp .ucard')).toHaveCount(2);
+    await expect(page.locator('#unlock-dpdp .note')).toContainText('3 months free on monthly');
   });
 
   test('FF9: dashboard shows the past_due renewal notice as a banner', async ({ page, siteUrl }) => {
@@ -176,7 +252,7 @@ test.describe('flow v2 flag', () => {
     await mockPricing(page);
     await page.route('**/api/v1/flow/me', (r: any) => r.fulfill({ json: {
       domain: 'example.com', email: 'a@example.com', scans: [], history: [],
-      entitlement: { active: true, product: 'dpdp', frameworks: ['dpdp'], status: 'past_due', period_end: '2027-01-17T00:00:00Z', cancelled: false, interval: 'monthly', amount_minor: 499900, currency: 'INR', founding: true, renewal_pending: true, renewal_notice: NOTICE } } }));
+      entitlement: { active: true, product: 'dpdp', frameworks: ['dpdp'], status: 'past_due', period_end: '2027-01-17T00:00:00Z', cancelled: false, interval: 'monthly', amount_minor: 99900, currency: 'INR', founding: true, renewal_pending: true, renewal_notice: NOTICE } } }));
     await page.goto(siteUrl + '/account/');
     await expect(page.locator('.renewal-notice')).toHaveText(NOTICE);
   });
@@ -192,9 +268,9 @@ test.describe('flow v2 flag', () => {
     await page.goto(siteUrl + '/pricing.html');
     const soc2 = page.locator('.pricing-card', { hasText: 'SOC 2 trust report' });
     test.skip((await soc2.count()) === 0, 'trust-report cards arrive with the legal-pages PR');
-    await expect(soc2.locator('a.pricing-cta')).toHaveAttribute('href', '/account/pricing.html?product=soc2#plan-soc2');
-    await expect(page.locator('.pricing-card', { hasText: 'DPDP trust report' }).locator('a.pricing-cta')).toHaveAttribute('href', '/account/pricing.html?product=dpdp#plan-dpdp');
-    await expect(page.locator('.pricing-card').filter({ has: page.locator('.pricing-tier', { hasText: /^DPDP \+ SOC 2$/ }) }).locator('a.pricing-cta')).toHaveAttribute('href', '/account/pricing.html#plan-both');
+    await expect(soc2.locator('a.pricing-cta')).toHaveAttribute('href', '/account/pricing.html?product=soc2#unlock');
+    await expect(page.locator('.pricing-card', { hasText: 'DPDP trust report' }).locator('a.pricing-cta')).toHaveAttribute('href', '/account/pricing.html?product=dpdp#unlock');
+    await expect(page.locator('.pricing-card').filter({ has: page.locator('.pricing-tier', { hasText: /^DPDP \+ SOC 2$/ }) }).locator('a.pricing-cta')).toHaveAttribute('href', '/account/pricing.html#unlock');
     await expect(page.locator('.pricing-card', { hasText: 'DPDP readiness check' }).locator('a.pricing-cta')).toHaveAttribute('href', /^mailto:/);
   });
 
@@ -202,7 +278,7 @@ test.describe('flow v2 flag', () => {
     await page.addInitScript(ON);
     await mockPricing(page);
     await page.goto(siteUrl + '/account/pricing.html');
-    await expect(page.locator('#plan-dpdp')).toBeVisible();
+    await expect(page.locator('#unlock')).toBeVisible();
     await expect(page.locator('main')).not.toContainText(/hurry|ends (today|soon|tonight)|countdown|last chance|only \d+ (left|remaining)/i);
   });
   // ---- flow v2 contract after juro#362: /flow/start only mails a link, the free scan starts at /flow/session ----

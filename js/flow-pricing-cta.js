@@ -12,9 +12,9 @@
     var key = tier && TO[tier.textContent.trim()];
     var cta = card.querySelector('a.pricing-cta');
     if (!key || !cta) return;
-    cta.setAttribute('href', '/account/pricing.html' + (key === 'both' ? '' : '?product=' + key) + '#plan-' + key);
+    cta.setAttribute('href', '/account/pricing.html' + (key === 'both' ? '' : '?product=' + key) + '#unlock');
     cta.textContent = 'Subscribe';
   });
   var note = document.querySelector('.pricing-note');
-  if (note) note.textContent = 'All prices in this page exclude GST. Founding prices apply to the first 50 subscribers of each plan. Subscribe from your account: the checkout page shows what is open today.';
+  if (note) note.textContent = 'All prices in this page exclude GST. Founding prices apply to the first 50 customers across both frameworks. The unlock page shows what is open today.';
 })();

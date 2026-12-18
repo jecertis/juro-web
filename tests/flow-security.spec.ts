@@ -9,10 +9,11 @@ import * as path from 'path';
 const ROOT = path.resolve(__dirname, '..');
 const FLOW_PAGES = ['account/index.html', 'account/pricing.html', 'start/index.html'];
 const ON = () => { (window as any).JURO_FLOW_V2 = true; };
-const INR = (interval: string, base: number) => ({ interval, currency: 'INR', base_minor: base, founding: true, plus_gst: true, renewal_needs_otp: false });
+const INR = (interval: string, base: number, struck: number) => ({ interval, currency: 'INR', base_minor: base, struck_minor: struck, founding: true, plus_gst: true, renewal_needs_otp: false });
 const PRICING = {
   returning_customer: false, usd_enabled: false, upgrades_enabled: false, renewal_otp_notice: '', contact_email: 'help@jurocompliant.com',
-  plans: [{ product: 'dpdp', founding_seats_left: 50, options: [INR('monthly', 499900)] }],
+  one_time: { currency: 'INR', base_minor: 299900, gst_minor: 53982, plus_gst: true, recheck_after_days: 30, credit_window_days: 30 },
+  plans: [{ product: 'dpdp', founding_seats_left: 50, options: [INR('monthly', 99900, 149900), INR('annual', 999900, 1499000)] }],
 };
 const ME = { domain: 'example.com', email: 'a@example.com', scans: [], history: [], entitlement: null };
 
@@ -29,7 +30,8 @@ test.describe('flow security (S11)', () => {
       const m = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)"/);
       expect(m, f).not.toBeNull();
       const script = (m![1].split(';').map((d) => d.trim()).find((d) => d.startsWith('script-src')) || '');
-      expect(script, f).toBe("script-src 'self'");
+      // Only the two pages that open Razorpay Checkout may name its script host (checkout.js loads on click).
+      expect(script, f).toBe(f.startsWith('account/') ? "script-src 'self' https://checkout.razorpay.com" : "script-src 'self'");
       expect(m![1]).not.toContain("'unsafe-eval'");
       expect(html.indexOf('Content-Security-Policy')).toBeLessThan(html.indexOf('<script'));
       expect(/<script(?![^>]*\ssrc=)[^>]*>/i.test(html), `${f} inline script`).toBe(false);
@@ -46,7 +48,7 @@ test.describe('flow security (S11)', () => {
     await page.goto(siteUrl + '/account/');
     await expect(page.locator('main')).toBeVisible();
     await page.goto(siteUrl + '/account/pricing.html');
-    await expect(page.locator('#plan-dpdp')).toBeVisible();
+    await expect(page.locator('#unlock')).toBeVisible();
     await page.goto(siteUrl + '/start/');
     await expect(page.locator('main')).toBeVisible();
     expect(bad).toEqual([]);
@@ -97,7 +99,7 @@ test.describe('flow web nits', () => {
     await mockFlowApi(page);
     await page.route('**/api/v1/flow/checkout', (r: any) => r.fulfill({ json: { subscription_id: 's1', checkout_url, quote: {}, credit_minor: 0 } }));
     await page.goto(siteUrl + '/account/pricing.html');
-    await page.locator('#plan-dpdp').getByRole('button', { name: /Subscribe/ }).click();
+    await page.locator('.usum').getByRole('button', { name: /Set up autopay/ }).click();
   }
 
   test('NIT1: checkout navigates to an https razorpay host', async ({ page, siteUrl }) => {
@@ -111,25 +113,20 @@ test.describe('flow web nits', () => {
       await subscribe(page, siteUrl, bad);
       await expect(page.locator('#pmsg .err')).toContainText('Checkout could not be opened');
       expect(page.url()).toContain('/account/pricing.html');
-      await expect(page.locator('#plan-dpdp').getByRole('button', { name: /Subscribe/ })).toBeEnabled();
+      await expect(page.locator('.usum').getByRole('button', { name: /Set up autopay/ })).toBeEnabled();
     });
   }
 
-  test('NIT2: contact_email with ? & or a newline never reaches a mailto link', async ({ page, siteUrl }) => {
+  test('NIT3: Razorpay Checkout opens only for a well-formed key and order id from the API', async ({ page, siteUrl }) => {
     await page.addInitScript(ON);
-    await mockFlowApi(page, {
-      contact_email: 'x@jurocompliant.com?bcc=evil@example.com&body=hi',
-      plans: [{ product: 'dpdp', founding_seats_left: 50, options: [], contact_only: true }],
-    });
+    await page.addInitScript(() => sessionStorage.setItem('juro_session', 't'));
+    await mockFlowApi(page);
+    await page.route('**/api/v1/flow/checkout/once', (r: any) => r.fulfill({ json: { order_id: 'x"><img src=x>', key_id: 'rzp_test_abc123456', amount_minor: 353882, currency: 'INR', checkout_url: 'https://evil.example/' } }));
     await page.goto(siteUrl + '/account/pricing.html');
-    await expect(page.locator('#plan-dpdp').getByRole('link', { name: 'Email us' })).toHaveAttribute('href', /^mailto:help@jurocompliant\.com\?subject=/);
-  });
-
-  test('NIT2: a plain address is accepted', async ({ page, siteUrl }) => {
-    await page.addInitScript(ON);
-    await mockFlowApi(page, { contact_email: 'sales+x@jurocompliant.com', plans: [{ product: 'dpdp', founding_seats_left: 50, options: [], contact_only: true }] });
-    await page.goto(siteUrl + '/account/pricing.html');
-    await expect(page.locator('#plan-dpdp').getByRole('link', { name: 'Email us' })).toHaveAttribute('href', /^mailto:sales\+x@jurocompliant\.com\?subject=/);
+    await page.locator('.ucard[data-kind=once]').click();
+    await page.locator('.usum').getByRole('button', { name: /Pay/ }).click();
+    await expect(page.locator('#pmsg .err')).toContainText('Checkout could not be opened');
+    expect(page.url()).toContain('/account/pricing.html');
   });
 });
 
