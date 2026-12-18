@@ -21,6 +21,7 @@ const PRICING: any = {
   one_time: { currency: 'INR', base_minor: 299900, gst_minor: 53982, plus_gst: true, recheck_after_days: 30, credit_window_days: 30 },
   onetime_credit: null,
   plans: [planOf('soc2'), planOf('dpdp')],
+  gst_states: [{ code: '07', name: 'Delhi' }, { code: '27', name: 'Maharashtra' }, { code: '29', name: 'Karnataka' }],
 };
 const ON = () => { (window as any).JURO_FLOW_V2 = true; };
 
@@ -184,12 +185,136 @@ test.describe('flow v2 flag', () => {
     await expect(page.locator('#coPlans [aria-checked=true]')).toContainText('Monthly');
   });
 
-  test('FF6g: checkout collects no billing fields the API would drop: no inputs on the page, email shown read-only', async ({ page, siteUrl }) => {
+  test('FF6g: checkout billing is exactly company name, GSTIN and state (all optional); the invoice email is read-only text', async ({ page, siteUrl }) => {
     await authed(page);
     await mockPricing(page);
     await page.goto(siteUrl + '/account/checkout.html');
     await expect(page.locator('#coEmail')).toHaveText('a@example.com');
-    await expect(page.locator('main input, main select, main textarea')).toHaveCount(0);
+    await expect(page.locator('main input')).toHaveCount(2);
+    await expect(page.locator('main select')).toHaveCount(1);
+    await expect(page.locator('main textarea')).toHaveCount(0);
+    await expect(page.getByLabel('Company name')).toBeVisible();
+    await expect(page.getByLabel('GSTIN (optional, for input credit)')).toBeVisible();
+    await expect(page.getByLabel('State')).toBeVisible();
+    await expect(page.locator('#coGst')).toContainText('Need a GST invoice? Add your business details');
+    await expect(page.locator('.co-remove')).toBeHidden();
+  });
+
+  // Fake GSTINs that pass the GSTN mod-36 check (AAAAA0000A is not a real PAN).
+  const G27 = '27AAAAA0000A1Z2', G07 = '07AAAAA0000A1Z4';
+  async function billingPage(page: any, siteUrl: string, me: any = {}, url = '/account/checkout.html') {
+    await authed(page, me);
+    await mockPricing(page);
+    const seen: { body: any; events: string[]; logs: string[]; posts: number } = { body: undefined, events: [], logs: [], posts: 0 };
+    page.on('console', (m: any) => seen.logs.push(m.text()));
+    await page.route('**/api/v1/scan-event', (r: any) => { seen.events.push(r.request().postData() || ''); r.fulfill({ status: 204, body: '' }); });
+    await page.route('https://rzp.io/**', (r: any) => r.fulfill({ contentType: 'text/html', body: '<title>rzp</title>' }));
+    await page.route('**/api/v1/flow/checkout', (r: any) => { seen.posts++; seen.body = JSON.parse(r.request().postData() || '{}'); r.fulfill({ json: { subscription_id: 's1', checkout_url: 'https://rzp.io/i/x', quote: {}, credit_minor: 0 } }); });
+    await page.goto(siteUrl + url);
+    await expect(page.locator('#coPay')).toBeVisible();
+    return seen;
+  }
+  const payBtn = (page: any) => page.locator('#coPay');
+
+  test('FF6j: a valid GSTIN is uppercased, picks the state, is sent in the POST body, and leaks nowhere else', async ({ page, siteUrl }) => {
+    const seen = await billingPage(page, siteUrl);
+    await page.getByLabel('Company name').fill('Acme Test Pvt Ltd');
+    await page.getByLabel('GSTIN (optional, for input credit)').fill(G27.toLowerCase());
+    await expect(page.getByLabel('GSTIN (optional, for input credit)')).toHaveValue(G27);
+    await expect(page.getByLabel('State')).toHaveValue('27');
+    await payBtn(page).click();
+    await page.waitForURL(/rzp\.io/);
+    expect(seen.body).toEqual({ product: 'dpdp', interval: 'annual', currency: 'INR', billing: { company_name: 'Acme Test Pvt Ltd', gstin: G27, state: '27' } });
+    expect(page.url()).not.toContain(G27);
+    expect(seen.events.join('|')).not.toMatch(/Acme|AAAAA0000A/);
+    expect(seen.logs.join('|')).not.toMatch(/Acme|AAAAA0000A/);
+    await page.goBack();
+    expect(await page.evaluate(() => JSON.stringify(Object.assign({}, localStorage)) + JSON.stringify(Object.assign({}, sessionStorage)))).not.toMatch(/Acme|AAAAA0000A/);
+  });
+
+  test('FF6k: a GSTIN with a bad check character blocks the order with an inline message; a wrong state does the same', async ({ page, siteUrl }) => {
+    const seen = await billingPage(page, siteUrl);
+    await page.getByLabel('Company name').fill('Acme Test Pvt Ltd');
+    await page.getByLabel('GSTIN (optional, for input credit)').fill('27AAAAA0000A1Z3');
+    await payBtn(page).click();
+    await expect(page.locator('#coerr-gstin')).toContainText('does not pass the check');
+    await expect(page.getByLabel('GSTIN (optional, for input credit)')).toHaveAttribute('aria-invalid', 'true');
+    await page.getByLabel('GSTIN (optional, for input credit)').fill('27AAAAA0000A1Z');
+    await payBtn(page).click();
+    await expect(page.locator('#coerr-gstin')).toContainText('15 characters');
+    await page.getByLabel('GSTIN (optional, for input credit)').fill(G27);
+    await page.getByLabel('State').selectOption('07');
+    await payBtn(page).click();
+    await expect(page.locator('#coerr-state')).toContainText('does not match the first two digits');
+    expect(seen.posts).toBe(0);
+    await page.getByLabel('State').selectOption('27');
+    await payBtn(page).click();
+    await page.waitForURL(/rzp\.io/);
+    expect(seen.posts).toBe(1);
+  });
+
+  test('FF6l: company name only is allowed (no GSTIN, no state sent); nothing typed sends no billing key', async ({ page, siteUrl }) => {
+    const seen = await billingPage(page, siteUrl);
+    await page.getByLabel('Company name').fill('Acme Test Pvt Ltd');
+    await payBtn(page).click();
+    await page.waitForURL(/rzp\.io/);
+    expect(seen.body.billing).toEqual({ company_name: 'Acme Test Pvt Ltd' });
+    const again = await billingPage(page, siteUrl);
+    await payBtn(page).click();
+    await page.waitForURL(/rzp\.io/);
+    expect('billing' in again.body).toBe(false);
+  });
+
+  test('FF6m: saved details prefill; unchanged they are re-sent; Remove saved details sends billing null', async ({ page, siteUrl }) => {
+    const me = { billing: { company_name: 'Saved Co Pvt Ltd', gstin: G07, state: '07', state_name: 'Delhi' } };
+    const seen = await billingPage(page, siteUrl, me);
+    await expect(page.getByLabel('Company name')).toHaveValue('Saved Co Pvt Ltd');
+    await expect(page.getByLabel('GSTIN (optional, for input credit)')).toHaveValue(G07);
+    await expect(page.getByLabel('State')).toHaveValue('07');
+    await page.getByRole('button', { name: 'Remove saved details' }).click();
+    await expect(page.getByLabel('Company name')).toHaveValue('');
+    await expect(page.locator('.co-removed')).toContainText('removed when you pay');
+    await payBtn(page).click();
+    await page.waitForURL(/rzp\.io/);
+    expect(seen.body.billing).toBeNull();
+  });
+
+  test('FF6n: one-time sends billing to /flow/checkout/once', async ({ page, siteUrl }) => {
+    await authed(page);
+    await mockPricing(page);
+    let body: any;
+    await page.route('**/api/v1/flow/checkout/once', (r: any) => { body = JSON.parse(r.request().postData() || '{}'); r.fulfill({ status: 409, json: { error: 'already_purchased' } }); });
+    await page.goto(siteUrl + '/account/checkout.html?plan=once');
+    await page.getByLabel('Company name').fill('Acme Test Pvt Ltd');
+    await page.getByLabel('GSTIN (optional, for input credit)').fill(G27);
+    await payBtn(page).click();
+    await expect(page.locator('#cmsg .err')).toContainText('already bought');
+    expect(body).toEqual({ framework: 'dpdp', billing: { company_name: 'Acme Test Pvt Ltd', gstin: G27, state: '27' } });
+  });
+
+  test('FF6o: server billing error codes show next to the right field, never as raw codes', async ({ page, siteUrl }) => {
+    await authed(page);
+    await mockPricing(page);
+    const cases: [string, string, string][] = [
+      ['gstin_invalid_checksum', '#coerr-gstin', 'does not pass the check'],
+      ['gstin_invalid_format', '#coerr-gstin', '15 characters'],
+      ['gstin_state_mismatch', '#coerr-state', 'does not match'],
+      ['billing_state_invalid', '#coerr-state', 'Choose the state'],
+      ['billing_company_invalid', '#coerr-company', 'business name'],
+      ['billing_incomplete', '#coerr-gstin', 'needs the business name'],
+      ['billing_invalid', '#coerr-top', 'could not read the billing details'],
+    ];
+    let code = '';
+    await page.route('**/api/v1/flow/checkout', (r: any) => r.fulfill({ status: 400, json: { error: code } }));
+    await page.goto(siteUrl + '/account/checkout.html');
+    await page.getByLabel('Company name').fill('Acme Test Pvt Ltd');
+    for (const [c, sel, text] of cases) {
+      code = c;
+      await payBtn(page).click();
+      await expect(page.locator(sel)).toContainText(text);
+      await expect(page.locator('main')).not.toContainText(c);
+      await expect(payBtn(page)).toBeEnabled();
+    }
   });
 
   test('FF6h: checkout without a session sends the visitor to /start/', async ({ page, siteUrl }) => {

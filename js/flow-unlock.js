@@ -225,8 +225,12 @@
     document.head.appendChild(s);
   }
 
+  // GST details ride only in the POST body (never a URL, storage or event). opts.billing undefined = omit (server reuses saved).
+  function withBilling(body, opts) { if (opts && opts.billing !== undefined) body.billing = opts.billing; return body; }
+
   /** Start checkout for kind 'year' | 'month' | 'once'. msg is a node that receives error text. */
-  U.buy = function (kind, fw, btn, msg, source) {
+  U.buy = function (kind, fw, btn, msg, source, opts) {
+    opts = opts || {};
     msg.textContent = '';
     if (!F.session()) { location.href = '/start/?type=' + (fw === 'soc2' ? 'soc2' : 'dpdp'); return; }
     var old = btn.textContent;
@@ -235,9 +239,9 @@
     btn.disabled = true; btn.textContent = 'Opening checkout...';
     if (kind === 'once') {
       F.trackEvent('flow_onetime_clicked', fw + ':' + source);
-      F.call('POST', '/flow/checkout/once', { framework: fw }).then(function (r) {
+      F.call('POST', '/flow/checkout/once', withBilling({ framework: fw }, opts)).then(function (r) {
         if (r.status === 401) { F.clearSession(); location.href = '/account/'; return; }
-        if (!r.ok) return fail(F.err(r.body.error));
+        if (!r.ok) return opts.onError && opts.onError(r.body.error) ? reset() : fail(F.err(r.body.error));
         var b = r.body;
         try { sessionStorage.setItem('juro_once', '1'); } catch (e) {}
         // Real orders carry key_id + order_id for Razorpay Checkout. The local demo provider returns a checkout_url instead.
@@ -261,9 +265,9 @@
       return;
     }
     F.trackEvent('flow_subscribe_clicked', fw + ':' + source);
-    F.call('POST', '/flow/checkout', { product: fw, interval: kind === 'year' ? 'annual' : 'monthly', currency: 'INR' }).then(function (r) {
+    F.call('POST', '/flow/checkout', withBilling({ product: fw, interval: kind === 'year' ? 'annual' : 'monthly', currency: 'INR' }, opts)).then(function (r) {
       if (r.status === 401) { F.clearSession(); location.href = '/account/'; return; }
-      if (!r.ok) return fail(F.err(r.body.error));
+      if (!r.ok) return opts.onError && opts.onError(r.body.error) ? reset() : fail(F.err(r.body.error));
       try { if (typeof r.body.credit_minor === 'number' && r.body.credit_minor > 0) sessionStorage.setItem('juro_upgrade_refund', '1'); else sessionStorage.removeItem('juro_upgrade_refund'); } catch (e) {}
       if (!F.checkoutUrlOk(r.body.checkout_url)) return fail('Checkout could not be opened. Please try again or email us.');
       location.href = r.body.checkout_url;
