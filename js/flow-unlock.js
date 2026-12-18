@@ -81,7 +81,7 @@
       var tg = F.el('div', 'toggle'); tg.setAttribute('role', 'group'); tg.setAttribute('aria-label', 'Framework');
       ['dpdp', 'soc2'].forEach(function (k) {
         var b = F.el('button', null, NAMES[k]); b.type = 'button'; b.setAttribute('aria-pressed', String(cfg.fw === k));
-        b.addEventListener('click', function () { if (cfg.fw !== k) { F.trackEvent('flow_framework_changed', k); cfg.onFramework(k); } });
+        b.addEventListener('click', function () { if (cfg.fw !== k) { F.trackEvent('flow_scan_switched', k); cfg.onFramework(k); } });
         tg.appendChild(b);
       });
       sec.appendChild(tg);
@@ -97,8 +97,8 @@
     var pl = F.el('span', 'svc-name'); pl.appendChild(F.el('b', null, 'Need it done with you?')); pl.appendChild(F.el('span', 'muted', 'Projects by quote'));
     pr.appendChild(pl);
     var tb;
-    if (cfg.onTalk) { tb = F.el('button', 'btn ghost', 'Talk to us'); tb.type = 'button'; tb.addEventListener('click', function () { F.trackEvent('flow_talk_clicked', cfg.source); cfg.onTalk(tb); }); }
-    else { tb = F.el('a', 'btn ghost', 'Talk to us'); tb.href = cfg.talkHref; tb.addEventListener('click', function () { F.trackEvent('flow_talk_clicked', cfg.source); }); }
+    if (cfg.onTalk) { tb = F.el('button', 'btn ghost', 'Talk to us'); tb.type = 'button'; tb.addEventListener('click', function () { cfg.onTalk(tb); }); }
+    else { tb = F.el('a', 'btn ghost', 'Talk to us'); tb.href = cfg.talkHref; }
     pr.appendChild(tb);
     sec.appendChild(pr);
 
