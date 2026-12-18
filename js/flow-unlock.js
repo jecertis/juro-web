@@ -3,7 +3,8 @@
 (function () {
   var F = window.JuroFlow;
   var U = (F.unlock = {});
-  var NAMES = { dpdp: 'DPDP', soc2: 'SOC 2' };
+  // One plan covers every report (ruled 2026-12-18). The API still wants a framework until its change lands: this is a constant, not a choice.
+  var API_FW = 'dpdp';
   var GST_PERCENT = 18;
   var NS = 'http://www.w3.org/2000/svg';
 
@@ -16,17 +17,15 @@
   U.gstOn = gstOn;
   U.rupees = rupees;
 
-  // Same rows on every card, ticked or crossed. Columns: project, year, month, once (approved mockup, Main screen).
+  // Same rows on every priced card, ticked or crossed. Columns: year, month, once. The Project card has its own short list.
   var FEATURES = [
-    ['What to fix, finding by finding', true, true, true, true],
-    ['Signed PDF report', true, true, true, true],
-    ['One re-check after 30 days', true, true, true, true],
-    ['Monthly re-scan and score history', false, true, true, false],
-    ['Change alerts when something breaks', false, true, true, false],
-    ['A current signed report to share with buyers', false, true, true, false],
-    ['Our team does the readiness work with you', true, false, false, false],
-    ['SOC 2 report from an independent CPA firm', true, false, false, false]
+    ['What to fix, finding by finding + signed PDF report', true, true, true],
+    ['One re-check after 30 days', true, true, true],
+    ['Monthly re-scan and score history', true, true, false],
+    ['Change alerts when something breaks', true, true, false],
+    ['A current signed report to share with buyers', true, true, false]
   ];
+  var PROJECT_FEATURES = ['Everything in Yearly', 'Our team does the readiness work with you', 'SOC 2 report from an independent CPA firm'];
 
   function icon(on) {
     var s = document.createElementNS(NS, 'svg');
@@ -40,7 +39,8 @@
     return s;
   }
 
-  function planFor(plans, fw) { return (plans || []).filter(function (p) { return p.product === fw; })[0]; }
+  // One plan for every report: take the plan the API lists (the DPDP one until the API drops the per-framework split).
+  function planFor(plans) { var l = plans || []; return l.filter(function (p) { return p.product === API_FW; })[0] || l[0]; }
   function optFor(plan, interval) {
     if (!plan) return null;
     return plan.options.filter(function (o) { return o.interval === interval && o.currency === 'INR'; })[0] || null;
@@ -62,13 +62,13 @@
     return out;
   };
 
-  /** Link from a card to the separate checkout page, plan and framework preselected. */
-  U.checkoutHref = function (kind, fw) {
-    return '/account/checkout.html?plan=' + (kind === 'month' ? 'month' : kind === 'once' ? 'once' : 'year') + '&fw=' + (fw === 'soc2' ? 'soc2' : 'dpdp');
+  /** Link from a card to the separate checkout page, plan preselected. */
+  U.checkoutHref = function (kind) {
+    return '/account/checkout.html?plan=' + (kind === 'month' ? 'month' : kind === 'once' ? 'once' : 'year');
   };
 
   /**
-   * Order summary for one plan, pure data. o = { kind, fw, base (minor), gstMinor? (once: from the API), credit, otpNotice, needsOtp }.
+   * Order summary for one plan, pure data. o = { kind, base (minor), gstMinor? (once: from the API), credit, otpNotice, needsOtp }.
    * Returns { what, base, gst, credit: {label,value}|null, totalLabel, total, cta, terms, otp }.
    */
   U.orderSummary = function (o) {
@@ -76,7 +76,7 @@
     var gstNow = o.kind === 'once' && typeof o.gstMinor === 'number' ? o.gstMinor : s.gst;
     var tot = o.base + gstNow;
     var out = { base: o.base, gst: gstNow, credit: null, otp: '' };
-    out.what = (o.kind === 'once' ? 'One-time report' : o.kind === 'year' ? 'Monitoring, yearly' : 'Monitoring, monthly') + ' (' + NAMES[o.fw] + ')';
+    out.what = o.kind === 'once' ? 'One-time report' : o.kind === 'year' ? 'Monitoring, yearly' : 'Monitoring, monthly';
     if (o.kind === 'once') { out.totalLabel = 'Pay now'; out.total = tot; out.cta = 'Pay ' + rupees(tot); out.terms = 'One payment. Credited in full if you subscribe within 30 days.'; }
     else if (o.kind === 'year') {
       out.totalLabel = s.firstTotal !== null ? 'First charge' : 'Each year'; out.total = s.firstTotal !== null ? s.firstTotal : tot;
@@ -95,14 +95,14 @@
   U.plan = planFor; U.opt = optFor;
 
   /**
-   * cfg: { id, fw, plans, oneTime, credit, otpNotice, source ('dashboard'|'pricing'), fwChoice, omitOnetime,
-   *        onFramework(fw), onTalk(btn)|talkHref, loggedIn }
+   * cfg: { id, plans, oneTime, credit, otpNotice, source ('dashboard'|'pricing'), omitOnetime,
+   *        onTalk(btn)|talkHref, loggedIn }
    */
   U.render = function (root, cfg, state) {
     state = state || { sel: 'year' };
     if (cfg.omitOnetime && state.sel === 'once') state.sel = 'year';
     root.textContent = '';
-    var plan = planFor(cfg.plans, cfg.fw);
+    var plan = planFor(cfg.plans);
     var yo = optFor(plan, 'annual'), mo = optFor(plan, 'monthly');
     var ot = cfg.oneTime && typeof cfg.oneTime.base_minor === 'number' ? cfg.oneTime : null;
     var sec = F.el('section', 'unlock');
@@ -114,18 +114,8 @@
     hl.appendChild(F.el('p', 'ueyebrow', 'UNLOCK YOUR REPORT'));
     var h = F.el('h2', null, 'What to fix, plus a signed report you can send to buyers'); h.id = hid; hl.appendChild(h);
     head.appendChild(hl);
-    head.appendChild(F.el('span', 'uper-note', 'Report prices per domain, + GST'));
+    head.appendChild(F.el('span', 'uper-note', 'One plan covers your DPDP and SOC 2 reports. Prices per domain, + GST.'));
     sec.appendChild(head);
-
-    if (cfg.fwChoice) {
-      var tg = F.el('div', 'toggle'); tg.setAttribute('role', 'group'); tg.setAttribute('aria-label', 'Framework');
-      ['dpdp', 'soc2'].forEach(function (k) {
-        var b = F.el('button', null, NAMES[k]); b.type = 'button'; b.setAttribute('aria-pressed', String(cfg.fw === k));
-        b.addEventListener('click', function () { if (cfg.fw !== k) { F.trackEvent('flow_scan_switched', k); cfg.onFramework(k); } });
-        tg.appendChild(b);
-      });
-      sec.appendChild(tg);
-    }
 
     if (cfg.credit && typeof cfg.credit.credit_base_minor === 'number' && cfg.credit.credit_base_minor > 0) {
       var cn = F.el('div', 'note', 'You bought the one-time report for this domain. Subscribe' + (cfg.credit.expires_at ? ' by ' + longDate(cfg.credit.expires_at) : ' within 30 days') + ': 3 months free on monthly, or ' + F.money(cfg.credit.credit_base_minor, 'INR') + ' off your first year.');
@@ -135,11 +125,11 @@
     // Card order (approved mockup): Project by quote first, then Yearly (default), Monthly, One-time.
     // The Project card never shows a price; it opens the enquiry form.
     var defs = [
-      { k: 'project', col: 1, title: 'Project, done with you', flag: 'MOST COMPLETE', sub: 'DPDP readiness or SOC 2 Type 1. Priced after a short call.' },
-      { k: 'year', col: 2, title: 'Yearly', flag: 'BEST VALUE', o: yo, unit: '/ year', cta: 'Choose yearly' },
-      { k: 'month', col: 3, title: 'Monthly', o: mo, unit: '/ month', cta: 'Choose monthly' }
+      { k: 'project', title: 'Project, done with you', flag: 'MOST COMPLETE', sub: 'Priced after a short call.' },
+      { k: 'year', col: 0, title: 'Yearly', flag: 'BEST VALUE', o: yo, unit: '/ year', cta: 'Choose yearly' },
+      { k: 'month', col: 1, title: 'Monthly', o: mo, unit: '/ month', cta: 'Choose monthly' }
     ];
-    if (ot && !cfg.omitOnetime) defs.push({ k: 'once', col: 4, title: 'One-time report', unit: 'once', cta: 'Buy once' });
+    if (ot && !cfg.omitOnetime) defs.push({ k: 'once', col: 2, title: 'One-time report', unit: 'once', cta: 'Buy once' });
     var grp = F.el('div', 'ucards'); grp.setAttribute('role', 'radiogroup'); grp.setAttribute('aria-label', 'Choose an option');
     var radios = [];
     function pick(k) {
@@ -187,8 +177,9 @@
       hd.appendChild(F.el('span', 'usub', sub));
       card.appendChild(hd);
       var ul = F.el('ul', 'ufeat');
-      FEATURES.forEach(function (f) {
-        var yes = f[d.col];
+      if (isProj) PROJECT_FEATURES.forEach(function (t) { var li = F.el('li'); li.appendChild(icon(true)); li.appendChild(F.el('span', null, t)); ul.appendChild(li); });
+      else FEATURES.forEach(function (f) {
+        var yes = f[d.col + 1];
         var li = F.el('li', yes ? null : 'off');
         li.appendChild(icon(yes)); li.appendChild(F.el('span', null, f[0]));
         ul.appendChild(li);
@@ -199,7 +190,7 @@
         if (cfg.onTalk) { cta = F.el('button', 'ucta', 'Talk to us'); cta.type = 'button'; cta.addEventListener('click', function () { cfg.onTalk(cta); }); }
         else { cta = F.el('a', 'ucta', 'Talk to us'); cta.href = cfg.talkHref; }
       } else if (base === null) { cta = F.el('button', 'ucta', 'Not available'); cta.type = 'button'; cta.disabled = true; }
-      else { cta = F.el('a', 'ucta', d.cta); cta.href = cfg.loggedIn === false ? '/start/?type=' + (cfg.fw === 'soc2' ? 'soc2' : 'dpdp') : U.checkoutHref(d.k, cfg.fw); }
+      else { cta = F.el('a', 'ucta', d.cta); cta.href = cfg.loggedIn === false ? '/start/?type=dpdp' : U.checkoutHref(d.k); }
       card.appendChild(cta);
       grp.appendChild(card);
     });
@@ -229,17 +220,17 @@
   function withBilling(body, opts) { if (opts && opts.billing !== undefined) body.billing = opts.billing; return body; }
 
   /** Start checkout for kind 'year' | 'month' | 'once'. msg is a node that receives error text. */
-  U.buy = function (kind, fw, btn, msg, source, opts) {
+  U.buy = function (kind, btn, msg, source, opts) {
     opts = opts || {};
     msg.textContent = '';
-    if (!F.session()) { location.href = '/start/?type=' + (fw === 'soc2' ? 'soc2' : 'dpdp'); return; }
+    if (!F.session()) { location.href = '/start/?type=dpdp'; return; }
     var old = btn.textContent;
     function reset() { btn.disabled = false; btn.textContent = old; }
     function fail(text) { reset(); msg.appendChild(F.el('div', 'err', text)); }
     btn.disabled = true; btn.textContent = 'Opening checkout...';
     if (kind === 'once') {
-      F.trackEvent('flow_onetime_clicked', fw + ':' + source);
-      F.call('POST', '/flow/checkout/once', withBilling({ framework: fw }, opts)).then(function (r) {
+      F.trackEvent('flow_onetime_clicked', source);
+      F.call('POST', '/flow/checkout/once', withBilling({ framework: API_FW }, opts)).then(function (r) {
         if (r.status === 401) { F.clearSession(); location.href = '/account/'; return; }
         if (!r.ok) return opts.onError && opts.onError(r.body.error) ? reset() : fail(F.err(r.body.error));
         var b = r.body;
@@ -253,7 +244,7 @@
         loadRazorpay(function () {
           var rz = new window.Razorpay({
             key: b.key_id, order_id: b.order_id, amount: b.amount_minor, currency: 'INR',
-            name: 'JuroCompliant', description: 'One-time ' + NAMES[fw] + ' report', theme: { color: '#F5C400' },
+            name: 'JuroCompliant', description: 'One-time report', theme: { color: '#F5C400' },
             // The browser callback only moves the visitor on. Access is granted by the payment webhook.
             handler: function () { location.href = '/account/?checkout=success'; },
             modal: { ondismiss: reset }
@@ -264,8 +255,8 @@
       }).catch(function () { fail(F.err('network_error')); });
       return;
     }
-    F.trackEvent('flow_subscribe_clicked', fw + ':' + source);
-    F.call('POST', '/flow/checkout', withBilling({ product: fw, interval: kind === 'year' ? 'annual' : 'monthly', currency: 'INR' }, opts)).then(function (r) {
+    F.trackEvent('flow_subscribe_clicked', source);
+    F.call('POST', '/flow/checkout', withBilling({ product: API_FW, interval: kind === 'year' ? 'annual' : 'monthly', currency: 'INR' }, opts)).then(function (r) {
       if (r.status === 401) { F.clearSession(); location.href = '/account/'; return; }
       if (!r.ok) return opts.onError && opts.onError(r.body.error) ? reset() : fail(F.err(r.body.error));
       try { if (typeof r.body.credit_minor === 'number' && r.body.credit_minor > 0) sessionStorage.setItem('juro_upgrade_refund', '1'); else sessionStorage.removeItem('juro_upgrade_refund'); } catch (e) {}

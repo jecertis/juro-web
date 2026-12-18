@@ -7,14 +7,13 @@
   var F = window.JuroFlow, U = F.unlock;
   var $ = function (id) { return document.getElementById(id); };
   var q = new URLSearchParams(location.search);
-  var fw = q.get('fw') === 'soc2' ? 'soc2' : 'dpdp';
   var sel = ['year', 'month', 'once'].indexOf(q.get('plan')) >= 0 ? q.get('plan') : 'year';
   var pricing = {}, me = null, states = [], saved = null, removed = false, fields = {};
 
-  if (!F.session()) { location.replace('/start/?type=' + fw); return; }
+  if (!F.session()) { location.replace('/start/?type=dpdp'); return; }
 
   function optFor(kind) {
-    var plan = U.plan(pricing.plans || [], fw);
+    var plan = U.plan(pricing.plans || []);
     return kind === 'once' ? null : U.opt(plan, kind === 'year' ? 'annual' : 'monthly');
   }
   function baseFor(kind) {
@@ -63,7 +62,7 @@
       box.appendChild(F.el('p', 'muted', 'This option is not on sale yet. Email help@jurocompliant.com.'));
       pay.disabled = true;
     } else {
-      var s = U.orderSummary({ kind: sel, fw: fw, base: base, gstMinor: ot.gst_minor, credit: pricing.onetime_credit || null, otpNotice: typeof pricing.renewal_otp_notice === 'string' ? pricing.renewal_otp_notice : '', needsOtp: !!(o && o.renewal_needs_otp) });
+      var s = U.orderSummary({ kind: sel, base: base, gstMinor: ot.gst_minor, credit: pricing.onetime_credit || null, otpNotice: typeof pricing.renewal_otp_notice === 'string' ? pricing.renewal_otp_notice : '', needsOtp: !!(o && o.renewal_needs_otp) });
       var line = function (a, b, cls) { var r = F.el('div', 'usum-row' + (cls ? ' ' + cls : '')); r.appendChild(F.el('span', null, a)); r.appendChild(F.el('span', null, b)); box.appendChild(r); };
       line(s.what, U.rupees(s.base));
       line('GST 18%', U.rupees(s.gst), 'dim');
@@ -76,7 +75,7 @@
         $('cmsg').textContent = '';
         var bad = validate();
         if (bad) { fields[bad].input.focus(); return; }
-        U.buy(sel, fw, pay, $('cmsg'), 'checkout', { billing: billingValue(), onError: onServerError });
+        U.buy(sel, pay, $('cmsg'), 'checkout', { billing: billingValue(), onError: onServerError });
       });
     }
     box.appendChild(pay);
@@ -91,7 +90,7 @@
     if (sel === k) return;
     sel = k;
     F.trackEvent('flow_interval_changed', k === 'year' ? 'annual' : k === 'month' ? 'monthly' : 'onetime');
-    try { history.replaceState(null, '', '/account/checkout.html?plan=' + k + '&fw=' + fw); } catch (e) {}
+    try { history.replaceState(null, '', '/account/checkout.html?plan=' + k); } catch (e) {}
     $('cmsg').textContent = '';
     draw();
     var again = $('coPlans').querySelector('[aria-checked=true]'); if (again) again.focus();
