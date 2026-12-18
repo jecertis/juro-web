@@ -193,9 +193,9 @@ a.cta-action-btn{display:inline-block;text-decoration:none;text-align:center}
 .pv3-feat svg{flex:none;margin-top:2px;color:#F5C518}
 .pv3-feat li.off{color:#8A8A8A}
 .pv3-feat li.off svg{color:#8A8A8A}
-.pv3-cta{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:10px;font-weight:800;font-size:15px;text-decoration:none;background:transparent;color:#fff;border:1px solid #4A4A4A}
+.pv3-cta{display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:10px;font-weight:800;font-size:14px;text-decoration:none;background:transparent;color:#fff;border:1px solid #4A4A4A}
 .pv3-cta:hover{border-color:#fff}
 .pv3-cta:focus-visible{outline:3px solid #F5C518;outline-offset:3px}
 .pv3-card:has(.pv3-radio:checked) .pv3-cta{background:#F5C518;color:#0B0B0B;border-color:#F5C518}
 .pv3-foot{margin:0;font-size:13px;line-height:19px;color:#A8A8A8}
-@media (max-width:760px){.pv3-wrap{padding:0 16px}.pv3-unlock{padding:20px 16px}.pv3-unlock h2{font-size:22px;line-height:28px}}
+@media (max-width:760px){.pv3-wrap{padding:0 16px}.pv3-unlock{padding:18px 14px}.pv3-pernote{text-align:left;max-width:none}.pv3-unlock h2{font-size:22px;line-height:28px}}
