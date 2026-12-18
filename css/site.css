@@ -178,3 +178,11 @@ a.cta-action-btn{display:inline-block;text-decoration:none;text-align:center}
 .pricing-grid + .pricing-subhead{margin-top:var(--s6)}
 .pricing-grid-2{grid-template-columns:repeat(2,1fr)}
 @media (max-width:860px){.pricing-grid-2{grid-template-columns:1fr}}
+.pricing-list li.off{color:rgba(255,255,255,0.45)}
+.pricing-list li.off::before{content:'\2717';color:rgba(255,255,255,0.4)}
+.pricing-struck{font-size:var(--text-sm);font-weight:400;color:rgba(255,255,255,0.55)}
+.pricing-sub{font-size:var(--text-sm);color:rgba(255,255,255,0.80);margin:0 0 var(--s3)}
+.pricing-quote{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);flex-wrap:wrap;border:1px solid var(--panel-border-light);border-radius:var(--radius-lg);padding:var(--s3) var(--s4);margin:0 0 var(--s5);color:#fff}
+.pricing-quote .pricing-cta{display:inline-block;padding:var(--s1) var(--s3)}
+.pricing-quote-sub{color:rgba(255,255,255,0.72)}
+.pricing-foot{margin:var(--s5) 0 0}

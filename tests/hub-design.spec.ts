@@ -54,9 +54,10 @@ test.describe('hub design pass', () => {
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://jurocompliant.com/pricing.html');
     await expect(page.locator('h1')).toHaveText('Pay for evidence, not for a dashboard seat');
     const t = await page.locator('main').innerText();
-    for (const s of ['$49', '₹4,999', '₹7,999', '₹40,000', '₹1,50,000', '₹5,00,000', 'GST', 'Assurance', 'Custom', 'Tier 3 in-VPC deployment', 'Contact sales']) {
+    for (const s of ['₹9,999', '₹14,990', '₹999', '₹1,499', '₹2,999', 'GST', 'Projects by quote', 'Talk to us', '30 days']) {
       expect(t).toContain(s);
     }
+    for (const s of ['$', '40' + ',000', '1,50' + ',000', '5,00' + ',000', 'DPDP + SOC' + ' 2']) expect(t).not.toContain(s);
   });
 
   test('HX4: /dpdp/ links to pricing once in the body and no longer carries the removed sections', async ({ page, siteUrl }) => {
