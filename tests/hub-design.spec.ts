@@ -84,7 +84,8 @@ test.describe('hub design pass', () => {
     await cards.nth(2).locator('.pv3-hd').click();
     await expect(cards.nth(2).locator('.pv3-radio')).toBeChecked();
     await expect(cards.nth(1).locator('.pv3-radio')).not.toBeChecked();
-    await expect(sec).toContainText('the first 3 months of monthly at no charge, or \u20B92,999 off your first year.');
+    await expect(sec).toContainText('3 months free on monthly, or \u20B92,999 off your first year.');
+    await expect(cards.locator('a.pv3-cta[href="/#scan"]')).toHaveText(['Start with a scan', 'Start with a scan', 'Start with a scan']);
     await expect(page.locator('main')).not.toContainText('@');
   });
 
