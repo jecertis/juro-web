@@ -73,7 +73,7 @@ test.describe('hub design pass', () => {
     await expect(cards.nth(1)).toContainText('BEST VALUE');
     await expect(cards.nth(1).locator('.pv3-radio')).toBeChecked();
     await expect(cards.nth(2).locator('s')).toHaveText('\u20B91,499');
-    await expect(cards.nth(3)).toContainText('Just this scan. No monitoring.');
+    await expect(cards.nth(3)).toContainText('Your current DPDP and SOC 2 results, one time. No monitoring.');
     await expect(sec).toContainText('One plan covers your DPDP and SOC 2 reports. Prices per domain, + GST.');
     await expect(cards.nth(0)).toContainText('Priced after a short call.');
     // priced cards: five rows, yearly and monthly tick all five, one-time ticks the first two; project: Everything in Yearly + two ticks, no crosses
