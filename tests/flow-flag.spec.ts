@@ -116,7 +116,7 @@ test.describe('flow v2 flag', () => {
     await expect(cards.nth(2)).toContainText('Cancel any time.');
     await expect(cards.nth(2).getByRole('link', { name: 'Choose monthly' })).toHaveAttribute('href', '/start/?type=dpdp');
     await expect(cards.nth(3)).toContainText('\u20B92,999');
-    await expect(cards.nth(3)).toContainText('Your current DPDP and SOC 2 results, one time. No monitoring.');
+    await expect(cards.nth(3)).toContainText('Your scan results, one time. One re-check of DPDP or SOC 2. No monitoring.');
     await expect(cards.nth(3).locator('s')).toHaveCount(0);
     await expect(cards.nth(3).getByRole('link', { name: 'Buy once' })).toHaveAttribute('href', '/start/?type=dpdp');
     await expect(sec.locator('.usum')).toHaveCount(0);

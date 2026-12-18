@@ -242,7 +242,7 @@
     c.appendChild(status);
     if (once) {
       if (rcNote) c.appendChild(rcNote);
-      c.appendChild(F.el('p', 'muted', 'This report covers your DPDP and SOC 2 results at purchase, plus one re-check of either, 30 days after payment. Monthly re-scans, score history and change alerts come with a subscription.'));
+      c.appendChild(F.el('p', 'muted', 'This report covers your ' + (me.scans.filter(function (x) { return x.one_time_unlocked === true; }).map(function (x) { return NAMES[x.framework]; }).join(' and ') || 'scan') + ' results at purchase, plus one re-check of DPDP or SOC 2, 30 days after payment. Monthly re-scans, score history and change alerts come with a subscription.'));
       return wrap;
     }
     c.appendChild(F.el('p', 'muted', 'Fixed something? Re-scan, then send buyers a report that shows it. Re-scans used: ' + me.rescans.used + ' of ' + me.rescans.limit + ' in the last 30 days. Local demo reports carry a sha256 digest and are marked unsigned.'));

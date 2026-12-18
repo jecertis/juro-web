@@ -168,7 +168,7 @@
         price.appendChild(F.el('span', 'pper', d.unit));
         if (d.k === 'year') sub = (d.o.founding ? 'Founding price, first 50. About ' : 'About ') + F.money(Math.round(base / 1200) * 100, 'INR') + ' a month.';
         else if (d.k === 'month') sub = (d.o.founding ? 'Founding price, first 50 customers. ' : '') + 'Cancel any time.';
-        else sub = 'Your current DPDP and SOC 2 results, one time. No monitoring.';
+        else sub = 'Your scan results, one time. One re-check of DPDP or SOC 2. No monitoring.';
       }
       hd.appendChild(price);
       hd.appendChild(F.el('span', 'usub', sub));
