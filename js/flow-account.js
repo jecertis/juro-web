@@ -78,7 +78,7 @@
     var host = F.el('div');
     var st = unlockState.one || (unlockState.one = { sel: 'year' });
     F.unlock.render(host, {
-      id: 'unlock', plans: PRICING.plans || [], oneTime: PRICING.one_time || null, credit: PRICING.onetime_credit || null,
+      id: 'unlock', plans: PRICING.plans || [], plan: PRICING.plan || null, oneTime: PRICING.one_time || null, credit: PRICING.onetime_credit || null,
       otpNotice: typeof PRICING.renewal_otp_notice === 'string' ? PRICING.renewal_otp_notice : '', source: 'dashboard',
       omitOnetime: !!omitOnetime, loggedIn: true,
       onTalk: function (btn) { openEnquiry(F.serviceFor(primaryFramework(me)), me, btn, btn); }

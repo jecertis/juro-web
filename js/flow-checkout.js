@@ -13,7 +13,7 @@
   if (!F.session()) { location.replace('/start/?type=dpdp'); return; }
 
   function optFor(kind) {
-    var plan = U.plan(pricing.plans || []);
+    var plan = U.plan(pricing.plans || [], pricing.plan);
     return kind === 'once' ? null : U.opt(plan, kind === 'year' ? 'annual' : 'monthly');
   }
   function baseFor(kind) {

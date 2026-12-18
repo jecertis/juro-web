@@ -40,7 +40,7 @@
   }
 
   // One plan for every report: take the plan the API lists (the DPDP one until the API drops the per-framework split).
-  function planFor(plans) { var l = plans || []; return l.filter(function (p) { return p.product === API_FW; })[0] || l[0]; }
+  function planFor(plans, single) { if (single && Array.isArray(single.options)) return single; var l = plans || []; return l.filter(function (p) { return p.product === API_FW; })[0] || l[0]; }
   function optFor(plan, interval) {
     if (!plan) return null;
     return plan.options.filter(function (o) { return o.interval === interval && o.currency === 'INR'; })[0] || null;
@@ -95,14 +95,14 @@
   U.plan = planFor; U.opt = optFor;
 
   /**
-   * cfg: { id, plans, oneTime, credit, otpNotice, source ('dashboard'|'pricing'), omitOnetime,
+   * cfg: { id, plans, plan (the single catalog plan when the API sends one), oneTime, credit, otpNotice, source ('dashboard'|'pricing'), omitOnetime,
    *        onTalk(btn)|talkHref, loggedIn }
    */
   U.render = function (root, cfg, state) {
     state = state || { sel: 'year' };
     if (cfg.omitOnetime && state.sel === 'once') state.sel = 'year';
     root.textContent = '';
-    var plan = planFor(cfg.plans);
+    var plan = planFor(cfg.plans, cfg.plan);
     var yo = optFor(plan, 'annual'), mo = optFor(plan, 'monthly');
     var ot = cfg.oneTime && typeof cfg.oneTime.base_minor === 'number' ? cfg.oneTime : null;
     var sec = F.el('section', 'unlock');

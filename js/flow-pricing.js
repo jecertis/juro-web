@@ -17,7 +17,7 @@
   function draw() {
     if (me && me.entitlement && me.entitlement.active) { currentPlan(me.entitlement); $('unlockRoot').textContent = ''; return; }
     F.unlock.render($('unlockRoot'), {
-      id: 'unlock', plans: pricing.plans || [], oneTime: pricing.one_time || null,
+      id: 'unlock', plans: pricing.plans || [], plan: pricing.plan || null, oneTime: pricing.one_time || null,
       credit: pricing.onetime_credit || null, otpNotice: typeof pricing.renewal_otp_notice === 'string' ? pricing.renewal_otp_notice : '',
       source: 'pricing', loggedIn: !!F.session(),
       talkHref: '/account/?enquiry=dpdp_assessment'
