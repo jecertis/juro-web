@@ -1,0 +1,10 @@
+[Unit]
+Description=Pull jecertis/juro-web main into ~/juro-web-site (BL-OPS-089)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=ec2-user
+ExecStart=/home/ec2-user/juro-web-site/pull-deploy.sh
+Nice=10
