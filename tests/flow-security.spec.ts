@@ -123,7 +123,7 @@ test.describe('flow web nits', () => {
     await mockFlowApi(page);
     await page.route('**/api/v1/flow/checkout/once', (r: any) => r.fulfill({ json: { order_id: 'x"><img src=x>', key_id: 'rzp_test_abc123456', amount_minor: 353882, currency: 'INR', checkout_url: 'https://evil.example/' } }));
     await page.goto(siteUrl + '/account/pricing.html');
-    await page.locator('.ucard[data-kind=once]').click();
+    await page.locator('.ucard[data-kind=once] .uhd').click();
     await page.locator('.usum').getByRole('button', { name: /Pay/ }).click();
     await expect(page.locator('#pmsg .err')).toContainText('Checkout could not be opened');
     expect(page.url()).toContain('/account/pricing.html');

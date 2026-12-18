@@ -73,12 +73,8 @@
   // Unlock section (report pricing v3). Built once in flow-unlock.js; here it only gets this dashboard's data.
   var unlockState = {};
   function offerCard(fw, n, me, omitOnetime) {
-    var c = F.el('section', 'offer');
-    c.setAttribute('aria-labelledby', 'offer-' + fw);
-    var h = F.el('h2', null, omitOnetime ? 'Keep ' + NAMES[fw] + ' checks running and prove it' : n ? 'Fix these ' + n + (n === 1 ? ' issue' : ' issues') + ' and prove it' : 'Keep ' + NAMES[fw] + ' checks running and prove it');
-    h.id = 'offer-' + fw;
-    c.appendChild(h);
-    c.appendChild(F.el('p', 'offer-lede', 'Fix, re-scan, and send buyers a report that shows it.'));
+    // The unlock section carries its own headline (approved mockup); no extra wrapper heading or frame.
+    var c = F.el('div', 'offer-plain');
     var host = F.el('div'), msg = F.el('div'); msg.setAttribute('role', 'alert');
     var st = unlockState[fw] || (unlockState[fw] = { sel: 'year' });
     F.unlock.render(host, {

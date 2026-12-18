@@ -16,24 +16,26 @@
   U.gstOn = gstOn;
   U.rupees = rupees;
 
-  // Same rows on every card, ticked or crossed.
+  // Same rows on every card, ticked or crossed. Columns: project, year, month, once (approved mockup, Main screen).
   var FEATURES = [
-    ['What to fix', true, true, true],
-    ['Signed PDF report', true, true, true],
-    ['One re-check after 30 days', true, true, true],
-    ['Monthly re-scan and score history', true, true, false],
-    ['Change alerts', true, true, false],
-    ['A current signed report to share with buyers', true, true, false]
+    ['What to fix, finding by finding', true, true, true, true],
+    ['Signed PDF report', true, true, true, true],
+    ['One re-check after 30 days', true, true, true, true],
+    ['Monthly re-scan and score history', false, true, true, false],
+    ['Change alerts when something breaks', false, true, true, false],
+    ['A current signed report to share with buyers', false, true, true, false],
+    ['Our team does the readiness work with you', true, false, false, false],
+    ['SOC 2 report from an independent CPA firm', true, false, false, false]
   ];
 
   function icon(on) {
     var s = document.createElementNS(NS, 'svg');
-    s.setAttribute('viewBox', '0 0 16 16'); s.setAttribute('width', '16'); s.setAttribute('height', '16');
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('width', '16'); s.setAttribute('height', '16');
     s.setAttribute('role', 'img'); s.setAttribute('aria-label', on ? 'Included' : 'Not included');
     s.setAttribute('class', on ? 'ico yes' : 'ico no');
     var p = document.createElementNS(NS, 'path');
-    p.setAttribute('d', on ? 'M3 8.5l3.2 3.2L13 4.8' : 'M4 4l8 8M12 4l-8 8');
-    p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', '2'); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round');
+    p.setAttribute('d', on ? 'M5 12l5 5 9-10' : 'M6 6l12 12M18 6L6 18');
+    p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', on ? '3' : '2.5');
     s.appendChild(p);
     return s;
   }
@@ -75,7 +77,13 @@
     if (cfg.id) sec.id = cfg.id;
     var hid = (cfg.id || 'unlock') + '-h';
     sec.setAttribute('aria-labelledby', hid);
-    var h = F.el('h2', null, 'Unlock the full report'); h.id = hid; sec.appendChild(h);
+    var head = F.el('div', 'uhead');
+    var hl = F.el('div');
+    hl.appendChild(F.el('p', 'ueyebrow', 'UNLOCK YOUR REPORT'));
+    var h = F.el('h2', null, 'What to fix, plus a signed report you can send to buyers'); h.id = hid; hl.appendChild(h);
+    head.appendChild(hl);
+    head.appendChild(F.el('span', 'uper-note', 'Report prices per domain, + GST'));
+    sec.appendChild(head);
 
     if (cfg.fwChoice) {
       var tg = F.el('div', 'toggle'); tg.setAttribute('role', 'group'); tg.setAttribute('aria-label', 'Framework');
@@ -92,76 +100,79 @@
       cn.setAttribute('role', 'status'); sec.appendChild(cn);
     }
 
-    // Projects: most expensive, no price on the site. Opens the enquiry form.
-    var pr = F.el('div', 'unlock-projects');
-    var pl = F.el('span', 'svc-name'); pl.appendChild(F.el('b', null, 'Need it done with you?')); pl.appendChild(F.el('span', 'muted', 'Projects by quote'));
-    pr.appendChild(pl);
-    var tb;
-    if (cfg.onTalk) { tb = F.el('button', 'btn ghost', 'Talk to us'); tb.type = 'button'; tb.addEventListener('click', function () { cfg.onTalk(tb); }); }
-    else { tb = F.el('a', 'btn ghost', 'Talk to us'); tb.href = cfg.talkHref; }
-    pr.appendChild(tb);
-    sec.appendChild(pr);
-
+    // Card order (approved mockup): Project by quote first, then Yearly (default), Monthly, One-time.
+    // The Project card never shows a price; it opens the enquiry form.
     var defs = [
-      { k: 'year', title: 'Yearly', badge: 'BEST VALUE', o: yo, unit: ' / year', col: 1 },
-      { k: 'month', title: 'Monthly', badge: null, o: mo, unit: ' / month', col: 2 }
+      { k: 'project', col: 1, title: 'Project, done with you', flag: 'MOST COMPLETE', sub: 'DPDP readiness or SOC 2 Type 1. Priced after a short call.' },
+      { k: 'year', col: 2, title: 'Yearly', flag: 'BEST VALUE', o: yo, unit: '/ year', cta: 'Choose yearly' },
+      { k: 'month', col: 3, title: 'Monthly', o: mo, unit: '/ month', cta: 'Choose monthly' }
     ];
-    if (ot && !cfg.omitOnetime) defs.push({ k: 'once', title: 'One-time report', badge: null, o: null, unit: ' once', col: 3 });
-    var grp = F.el('div', 'ucards'); grp.setAttribute('role', 'radiogroup'); grp.setAttribute('aria-label', 'How do you want to unlock the report?');
-    var cards = [];
+    if (ot && !cfg.omitOnetime) defs.push({ k: 'once', col: 4, title: 'One-time report', unit: 'once', cta: 'Buy once' });
+    var grp = F.el('div', 'ucards'); grp.setAttribute('role', 'radiogroup'); grp.setAttribute('aria-label', 'Choose an option');
+    var radios = [];
+    function pick(k) {
+      if (state.sel === k) return;
+      state.sel = k;
+      F.trackEvent('flow_interval_changed', k === 'year' ? 'annual' : k === 'month' ? 'monthly' : 'onetime');
+      U.render(root, cfg, state);
+      var again = root.querySelector('.uhd[aria-checked=true]'); if (again) again.focus();
+    }
     defs.forEach(function (d) {
-      var base = d.k === 'once' ? ot.base_minor : (d.o ? d.o.base_minor : null);
-      var card = F.el('div', 'ucard' + (state.sel === d.k ? ' sel' : ''));
-      card.setAttribute('role', 'radio'); card.setAttribute('aria-checked', String(state.sel === d.k));
-      card.tabIndex = state.sel === d.k ? 0 : -1; card.setAttribute('data-kind', d.k);
-      var tid = (cfg.id || 'unlock') + '-t-' + d.k;
-      var top = F.el('div', 'utop'); var t = F.el('h3', null, d.title); t.id = tid; card.setAttribute('aria-labelledby', tid);
-      top.appendChild(t); if (d.badge) top.appendChild(F.el('span', 'badge', d.badge));
-      card.appendChild(top);
-      var price = F.el('div', 'uprice');
-      if (base === null) price.appendChild(F.el('span', 'muted', 'Not available yet'));
+      var isProj = d.k === 'project';
+      var on = !isProj && state.sel === d.k;
+      var base = isProj ? null : d.k === 'once' ? ot.base_minor : (d.o ? d.o.base_minor : null);
+      var card = F.el('div', 'ucard' + (on ? ' sel' : '') + (isProj ? ' project' : ''));
+      card.setAttribute('data-kind', d.k);
+      if (d.flag) card.appendChild(F.el('span', 'uflag' + (isProj ? ' white' : ''), d.flag));
+      var hd;
+      if (isProj) hd = F.el('div', 'uhd');
+      else {
+        hd = F.el('button', 'uhd'); hd.type = 'button'; hd.setAttribute('role', 'radio'); hd.setAttribute('aria-checked', String(on));
+        hd.tabIndex = on ? 0 : -1;
+        hd.addEventListener('click', function () { pick(d.k); });
+        hd.addEventListener('keydown', function (e) {
+          var i = radios.indexOf(hd);
+          if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); radios[(i + 1) % radios.length].click(); }
+          else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); radios[(i + radios.length - 1) % radios.length].click(); }
+        });
+        radios.push(hd);
+      }
+      hd.appendChild(F.el('span', 'uname', d.title));
+      var price = F.el('span', 'uprice');
+      var sub;
+      if (isProj) { price.appendChild(F.el('span', 'pnum', 'By quote')); sub = d.sub; }
+      else if (base === null) { price.appendChild(F.el('span', 'muted', 'Not available yet')); sub = ''; }
       else {
         // Strike only a list price we really charge: the founding option carries it, a list option never does.
         if (d.k !== 'once' && d.o.founding && d.o.struck_minor) price.appendChild(F.el('s', null, F.money(d.o.struck_minor, 'INR')));
-        price.appendChild(document.createTextNode(F.money(base, 'INR')));
-        price.appendChild(F.el('small', null, d.unit + ' + GST'));
+        price.appendChild(F.el('span', 'pnum', F.money(base, 'INR')));
+        price.appendChild(F.el('span', 'pper', d.unit));
+        if (d.k === 'year') sub = (d.o.founding ? 'Founding price, first 50. About ' : 'About ') + F.money(Math.round(base / 1200) * 100, 'INR') + ' a month.';
+        else if (d.k === 'month') sub = (d.o.founding ? 'Founding price, first 50 customers. ' : '') + 'Cancel any time.';
+        else sub = 'Just this scan. No monitoring.';
       }
-      card.appendChild(price);
-      var note;
-      if (d.k === 'year') note = base === null ? '' : (d.o.founding ? 'Founding price, first 50. About ' : 'About ') + F.money(Math.round(base / 1200) * 100, 'INR') + ' a month.';
-      else if (d.k === 'month') note = (d.o && d.o.founding ? 'Founding price, first 50 customers. ' : '') + 'Cancel any time.';
-      else note = 'Just this scan. No monitoring.';
-      card.appendChild(F.el('div', 'unote', note));
+      hd.appendChild(price);
+      hd.appendChild(F.el('span', 'usub', sub));
+      card.appendChild(hd);
       var ul = F.el('ul', 'ufeat');
       FEATURES.forEach(function (f) {
-        var on = f[d.col];
-        var li = F.el('li', on ? null : 'off');
-        li.appendChild(icon(on)); li.appendChild(F.el('span', null, f[0]));
+        var yes = f[d.col];
+        var li = F.el('li', yes ? null : 'off');
+        li.appendChild(icon(yes)); li.appendChild(F.el('span', null, f[0]));
         ul.appendChild(li);
       });
       card.appendChild(ul);
-      function pick() {
-        if (state.sel === d.k) return;
-        state.sel = d.k;
-        F.trackEvent('flow_interval_changed', d.k === 'year' ? 'annual' : d.k === 'month' ? 'monthly' : 'onetime');
-        U.render(root, cfg, state);
-        var again = root.querySelector('.ucard.sel'); if (again) again.focus();
-      }
-      card.addEventListener('click', pick);
-      card.addEventListener('keydown', function (e) {
-        var i = cards.indexOf(card);
-        if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); pick(); }
-        else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); cards[(i + 1) % cards.length].click(); }
-        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); cards[(i + cards.length - 1) % cards.length].click(); }
-      });
-      cards.push(card); grp.appendChild(card);
+      var cta;
+      if (isProj) {
+        if (cfg.onTalk) { cta = F.el('button', 'ucta', 'Talk to us'); cta.type = 'button'; cta.addEventListener('click', function () { cfg.onTalk(cta); }); }
+        else { cta = F.el('a', 'ucta', 'Talk to us'); cta.href = cfg.talkHref; }
+      } else { cta = F.el('button', 'ucta', d.cta); cta.type = 'button'; cta.addEventListener('click', function () { pick(d.k); }); }
+      card.appendChild(cta);
+      grp.appendChild(card);
     });
     sec.appendChild(grp);
 
-    var left = plan && typeof plan.founding_seats_left === 'number' ? plan.founding_seats_left : 0;
-    if (left > 0 && ((yo && yo.founding) || (mo && mo.founding))) sec.appendChild(F.el('p', 'seats', left + ' of 50 founding places open across both frameworks.'));
-
-    // Order summary for the selected card: GST 18% shown, totals exact.
+    // Order summary for the selected card (styled as the mockup's Checkout order summary): GST 18% shown, totals exact.
     var cur = defs.filter(function (d) { return d.k === state.sel; })[0];
     var sum = F.el('div', 'usum'); sum.setAttribute('aria-live', 'polite');
     var base = cur.k === 'once' ? ot.base_minor : (cur.o ? cur.o.base_minor : null);
@@ -177,7 +188,7 @@
       line(what + ' (' + NAMES[cfg.fw] + ')', rupees(base));
       line('GST ' + GST_PERCENT + '%', rupees(gstNow));
       var label, shown, verb, terms;
-      if (cur.k === 'once') { label = 'Pay now'; shown = tot; verb = 'Pay ' + rupees(tot); terms = 'One payment. Credited in full toward a subscription started within 30 days.'; }
+      if (cur.k === 'once') { label = 'Pay now'; shown = tot; verb = 'Pay ' + rupees(tot); terms = 'One payment. Credited in full if you subscribe within 30 days.'; }
       else if (cur.k === 'year') {
         label = s.firstTotal !== null ? 'First charge' : 'Each year'; shown = s.firstTotal !== null ? s.firstTotal : tot;
         if (s.firstTotal !== null) line('One-time report credit', '-' + rupees(s.creditBase), 'credit');
@@ -198,8 +209,13 @@
     sum.appendChild(cta);
     sec.appendChild(sum);
 
+    // Footnote, verbatim from the mockup. The seats sentence appears only while founding places really are open.
+    var left = plan && typeof plan.founding_seats_left === 'number' ? plan.founding_seats_left : 0;
     var offerBase = ot ? F.money(ot.base_minor, 'INR') : '\u20B92,999';
-    sec.appendChild(F.el('p', 'muted ufoot', 'Report prices per domain, + GST. Bought the one-time report? Subscribe within 30 days: 3 months free on monthly, or ' + offerBase + ' off your first year.'));
+    var foot = 'Paid securely with Razorpay: UPI, cards, netbanking. ';
+    if (left > 0 && ((yo && yo.founding) || (mo && mo.founding))) foot += 'Founding monthly price for the first 50 customers: ' + left + ' of 50 left. ';
+    foot += 'Bought the one-time report? Subscribe within 30 days: 3 months free on monthly, or ' + offerBase + ' off your first year.';
+    sec.appendChild(F.el('p', 'ufoot', foot));
     root.appendChild(sec);
   };
 

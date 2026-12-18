@@ -87,43 +87,53 @@ test.describe('flow v2 flag', () => {
     expect(new URL(page.url()).origin).toBe(new URL(siteUrl).origin);
   });
 
-  test('FF6: unlock section: Projects row first, Yearly default, three cards, no project prices', async ({ page, siteUrl }) => {
+  test('FF6: unlock section matches the approved mockup: Project card first, then Yearly (default), Monthly, One-time; no project prices', async ({ page, siteUrl }) => {
     await page.addInitScript(ON);
     await mockPricing(page);
     await page.goto(siteUrl + '/account/pricing.html');
     const sec = page.locator('#unlock');
-    await expect(sec.locator('.unlock-projects')).toContainText('Projects by quote');
-    await expect(sec.locator('.unlock-projects').getByRole('link', { name: 'Talk to us' })).toHaveAttribute('href', /^\/account\/\?enquiry=dpdp_assessment$/);
+    await expect(sec).toContainText('UNLOCK YOUR REPORT');
+    await expect(sec.getByRole('heading', { level: 2 })).toHaveText('What to fix, plus a signed report you can send to buyers');
     const cards = sec.locator('.ucard');
-    await expect(cards).toHaveCount(3);
-    await expect(cards.nth(0)).toContainText('Yearly');
-    await expect(cards.nth(0)).toContainText('BEST VALUE');
-    await expect(cards.nth(0)).toHaveAttribute('aria-checked', 'true');
-    await expect(cards.nth(0)).toContainText('\u20B914,990');
-    await expect(cards.nth(0).locator('s')).toHaveText('\u20B914,990');
-    await expect(cards.nth(0)).toContainText('\u20B99,999');
-    await expect(cards.nth(0)).toContainText('Founding price, first 50. About \u20B9833 a month.');
-    await expect(cards.nth(1).locator('s')).toHaveText('\u20B91,499');
-    await expect(cards.nth(1)).toContainText('Cancel any time.');
-    await expect(cards.nth(2)).toContainText('\u20B92,999');
-    await expect(cards.nth(2)).toContainText('Just this scan. No monitoring.');
-    await expect(cards.nth(2).locator('s')).toHaveCount(0);
+    await expect(cards).toHaveCount(4);
+    await expect(cards.nth(0)).toContainText('Project, done with you');
+    await expect(cards.nth(0)).toContainText('MOST COMPLETE');
+    await expect(cards.nth(0)).toContainText('By quote');
+    await expect(cards.nth(0)).toContainText('DPDP readiness or SOC 2 Type 1. Priced after a short call.');
+    await expect(cards.nth(0).getByRole('link', { name: 'Talk to us' })).toHaveAttribute('href', /^\/account\/\?enquiry=dpdp_assessment$/);
+    await expect(cards.nth(0).getByRole('radio')).toHaveCount(0);
+    await expect(cards.nth(1)).toContainText('Yearly');
+    await expect(cards.nth(1)).toContainText('BEST VALUE');
+    await expect(cards.nth(1).getByRole('radio')).toHaveAttribute('aria-checked', 'true');
+    await expect(cards.nth(1).locator('s')).toHaveText('\u20B914,990');
+    await expect(cards.nth(1)).toContainText('\u20B99,999');
+    await expect(cards.nth(1)).toContainText('Founding price, first 50. About \u20B9833 a month.');
+    await expect(cards.nth(1).getByRole('button', { name: 'Choose yearly' })).toBeVisible();
+    await expect(cards.nth(2).locator('s')).toHaveText('\u20B91,499');
+    await expect(cards.nth(2)).toContainText('Cancel any time.');
+    await expect(cards.nth(2).getByRole('button', { name: 'Choose monthly' })).toBeVisible();
+    await expect(cards.nth(3)).toContainText('\u20B92,999');
+    await expect(cards.nth(3)).toContainText('Just this scan. No monitoring.');
+    await expect(cards.nth(3).locator('s')).toHaveCount(0);
+    await expect(cards.nth(3).getByRole('button', { name: 'Buy once' })).toBeVisible();
     await expect(sec).not.toContainText(/11,988|40,000|1,50,000|\$|USD|DPDP \+ SOC 2/);
-    await expect(sec).toContainText('Report prices per domain, + GST. Bought the one-time report? Subscribe within 30 days: 3 months free on monthly, or \u20B92,999 off your first year.');
+    await expect(sec).toContainText('Report prices per domain, + GST');
+    await expect(sec).toContainText('Paid securely with Razorpay: UPI, cards, netbanking. Founding monthly price for the first 50 customers: 50 of 50 left. Bought the one-time report? Subscribe within 30 days: 3 months free on monthly, or \u20B92,999 off your first year.');
   });
 
-  test('FF6b: same six feature rows on every card, one-time crossed on the last three, SVG labels', async ({ page, siteUrl }) => {
+  test('FF6b: eight feature rows on every card; project ticks the two project-only rows and not monitoring; SVG labels', async ({ page, siteUrl }) => {
     await page.addInitScript(ON);
     await mockPricing(page);
     await page.goto(siteUrl + '/account/pricing.html');
-    const rows = ['What to fix', 'Signed PDF report', 'One re-check after 30 days', 'Monthly re-scan and score history', 'Change alerts', 'A current signed report to share with buyers'];
-    for (let c = 0; c < 3; c++) {
+    const rows = ['What to fix, finding by finding', 'Signed PDF report', 'One re-check after 30 days', 'Monthly re-scan and score history', 'Change alerts when something breaks', 'A current signed report to share with buyers', 'Our team does the readiness work with you', 'SOC 2 report from an independent CPA firm'];
+    // columns: project, yearly, monthly, one-time
+    const ticks = [[1, 1, 1, 0, 0, 0, 1, 1], [1, 1, 1, 1, 1, 1, 0, 0], [1, 1, 1, 1, 1, 1, 0, 0], [1, 1, 1, 0, 0, 0, 0, 0]];
+    for (let c = 0; c < 4; c++) {
       const li = page.locator('.ucard').nth(c).locator('.ufeat li');
-      await expect(li).toHaveCount(6);
-      for (let i = 0; i < 6; i++) {
+      await expect(li).toHaveCount(8);
+      for (let i = 0; i < 8; i++) {
         await expect(li.nth(i)).toContainText(rows[i]);
-        const off = c === 2 && i >= 3;
-        await expect(li.nth(i).locator('svg')).toHaveAttribute('aria-label', off ? 'Not included' : 'Included');
+        await expect(li.nth(i).locator('svg')).toHaveAttribute('aria-label', ticks[c][i] ? 'Included' : 'Not included');
       }
     }
   });
@@ -137,10 +147,10 @@ test.describe('flow v2 flag', () => {
     await expect(sum).toContainText('GST 18%');
     await expect(sum).toContainText('\u20B911,798.82');
     await expect(sum.getByRole('button')).toHaveText('Set up autopay: \u20B911,798.82 / yr');
-    await page.locator('.ucard[data-kind=month]').click();
+    await page.locator('.ucard[data-kind=month] .uhd').click();
     await expect(sum).toContainText('\u20B91,178.82');
     await expect(sum.getByRole('button')).toHaveText('Set up autopay: \u20B91,178.82 / mo');
-    await page.locator('.ucard[data-kind=once]').click();
+    await page.locator('.ucard[data-kind=once] .uhd').click();
     await expect(sum).toContainText('\u20B93,538.82');
     await expect(sum.getByRole('button')).toHaveText('Pay \u20B93,538.82');
   });
@@ -152,7 +162,7 @@ test.describe('flow v2 flag', () => {
     await expect(page.locator('#unlock s')).toHaveCount(0);
     await expect(page.locator('#unlock')).not.toContainText('Founding');
     await expect(page.locator('#unlock')).not.toContainText('founding places');
-    await expect(page.locator('.ucard').first()).toContainText('\u20B914,990');
+    await expect(page.locator('.ucard').nth(1)).toContainText('\u20B914,990');
   });
 
   test('FF6e: framework toggle switches DPDP and SOC 2 at the same price; ?product=both lands on DPDP', async ({ page, siteUrl }) => {
@@ -161,8 +171,8 @@ test.describe('flow v2 flag', () => {
     await page.goto(siteUrl + '/account/pricing.html?product=both');
     await expect(page.locator('.unlock .toggle button[aria-pressed=true]')).toHaveText('DPDP');
     await page.locator('.unlock .toggle button', { hasText: 'SOC 2' }).click();
-    await expect(page.locator('.unlock-projects a')).toHaveAttribute('href', '/account/?enquiry=soc2_type1');
-    await expect(page.locator('.ucard').first()).toContainText('\u20B99,999');
+    await expect(page.locator('.ucard.project a')).toHaveAttribute('href', '/account/?enquiry=soc2_type1');
+    await expect(page.locator('.ucard').nth(1)).toContainText('\u20B99,999');
   });
 
   test('FF6f: onetime_credit from the API shows the credit note', async ({ page, siteUrl }) => {
@@ -178,7 +188,7 @@ test.describe('flow v2 flag', () => {
     await mockPricing(page, { plans: [planOf('soc2', 0, false), planOf('dpdp', 0, false)] });
     await page.goto(siteUrl + '/account/pricing.html');
     await expect(page.locator('.usum .otp')).toHaveText(OTP);
-    await page.locator('.ucard[data-kind=month]').click();
+    await page.locator('.ucard[data-kind=month] .uhd').click();
     await expect(page.locator('.usum .otp')).toHaveCount(0);
   });
 
@@ -208,7 +218,7 @@ test.describe('flow v2 flag', () => {
     let body = '';
     await page.route('**/api/v1/flow/checkout/once', (r: any) => { body = r.request().postData() || ''; r.fulfill({ status: 409, json: { error: 'already_purchased' } }); });
     await page.goto(siteUrl + '/account/pricing.html');
-    await page.locator('.ucard[data-kind=once]').click();
+    await page.locator('.ucard[data-kind=once] .uhd').click();
     await page.locator('.usum').getByRole('button').click();
     await expect(page.locator('#pmsg .err')).toContainText('already bought');
     expect(JSON.parse(body)).toEqual({ framework: 'soc2' });
@@ -219,15 +229,15 @@ test.describe('flow v2 flag', () => {
   const scan = (over: any) => ({ framework: 'dpdp', kind: 'free', scanned_at: '2026-12-17 10:00:00', demo: false, score: { value: 40, of: 100, kind: 'score' }, findings: FIND, locked: ['what_to_fix', 'rescan', 'signed_report'], ...over });
   const dashMe = (scans: any[], extra: any = {}) => ({ domain: 'example.com', email: 'a@example.com', free_scan: 'done', scans, history: [], enquiries: [], rescans: { used: 0, limit: 10 }, entitlement: { active: false, frameworks: [] }, ...extra });
 
-  test('FF16: dashboard paywall shows the unlock section with Projects row and no project prices', async ({ page, siteUrl }) => {
+  test('FF16: dashboard paywall shows the unlock section with the Project card and no project prices', async ({ page, siteUrl }) => {
     await page.addInitScript(() => { (window as any).JURO_FLOW_V2 = true; sessionStorage.setItem('juro_session', 't'); });
     await mockPricing(page);
     await page.route('**/api/v1/flow/me', (r: any) => r.fulfill({ json: dashMe([scan({})]) }));
     await page.goto(siteUrl + '/account/');
-    await expect(page.locator('#unlock-dpdp .ucard')).toHaveCount(3);
-    await expect(page.locator('#unlock-dpdp .unlock-projects')).toContainText('Projects by quote');
+    await expect(page.locator('#unlock-dpdp .ucard')).toHaveCount(4);
+    await expect(page.locator('#unlock-dpdp .ucard.project')).toContainText('By quote');
     await expect(page.locator('main')).not.toContainText(/40,000|1,50,000|40k|1\.5L/);
-    await page.locator('#unlock-dpdp .unlock-projects button').click();
+    await page.locator('#unlock-dpdp .ucard.project button').click();
     await expect(page.locator('dialog.enq')).toBeVisible();
     await expect(page.locator('dialog.enq')).not.toContainText(/\u20B9\s?\d/);
   });
@@ -242,7 +252,7 @@ test.describe('flow v2 flag', () => {
     await expect(page.getByRole('button', { name: 'Download signed report (PDF)' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Use your re-check' })).toBeDisabled();
     await expect(page.locator('.scan')).toContainText('Your re-check opens on');
-    await expect(page.locator('#unlock-dpdp .ucard')).toHaveCount(2);
+    await expect(page.locator('#unlock-dpdp .ucard')).toHaveCount(3);
     await expect(page.locator('#unlock-dpdp .note')).toContainText('3 months free on monthly');
   });
 
