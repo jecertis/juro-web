@@ -3,8 +3,6 @@
 (function () {
   var F = window.JuroFlow;
   var U = (F.unlock = {});
-  // One plan covers every report (ruled 2026-12-18). The API still wants a framework until its change lands: this is a constant, not a choice.
-  var API_FW = 'dpdp';
   var GST_PERCENT = 18;
   var NS = 'http://www.w3.org/2000/svg';
 
@@ -39,8 +37,7 @@
     return s;
   }
 
-  // One plan for every report: take the plan the API lists (the DPDP one until the API drops the per-framework split).
-  function planFor(plans, single) { if (single && Array.isArray(single.options)) return single; var l = plans || []; return l.filter(function (p) { return p.product === API_FW; })[0] || l[0]; }
+  function planFor(plans, single) { if (single && Array.isArray(single.options)) return single; return (plans || [])[0]; }
   function optFor(plan, interval) {
     if (!plan) return null;
     return plan.options.filter(function (o) { return o.interval === interval && o.currency === 'INR'; })[0] || null;
@@ -171,7 +168,7 @@
         price.appendChild(F.el('span', 'pper', d.unit));
         if (d.k === 'year') sub = (d.o.founding ? 'Founding price, first 50. About ' : 'About ') + F.money(Math.round(base / 1200) * 100, 'INR') + ' a month.';
         else if (d.k === 'month') sub = (d.o.founding ? 'Founding price, first 50 customers. ' : '') + 'Cancel any time.';
-        else sub = 'Just this scan. No monitoring.';
+        else sub = 'Your current DPDP and SOC 2 results, one time. No monitoring.';
       }
       hd.appendChild(price);
       hd.appendChild(F.el('span', 'usub', sub));
@@ -230,7 +227,7 @@
     btn.disabled = true; btn.textContent = 'Opening checkout...';
     if (kind === 'once') {
       F.trackEvent('flow_onetime_clicked', source);
-      F.call('POST', '/flow/checkout/once', withBilling({ framework: API_FW }, opts)).then(function (r) {
+      F.call('POST', '/flow/checkout/once', withBilling({}, opts)).then(function (r) {
         if (r.status === 401) { F.clearSession(); location.href = '/account/'; return; }
         if (!r.ok) return opts.onError && opts.onError(r.body.error) ? reset() : fail(F.err(r.body.error));
         var b = r.body;
@@ -256,7 +253,7 @@
       return;
     }
     F.trackEvent('flow_subscribe_clicked', source);
-    F.call('POST', '/flow/checkout', withBilling({ product: API_FW, interval: kind === 'year' ? 'annual' : 'monthly', currency: 'INR' }, opts)).then(function (r) {
+    F.call('POST', '/flow/checkout', withBilling({ interval: kind === 'year' ? 'annual' : 'monthly', currency: 'INR' }, opts)).then(function (r) {
       if (r.status === 401) { F.clearSession(); location.href = '/account/'; return; }
       if (!r.ok) return opts.onError && opts.onError(r.body.error) ? reset() : fail(F.err(r.body.error));
       try { if (typeof r.body.credit_minor === 'number' && r.body.credit_minor > 0) sessionStorage.setItem('juro_upgrade_refund', '1'); else sessionStorage.removeItem('juro_upgrade_refund'); } catch (e) {}

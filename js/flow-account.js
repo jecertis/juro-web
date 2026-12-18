@@ -211,7 +211,7 @@
     if (!entitled) return wrap;
 
     var act = F.el('div', 'actions');
-    var ot = once ? (me.one_time || []).filter(function (x) { return x.framework === s.framework; }).sort(function (a, b) { return (a.recheck.used ? 1 : 0) - (b.recheck.used ? 1 : 0); })[0] : null;
+    var ot = once ? (me.one_time || []).filter(function (x) { return !x.frameworks || x.frameworks.indexOf(s.framework) !== -1; }).sort(function (a, b) { return (a.recheck.used ? 1 : 0) - (b.recheck.used ? 1 : 0); })[0] : null;
     var rs = F.el('button', 'btn yellow', once ? 'Use your re-check' : 'Re-scan now'); rs.type = 'button';
     rs.addEventListener('click', function () {
       rs.disabled = true; rs.textContent = 'Scanning...';
@@ -242,7 +242,7 @@
     c.appendChild(status);
     if (once) {
       if (rcNote) c.appendChild(rcNote);
-      c.appendChild(F.el('p', 'muted', 'This report covers the scan you bought, plus one re-check 30 days after payment. Monthly re-scans, score history and change alerts come with a subscription.'));
+      c.appendChild(F.el('p', 'muted', 'This report covers your DPDP and SOC 2 results at purchase, plus one re-check of either, 30 days after payment. Monthly re-scans, score history and change alerts come with a subscription.'));
       return wrap;
     }
     c.appendChild(F.el('p', 'muted', 'Fixed something? Re-scan, then send buyers a report that shows it. Re-scans used: ' + me.rescans.used + ' of ' + me.rescans.limit + ' in the last 30 days. Local demo reports carry a sha256 digest and are marked unsigned.'));

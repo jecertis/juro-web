@@ -39,7 +39,7 @@
       if (base === null) note = 'Not available yet';
       else if (r.k === 'year') note = 'About ' + F.money(Math.round(base / 1200) * 100, 'INR') + ' a month, billed yearly' + (o.founding ? '. Founding price, first 50' : '');
       else if (r.k === 'month') note = o.founding && o.struck_minor ? 'Founding price, first 50 customers. List ' + F.money(o.struck_minor, 'INR') : 'Cancel any time';
-      else note = 'Just this scan: signed report, fix guide, one re-check after 30 days';
+      else note = 'Your current DPDP and SOC 2 results: fixes, signed report, one re-check after 30 days';
       left.appendChild(F.el('span', 'co-plan-n', note));
       b.appendChild(left);
       b.appendChild(F.el('span', 'co-plan-p', base === null ? '' : F.money(base, 'INR') + r.unit));

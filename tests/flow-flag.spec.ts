@@ -116,7 +116,7 @@ test.describe('flow v2 flag', () => {
     await expect(cards.nth(2)).toContainText('Cancel any time.');
     await expect(cards.nth(2).getByRole('link', { name: 'Choose monthly' })).toHaveAttribute('href', '/start/?type=dpdp');
     await expect(cards.nth(3)).toContainText('\u20B92,999');
-    await expect(cards.nth(3)).toContainText('Just this scan. No monitoring.');
+    await expect(cards.nth(3)).toContainText('Your current DPDP and SOC 2 results, one time. No monitoring.');
     await expect(cards.nth(3).locator('s')).toHaveCount(0);
     await expect(cards.nth(3).getByRole('link', { name: 'Buy once' })).toHaveAttribute('href', '/start/?type=dpdp');
     await expect(sec.locator('.usum')).toHaveCount(0);
@@ -234,7 +234,7 @@ test.describe('flow v2 flag', () => {
     await expect(page.getByLabel('State')).toHaveValue('27');
     await payBtn(page).click();
     await page.waitForURL(/rzp\.io/);
-    expect(seen.body).toEqual({ product: 'dpdp', interval: 'annual', currency: 'INR', billing: { company_name: 'Acme Test Pvt Ltd', gstin: G27, state: '27' } });
+    expect(seen.body).toEqual({ interval: 'annual', currency: 'INR', billing: { company_name: 'Acme Test Pvt Ltd', gstin: G27, state: '27' } });
     expect(page.url()).not.toContain(G27);
     expect(seen.events.join('|')).not.toMatch(/Acme|AAAAA0000A/);
     expect(seen.logs.join('|')).not.toMatch(/Acme|AAAAA0000A/);
@@ -299,7 +299,7 @@ test.describe('flow v2 flag', () => {
     await page.getByLabel('GSTIN (optional, for input credit)').fill(G27);
     await payBtn(page).click();
     await expect(page.locator('#cmsg .err')).toContainText('already bought');
-    expect(body).toEqual({ framework: 'dpdp', billing: { company_name: 'Acme Test Pvt Ltd', gstin: G27, state: '27' } });
+    expect(body).toEqual({ billing: { company_name: 'Acme Test Pvt Ltd', gstin: G27, state: '27' } });
   });
 
   test('FF6o: server billing error codes show next to the right field, never as raw codes', async ({ page, siteUrl }) => {
@@ -409,8 +409,21 @@ test.describe('flow v2 flag', () => {
     await page.goto(siteUrl + '/account/checkout.html?plan=once');
     await page.locator('.usum').getByRole('button', { name: /Pay/ }).click();
     await expect(page.locator('#cmsg .err')).toContainText('already bought');
-    expect(JSON.parse(body)).toEqual({ framework: 'dpdp' }); // constant until the API drops the framework param
+    expect(JSON.parse(body)).toEqual({}); // one plan: no framework or product in the body
     expect(events.join('|')).toContain('flow_onetime_clicked');
+  });
+
+  test('FF7h: checkout errors read as plain sentences; the subscribe body carries only interval and currency', async ({ page, siteUrl }) => {
+    await authed(page);
+    await mockPricing(page);
+    let sub = '';
+    for (const [url, err, text] of [['checkout/once', 'no_scan', 'Run a free scan first'], ['checkout', 'already_subscribed', 'already has an active subscription']] as const) {
+      await page.route('**/api/v1/flow/' + url, (r: any) => { if (url === 'checkout') sub = r.request().postData() || ''; r.fulfill({ status: 409, json: { error: err } }); });
+      await page.goto(siteUrl + '/account/checkout.html?plan=' + (url === 'checkout' ? 'year' : 'once'));
+      await page.locator('.usum').getByRole('button', { name: /Pay|autopay/ }).click();
+      await expect(page.locator('#cmsg .err')).toContainText(text);
+    }
+    expect(JSON.parse(sub)).toEqual({ interval: 'annual', currency: 'INR' });
   });
 
   const FIND = [{ sev: 'high', title: 'No cookie banner', desc: 'No cookie banner', rule: 'r1' }];
@@ -459,7 +472,7 @@ test.describe('flow v2 flag', () => {
     await page.addInitScript(() => { (window as any).JURO_FLOW_V2 = true; sessionStorage.setItem('juro_session', 't'); });
     await mockPricing(page, { onetime_credit: { credit_base_minor: 299900, credit_gst_minor: 53982, plus_gst: true, free_months_if_monthly: 3, expires_at: '2027-01-10T00:00:00Z' } });
     const fixed = [{ ...FIND[0], remediation: 'Add a consent banner' }];
-    await page.route('**/api/v1/flow/me', (r: any) => r.fulfill({ json: dashMe([scan({ findings: fixed, locked: ['rescan'], one_time_unlocked: true })], { one_time: [{ purchase_id: 'o1', framework: 'dpdp', paid_at: '2026-12-17 10:00:00', audit_ids: ['a'], recheck: { available_at: '2027-01-16 10:00:00', used: false, available_now: false } }] }) }) );
+    await page.route('**/api/v1/flow/me', (r: any) => r.fulfill({ json: dashMe([scan({ findings: fixed, locked: ['rescan'], one_time_unlocked: true })], { one_time: [{ purchase_id: 'o1', frameworks: ['dpdp', 'soc2'], paid_at: '2026-12-17 10:00:00', audit_ids: ['a'], recheck: { available_at: '2027-01-16 10:00:00', used: false, available_now: false } }] }) }) );
     await page.goto(siteUrl + '/account/');
     await expect(page.locator('.fix')).toContainText('Add a consent banner');
     await expect(page.getByRole('button', { name: 'Download signed report (PDF)' })).toBeVisible();
