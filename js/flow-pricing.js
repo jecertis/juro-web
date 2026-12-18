@@ -1,5 +1,5 @@
 // /account/pricing.html : report pricing v3. Unlock section (Projects row, Yearly / Monthly / One-time),
-// real founding seats, honest strikeout, order summary with GST. Checkout is in flow-unlock.js.
+// real founding seats, honest strikeout. The cards link to /account/checkout.html (flow-checkout.js).
 (function () {
   var F = window.JuroFlow;
   var $ = function (id) { return document.getElementById(id); };
@@ -26,8 +26,7 @@
       credit: pricing.onetime_credit || null, otpNotice: typeof pricing.renewal_otp_notice === 'string' ? pricing.renewal_otp_notice : '',
       source: 'pricing', loggedIn: !!F.session(),
       onFramework: function (k) { fw = k; draw(); },
-      talkHref: '/account/?enquiry=' + svc,
-      onBuy: function (kind, btn) { F.unlock.buy(kind, fw, btn, $('pmsg'), 'pricing'); }
+      talkHref: '/account/?enquiry=' + svc
     }, state);
   }
 

@@ -62,9 +62,41 @@
     return out;
   };
 
+  /** Link from a card to the separate checkout page, plan and framework preselected. */
+  U.checkoutHref = function (kind, fw) {
+    return '/account/checkout.html?plan=' + (kind === 'month' ? 'month' : kind === 'once' ? 'once' : 'year') + '&fw=' + (fw === 'soc2' ? 'soc2' : 'dpdp');
+  };
+
+  /**
+   * Order summary for one plan, pure data. o = { kind, fw, base (minor), gstMinor? (once: from the API), credit, otpNotice, needsOtp }.
+   * Returns { what, base, gst, credit: {label,value}|null, totalLabel, total, cta, terms, otp }.
+   */
+  U.orderSummary = function (o) {
+    var s = U.summary(o.kind, o.base, o.credit);
+    var gstNow = o.kind === 'once' && typeof o.gstMinor === 'number' ? o.gstMinor : s.gst;
+    var tot = o.base + gstNow;
+    var out = { base: o.base, gst: gstNow, credit: null, otp: '' };
+    out.what = (o.kind === 'once' ? 'One-time report' : o.kind === 'year' ? 'Monitoring, yearly' : 'Monitoring, monthly') + ' (' + NAMES[o.fw] + ')';
+    if (o.kind === 'once') { out.totalLabel = 'Pay now'; out.total = tot; out.cta = 'Pay ' + rupees(tot); out.terms = 'One payment. Credited in full if you subscribe within 30 days.'; }
+    else if (o.kind === 'year') {
+      out.totalLabel = s.firstTotal !== null ? 'First charge' : 'Each year'; out.total = s.firstTotal !== null ? s.firstTotal : tot;
+      if (s.firstTotal !== null) out.credit = { label: 'One-time report credit', value: '-' + rupees(s.creditBase) };
+      out.cta = 'Set up autopay: ' + rupees(out.total) + (s.firstTotal !== null ? ' first year' : ' / yr');
+      out.terms = 'You approve an autopay mandate once (UPI or card). Renews yearly' + (s.firstTotal !== null ? ' at ' + rupees(tot) : '') + '; cancel any time from your dashboard.';
+    } else {
+      out.totalLabel = s.freeMonths ? 'Each month, after 3 free months' : 'Each month'; out.total = tot;
+      if (s.freeMonths) out.credit = { label: 'One-time report credit', value: 'First 3 months free' };
+      out.cta = 'Set up autopay: ' + rupees(tot) + ' / mo';
+      out.terms = 'You approve an autopay mandate once (UPI or card). Renews monthly; cancel any time from your dashboard.';
+    }
+    if (o.kind !== 'once' && o.needsOtp && o.otpNotice) out.otp = o.otpNotice;
+    return out;
+  };
+  U.plan = planFor; U.opt = optFor;
+
   /**
    * cfg: { id, fw, plans, oneTime, credit, otpNotice, source ('dashboard'|'pricing'), fwChoice, omitOnetime,
-   *        onFramework(fw), onTalk(btn)|talkHref, onBuy(kind, btn), loggedIn }
+   *        onFramework(fw), onTalk(btn)|talkHref, loggedIn }
    */
   U.render = function (root, cfg, state) {
     state = state || { sel: 'year' };
@@ -166,48 +198,12 @@
       if (isProj) {
         if (cfg.onTalk) { cta = F.el('button', 'ucta', 'Talk to us'); cta.type = 'button'; cta.addEventListener('click', function () { cfg.onTalk(cta); }); }
         else { cta = F.el('a', 'ucta', 'Talk to us'); cta.href = cfg.talkHref; }
-      } else { cta = F.el('button', 'ucta', d.cta); cta.type = 'button'; cta.addEventListener('click', function () { pick(d.k); }); }
+      } else if (base === null) { cta = F.el('button', 'ucta', 'Not available'); cta.type = 'button'; cta.disabled = true; }
+      else { cta = F.el('a', 'ucta', d.cta); cta.href = cfg.loggedIn === false ? '/start/?type=' + (cfg.fw === 'soc2' ? 'soc2' : 'dpdp') : U.checkoutHref(d.k, cfg.fw); }
       card.appendChild(cta);
       grp.appendChild(card);
     });
     sec.appendChild(grp);
-
-    // Order summary for the selected card (styled as the mockup's Checkout order summary): GST 18% shown, totals exact.
-    var cur = defs.filter(function (d) { return d.k === state.sel; })[0];
-    var sum = F.el('div', 'usum'); sum.setAttribute('aria-live', 'polite');
-    var base = cur.k === 'once' ? ot.base_minor : (cur.o ? cur.o.base_minor : null);
-    var cta = F.el('button', 'btn yellow', ''); cta.type = 'button';
-    if (base === null) { sum.appendChild(F.el('p', 'muted', 'This option is not on sale yet. Email help@jurocompliant.com.')); cta.disabled = true; cta.textContent = 'Not available'; }
-    else {
-      var s = U.summary(cur.k, base, cfg.credit);
-      var gstNow = cur.k === 'once' && typeof ot.gst_minor === 'number' ? ot.gst_minor : s.gst;
-      var tot = base + gstNow;
-      sum.appendChild(F.el('p', 'usum-h', 'ORDER SUMMARY'));
-      function line(a, b, cls) { var r = F.el('div', 'usum-row' + (cls ? ' ' + cls : '')); r.appendChild(F.el('span', null, a)); r.appendChild(F.el('span', null, b)); sum.appendChild(r); }
-      var what = cur.k === 'once' ? 'One-time report' : cur.k === 'year' ? 'Monitoring, yearly' : 'Monitoring, monthly';
-      line(what + ' (' + NAMES[cfg.fw] + ')', rupees(base));
-      line('GST ' + GST_PERCENT + '%', rupees(gstNow));
-      var label, shown, verb, terms;
-      if (cur.k === 'once') { label = 'Pay now'; shown = tot; verb = 'Pay ' + rupees(tot); terms = 'One payment. Credited in full if you subscribe within 30 days.'; }
-      else if (cur.k === 'year') {
-        label = s.firstTotal !== null ? 'First charge' : 'Each year'; shown = s.firstTotal !== null ? s.firstTotal : tot;
-        if (s.firstTotal !== null) line('One-time report credit', '-' + rupees(s.creditBase), 'credit');
-        verb = 'Set up autopay: ' + rupees(shown) + (s.firstTotal !== null ? ' first year' : ' / yr');
-        terms = 'You approve an autopay mandate once (UPI or card). Renews yearly' + (s.firstTotal !== null ? ' at ' + rupees(tot) : '') + '; cancel any time from your dashboard.';
-      } else {
-        label = s.freeMonths ? 'Each month, after 3 free months' : 'Each month'; shown = tot;
-        if (s.freeMonths) line('One-time report credit', 'First 3 months free', 'credit');
-        verb = 'Set up autopay: ' + rupees(tot) + ' / mo';
-        terms = 'You approve an autopay mandate once (UPI or card). Renews monthly; cancel any time from your dashboard.';
-      }
-      var totRow = F.el('div', 'usum-total'); totRow.appendChild(F.el('span', null, label)); totRow.appendChild(F.el('b', null, rupees(shown))); sum.appendChild(totRow);
-      sum.appendChild(F.el('p', 'muted usum-terms', terms));
-      if (cur.k !== 'once' && cur.o && cur.o.renewal_needs_otp && cfg.otpNotice) sum.appendChild(F.el('p', 'muted otp', cfg.otpNotice));
-      cta.textContent = cfg.loggedIn === false ? 'Start with a free scan' : verb;
-    }
-    cta.addEventListener('click', function () { cfg.onBuy(cur.k, cta); });
-    sum.appendChild(cta);
-    sec.appendChild(sum);
 
     // Footnote, verbatim from the mockup. The seats sentence appears only while founding places really are open.
     var left = plan && typeof plan.founding_seats_left === 'number' ? plan.founding_seats_left : 0;

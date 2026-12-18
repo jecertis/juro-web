@@ -44,6 +44,8 @@ test.describe('flow v2 flag', () => {
     await page.waitForURL(/\/dpdp\/$/);
     await page.goto(siteUrl + '/account/pricing.html');
     await page.waitForURL(/\/pricing\.html$/);
+    await page.goto(siteUrl + '/account/checkout.html?plan=once');
+    await page.waitForURL(/\/pricing\.html$/);
     await page.goto(siteUrl + '/account/');
     await page.waitForURL(new RegExp('^' + siteUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '/$'));
   });
@@ -108,14 +110,15 @@ test.describe('flow v2 flag', () => {
     await expect(cards.nth(1).locator('s')).toHaveText('\u20B914,990');
     await expect(cards.nth(1)).toContainText('\u20B99,999');
     await expect(cards.nth(1)).toContainText('Founding price, first 50. About \u20B9833 a month.');
-    await expect(cards.nth(1).getByRole('button', { name: 'Choose yearly' })).toBeVisible();
+    await expect(cards.nth(1).getByRole('link', { name: 'Choose yearly' })).toHaveAttribute('href', '/start/?type=dpdp');
     await expect(cards.nth(2).locator('s')).toHaveText('\u20B91,499');
     await expect(cards.nth(2)).toContainText('Cancel any time.');
-    await expect(cards.nth(2).getByRole('button', { name: 'Choose monthly' })).toBeVisible();
+    await expect(cards.nth(2).getByRole('link', { name: 'Choose monthly' })).toHaveAttribute('href', '/start/?type=dpdp');
     await expect(cards.nth(3)).toContainText('\u20B92,999');
     await expect(cards.nth(3)).toContainText('Just this scan. No monitoring.');
     await expect(cards.nth(3).locator('s')).toHaveCount(0);
-    await expect(cards.nth(3).getByRole('button', { name: 'Buy once' })).toBeVisible();
+    await expect(cards.nth(3).getByRole('link', { name: 'Buy once' })).toHaveAttribute('href', '/start/?type=dpdp');
+    await expect(sec.locator('.usum')).toHaveCount(0);
     await expect(sec).not.toContainText(/11,988|40,000|1,50,000|\$|USD|DPDP \+ SOC 2/);
     await expect(sec).toContainText('Report prices per domain, + GST');
     await expect(sec).toContainText('Paid securely with Razorpay: UPI, cards, netbanking. Founding monthly price for the first 50 customers: 50 of 50 left. Bought the one-time report? Subscribe within 30 days: 3 months free on monthly, or \u20B92,999 off your first year.');
@@ -138,21 +141,62 @@ test.describe('flow v2 flag', () => {
     }
   });
 
-  test('FF6c: order summary shows GST 18% and the exact totals for each card; CTA copy follows', async ({ page, siteUrl }) => {
+  const authed = async (page: any, me: any = {}) => {
     await page.addInitScript(() => { (window as any).JURO_FLOW_V2 = true; sessionStorage.setItem('juro_session', 't'); });
-    await page.route('**/api/v1/flow/me', (r: any) => r.fulfill({ json: { domain: 'example.com', email: 'a@example.com', scans: [], history: [], entitlement: { active: false, frameworks: [] } } }));
+    await page.route('**/api/v1/flow/me', (r: any) => r.fulfill({ json: { domain: 'example.com', email: 'a@example.com', scans: [], history: [], entitlement: { active: false, frameworks: [] }, ...me } }));
+  };
+
+  test('FF6c: checkout page shows GST 18% and the exact totals for each plan; pay button copy follows; plan param preselects', async ({ page, siteUrl }) => {
+    await authed(page);
     await mockPricing(page);
-    await page.goto(siteUrl + '/account/pricing.html');
+    await page.goto(siteUrl + '/account/checkout.html');
     const sum = page.locator('.usum');
+    await expect(page.locator('h1')).toHaveText('Checkout');
+    await expect(page.locator('#forline')).toContainText('Report for example.com. The invoice comes from JeCertis Private Limited with GST.');
+    await expect(page.locator('#coPlans [aria-checked=true]')).toContainText('Yearly');
     await expect(sum).toContainText('GST 18%');
     await expect(sum).toContainText('\u20B911,798.82');
     await expect(sum.getByRole('button')).toHaveText('Set up autopay: \u20B911,798.82 / yr');
-    await page.locator('.ucard[data-kind=month] .uhd').click();
+    await page.locator('#coPlans [data-kind=month]').click();
     await expect(sum).toContainText('\u20B91,178.82');
     await expect(sum.getByRole('button')).toHaveText('Set up autopay: \u20B91,178.82 / mo');
-    await page.locator('.ucard[data-kind=once] .uhd').click();
+    expect(page.url()).toContain('plan=month');
+    await page.locator('#coPlans [data-kind=once]').click();
     await expect(sum).toContainText('\u20B93,538.82');
     await expect(sum.getByRole('button')).toHaveText('Pay \u20B93,538.82');
+    await expect(sum).toContainText('Terms');
+    await expect(sum.getByRole('link', { name: 'Refund policy' })).toHaveAttribute('href', '/refund-policy');
+    await page.goto(siteUrl + '/account/checkout.html?plan=once&fw=soc2');
+    await expect(page.locator('#coPlans [aria-checked=true]')).toContainText('One-time report');
+    await expect(sum).toContainText('(SOC 2)');
+  });
+
+  test('FF6i: signed in, card buttons go to the checkout page with plan and framework preselected', async ({ page, siteUrl }) => {
+    await authed(page);
+    await mockPricing(page);
+    await page.goto(siteUrl + '/account/pricing.html?product=dpdp');
+    const hrefs = () => page.locator('.ucard a.ucta').evaluateAll((a) => a.map((x) => x.getAttribute('href')));
+    expect(await hrefs()).toEqual(['/account/?enquiry=dpdp_assessment', '/account/checkout.html?plan=year&fw=dpdp', '/account/checkout.html?plan=month&fw=dpdp', '/account/checkout.html?plan=once&fw=dpdp']);
+    await page.locator('.unlock .toggle button', { hasText: 'SOC 2' }).click();
+    expect((await hrefs())[3]).toBe('/account/checkout.html?plan=once&fw=soc2');
+    await page.getByRole('link', { name: 'Choose monthly' }).click();
+    await page.waitForURL(/\/account\/checkout\.html\?plan=month&fw=soc2$/);
+    await expect(page.locator('#coPlans [aria-checked=true]')).toContainText('Monthly');
+  });
+
+  test('FF6g: checkout collects no billing fields the API would drop: no inputs on the page, email shown read-only', async ({ page, siteUrl }) => {
+    await authed(page);
+    await mockPricing(page);
+    await page.goto(siteUrl + '/account/checkout.html');
+    await expect(page.locator('#coEmail')).toHaveText('a@example.com');
+    await expect(page.locator('main input, main select, main textarea')).toHaveCount(0);
+  });
+
+  test('FF6h: checkout without a session sends the visitor to /start/', async ({ page, siteUrl }) => {
+    await page.addInitScript(ON);
+    await mockPricing(page);
+    await page.goto(siteUrl + '/account/checkout.html?fw=soc2');
+    await page.waitForURL(/\/start\/\?type=soc2$/);
   });
 
   test('FF6d: after seat 50 the list price is shown with no strike and no founding copy', async ({ page, siteUrl }) => {
@@ -180,15 +224,21 @@ test.describe('flow v2 flag', () => {
     await mockPricing(page, { onetime_credit: { credit_base_minor: 299900, credit_gst_minor: 53982, plus_gst: true, free_months_if_monthly: 3, expires_at: '2027-01-10T00:00:00Z' } });
     await page.goto(siteUrl + '/account/pricing.html');
     await expect(page.locator('#unlock .note')).toContainText('3 months free on monthly, or \u20B92,999 off your first year');
+    await authed(page);
+    await page.goto(siteUrl + '/account/checkout.html');
     await expect(page.locator('.usum')).toContainText('\u20B98,260.00');
+    await expect(page.locator('.usum')).toContainText('-\u20B92,999.00');
+    await page.locator('#coPlans [data-kind=month]').click();
+    await expect(page.locator('.usum')).toContainText('First 3 months free');
   });
 
   test('FF7: OTP notice comes from the API and shows only on options that need it (yearly list)', async ({ page, siteUrl }) => {
     await page.addInitScript(ON);
     await mockPricing(page, { plans: [planOf('soc2', 0, false), planOf('dpdp', 0, false)] });
-    await page.goto(siteUrl + '/account/pricing.html');
+    await authed(page);
+    await page.goto(siteUrl + '/account/checkout.html');
     await expect(page.locator('.usum .otp')).toHaveText(OTP);
-    await page.locator('.ucard[data-kind=month] .uhd').click();
+    await page.locator('#coPlans [data-kind=month]').click();
     await expect(page.locator('.usum .otp')).toHaveCount(0);
   });
 
@@ -196,6 +246,9 @@ test.describe('flow v2 flag', () => {
     await page.addInitScript(ON);
     await mockPricing(page, { plans: [] });
     await page.goto(siteUrl + '/account/pricing.html');
+    await expect(page.locator('.ucard[data-kind=year] button.ucta')).toBeDisabled();
+    await authed(page);
+    await page.goto(siteUrl + '/account/checkout.html');
     await expect(page.locator('.usum').getByRole('button')).toBeDisabled();
   });
 
@@ -217,10 +270,9 @@ test.describe('flow v2 flag', () => {
     await page.route('**/api/v1/scan-event', (r: any) => { events.push(r.request().postData() || ''); r.fulfill({ status: 204, body: '' }); });
     let body = '';
     await page.route('**/api/v1/flow/checkout/once', (r: any) => { body = r.request().postData() || ''; r.fulfill({ status: 409, json: { error: 'already_purchased' } }); });
-    await page.goto(siteUrl + '/account/pricing.html');
-    await page.locator('.ucard[data-kind=once] .uhd').click();
-    await page.locator('.usum').getByRole('button').click();
-    await expect(page.locator('#pmsg .err')).toContainText('already bought');
+    await page.goto(siteUrl + '/account/checkout.html?plan=once&fw=soc2');
+    await page.locator('.usum').getByRole('button', { name: /Pay/ }).click();
+    await expect(page.locator('#cmsg .err')).toContainText('already bought');
     expect(JSON.parse(body)).toEqual({ framework: 'soc2' });
     expect(events.join('|')).toContain('flow_onetime_clicked');
   });

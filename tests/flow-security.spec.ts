@@ -7,7 +7,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 const ROOT = path.resolve(__dirname, '..');
-const FLOW_PAGES = ['account/index.html', 'account/pricing.html', 'start/index.html'];
+const FLOW_PAGES = ['account/index.html', 'account/pricing.html', 'account/checkout.html', 'start/index.html'];
 const ON = () => { (window as any).JURO_FLOW_V2 = true; };
 const INR = (interval: string, base: number, struck: number) => ({ interval, currency: 'INR', base_minor: base, struck_minor: struck, founding: true, plus_gst: true, renewal_needs_otp: false });
 const PRICING = {
@@ -49,6 +49,8 @@ test.describe('flow security (S11)', () => {
     await expect(page.locator('main')).toBeVisible();
     await page.goto(siteUrl + '/account/pricing.html');
     await expect(page.locator('#unlock')).toBeVisible();
+    await page.goto(siteUrl + '/account/checkout.html');
+    await expect(page.locator('.usum')).toBeVisible();
     await page.goto(siteUrl + '/start/');
     await expect(page.locator('main')).toBeVisible();
     expect(bad).toEqual([]);
@@ -98,7 +100,7 @@ test.describe('flow web nits', () => {
     await page.addInitScript(() => sessionStorage.setItem('juro_session', 't'));
     await mockFlowApi(page);
     await page.route('**/api/v1/flow/checkout', (r: any) => r.fulfill({ json: { subscription_id: 's1', checkout_url, quote: {}, credit_minor: 0 } }));
-    await page.goto(siteUrl + '/account/pricing.html');
+    await page.goto(siteUrl + '/account/checkout.html?plan=year');
     await page.locator('.usum').getByRole('button', { name: /Set up autopay/ }).click();
   }
 
@@ -111,8 +113,8 @@ test.describe('flow web nits', () => {
   for (const bad of ['https://evil.example/pay', 'http://rzp.io/i/abc', 'https://razorpay.com.evil.example/x', 'https://rzp.io@evil.example/x', 'javascript:alert(1)', '//evil.example']) {
     test(`NIT1: checkout refuses ${bad}`, async ({ page, siteUrl }) => {
       await subscribe(page, siteUrl, bad);
-      await expect(page.locator('#pmsg .err')).toContainText('Checkout could not be opened');
-      expect(page.url()).toContain('/account/pricing.html');
+      await expect(page.locator('#cmsg .err')).toContainText('Checkout could not be opened');
+      expect(page.url()).toContain('/account/checkout.html');
       await expect(page.locator('.usum').getByRole('button', { name: /Set up autopay/ })).toBeEnabled();
     });
   }
@@ -122,11 +124,10 @@ test.describe('flow web nits', () => {
     await page.addInitScript(() => sessionStorage.setItem('juro_session', 't'));
     await mockFlowApi(page);
     await page.route('**/api/v1/flow/checkout/once', (r: any) => r.fulfill({ json: { order_id: 'x"><img src=x>', key_id: 'rzp_test_abc123456', amount_minor: 353882, currency: 'INR', checkout_url: 'https://evil.example/' } }));
-    await page.goto(siteUrl + '/account/pricing.html');
-    await page.locator('.ucard[data-kind=once] .uhd').click();
+    await page.goto(siteUrl + '/account/checkout.html?plan=once');
     await page.locator('.usum').getByRole('button', { name: /Pay/ }).click();
-    await expect(page.locator('#pmsg .err')).toContainText('Checkout could not be opened');
-    expect(page.url()).toContain('/account/pricing.html');
+    await expect(page.locator('#cmsg .err')).toContainText('Checkout could not be opened');
+    expect(page.url()).toContain('/account/checkout.html');
   });
 });
 

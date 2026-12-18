@@ -196,7 +196,7 @@ button.uhd:focus-visible,.ucta:focus-visible,.unlock .toggle button:focus-visibl
 .usum{background:#141414;border:1px solid #2A2A2A;color:#fff;border-radius:16px;padding:28px;margin:0;display:flex;flex-direction:column;gap:16px}
 .usum-h{margin:0;font-size:13px;font-weight:700;letter-spacing:1px;color:#F5C518}
 .usum-row,.usum-total{display:flex;justify-content:space-between;gap:12px;font-size:15px}
-.usum-row:nth-of-type(3){color:#CFCFCF}
+.usum-row.dim{color:#CFCFCF}
 .usum-row.credit{color:#F5C518}
 .usum-total{border-top:1px solid #2A2A2A;padding-top:14px;align-items:baseline}
 .usum-total b{font-size:30px;font-weight:800;color:#F5C518}
@@ -209,3 +209,34 @@ button.uhd:focus-visible,.ucta:focus-visible,.unlock .toggle button:focus-visibl
 .flow .unlock p.ueyebrow{line-height:1.4}
 .flow .unlock p.ufoot,.flow .unlock .usum .muted{line-height:19px}
 .flow .unlock .usub{line-height:20px}
+
+/* Report pricing v3, round 2 (founder-ruled 2026-12-18): wide dashboard column, card CTAs are links, separate checkout page. */
+.flow.wide{max-width:1216px;padding-left:2rem;padding-right:2rem}
+.flow a.ucta{color:#fff;text-decoration:none}
+.flow .ucard.sel a.ucta{color:#0B0B0B}
+button.ucta[disabled]{cursor:not-allowed;opacity:.6}
+.flow-checkout{max-width:1040px;padding-left:2rem;padding-right:2rem}
+.co-back{margin:0 0 .75rem;font-size:14px}
+.co-grid{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;margin-top:1.25rem}
+.co-grid[hidden]{display:none}
+.co-pay{flex:999 1 480px;min-width:0;background:#fff;border:1px solid #E4E2DA;border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:20px}
+.flow .co-pay h2{margin:0;font-size:18px;font-weight:700}
+.flow .co-pay h2+#coPlans+h2{margin-top:8px}
+#coPlans{display:flex;flex-direction:column;gap:10px}
+.co-plan{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:64px;padding:14px 18px;border-radius:12px;border:2px solid #E4E2DA;background:#fff;font:inherit;text-align:left;cursor:pointer;color:#111}
+.co-plan.on{border-color:#111;background:#FFF8DC}
+.co-plan:focus-visible{outline:3px solid #0A0A0A;outline-offset:2px}
+.co-plan-l{display:flex;flex-direction:column;gap:2px;min-width:0}
+.co-plan-t{font-size:16px;font-weight:700}
+.co-plan-n{font-size:13px;color:#555;line-height:1.4}
+.co-plan-p{font-size:16px;font-weight:800;white-space:nowrap}
+.co-bill{margin:0;display:grid;gap:6px}
+.co-bill dt{font-size:13px;font-weight:600;color:#333}
+.co-bill dd{margin:0;min-height:44px;display:flex;align-items:center;border:1px solid #D5D2C8;border-radius:8px;padding:0 12px;background:#F6F5F1;font-size:15px;overflow-wrap:anywhere}
+.co-sum{flex:1 1 320px;min-width:280px;background:#0B0B0B;border:0;box-sizing:border-box}
+.co-fine{margin:0;font-size:12px;line-height:18px;color:#A8A8A8}
+.flow .co-fine a{color:#F5C518}
+.co-sum .btn.yellow:disabled{opacity:.6;cursor:not-allowed}
+.flow-checkout .note{margin:1rem 0 0}
+@media (max-width:760px){.flow.wide,.flow-checkout{padding-left:1.25rem;padding-right:1.25rem}.co-pay,.co-sum{padding:20px}}
+#loginForm{max-width:520px}

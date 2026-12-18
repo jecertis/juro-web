@@ -75,16 +75,15 @@
   function offerCard(fw, n, me, omitOnetime) {
     // The unlock section carries its own headline (approved mockup); no extra wrapper heading or frame.
     var c = F.el('div', 'offer-plain');
-    var host = F.el('div'), msg = F.el('div'); msg.setAttribute('role', 'alert');
+    var host = F.el('div');
     var st = unlockState[fw] || (unlockState[fw] = { sel: 'year' });
     F.unlock.render(host, {
       id: 'unlock-' + fw, fw: fw, plans: PRICING.plans || [], oneTime: PRICING.one_time || null, credit: PRICING.onetime_credit || null,
       otpNotice: typeof PRICING.renewal_otp_notice === 'string' ? PRICING.renewal_otp_notice : '', source: 'dashboard',
       omitOnetime: !!omitOnetime, loggedIn: true,
-      onTalk: function (btn) { openEnquiry(F.serviceFor(fw), me, btn, dash.querySelector('.services')); },
-      onBuy: function (kind, btn) { F.unlock.buy(kind, fw, btn, msg, 'dashboard'); }
+      onTalk: function (btn) { openEnquiry(F.serviceFor(fw), me, btn, dash.querySelector('.services')); }
     }, st);
-    c.appendChild(host); c.appendChild(msg);
+    c.appendChild(host);
     if (freeUser) c.appendChild(F.el('p', 'muted', 'Free means 3 logins per domain and 1 free scan, shared by everyone on your domain.'));
     return c;
   }

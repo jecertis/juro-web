@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://checkout.razorpay.com; style-src 'self'; img-src 'self' data:; font-src 'self'; frame-src https://api.razorpay.com https://checkout.razorpay.com; connect-src 'self' https://api.jurocompliant.com http://localhost:3000 http://127.0.0.1:3000 https://lumberjack.razorpay.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout | JuroCompliant</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="theme-color" content="#0A0A0A">
+<link rel="stylesheet" href="/css/main.css">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/flow.css">
+<script src="/config.js"></script>
+<script src="/js/flow-gate.js" data-fallback="/pricing.html"></script>
+</head>
+<body class="page-left">
+<header class="header">
+  <a class="logo" href="/">juro<span class="accent">compliant</span></a>
+  <nav class="header-right site-nav" aria-label="Primary">
+    <a href="/dpdp/">DPDP</a>
+    <a href="/soc2/">SOC 2</a>
+    <a href="/account/pricing.html">Pricing</a>
+    <a href="/account/" data-account-link>Log in</a>
+  </nav>
+  <button id="navHamburger" class="nav-hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNavDrawer">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+<nav id="mobileNavDrawer" class="mobile-nav-drawer" aria-label="Mobile menu">
+  <a href="/dpdp/" class="drawer-link">DPDP</a>
+  <a href="/soc2/" class="drawer-link">SOC 2</a>
+  <a href="/account/pricing.html" class="drawer-link">Pricing</a>
+  <a href="/account/" class="drawer-link" data-account-link>Log in</a>
+</nav>
+<main class="flow flow-checkout" id="main">
+  <p class="co-back"><a href="/account/">Back to dashboard</a></p>
+  <h1>Checkout</h1>
+  <p class="lede" id="forline"></p>
+  <div id="cmsg" role="alert"></div>
+  <div class="co-grid" id="coGrid" hidden>
+    <section class="co-pay" aria-labelledby="coPlanH">
+      <h2 id="coPlanH">How do you want to pay?</h2>
+      <div id="coPlans" role="radiogroup" aria-label="How do you want to pay?"></div>
+      <h2>Billing details</h2>
+      <dl class="co-bill"><dt>Invoice email</dt><dd id="coEmail"></dd></dl>
+    </section>
+    <aside class="usum co-sum" aria-label="Order summary" id="coSum"></aside>
+  </div>
+</main>
+<script src="/js/nav.js"></script>
+<script src="/js/flow.js"></script>
+<script src="/js/flow-unlock.js"></script>
+<script src="/js/flow-checkout.js"></script>
+</body>
+</html>
