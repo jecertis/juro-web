@@ -54,7 +54,7 @@
 }
 </script>
 </head>
-<body class="page-left">
+<body class="page-left pv3">
 
 <header class="header">
   <a class="logo" href="/">juro<span class="accent">compliant</span></a>
@@ -77,66 +77,105 @@
   <a href="/security.html" class="drawer-link">Security</a>
 </nav>
 
-<main class="col pricing-page">
-    <!--
-      Pricing v3 (BL-MKT-133), 2026-12-18: per framework (DPDP or SOC 2) the price is the same.
-      INR only, + GST. Static on purpose: this page must not depend on JURO_FLOW_V2 or the API.
-      No project prices on the site; projects are by quote.
-    -->
-<section class="pricing-section" id="pricing" aria-labelledby="pricing-heading">
-      <h1 class="pricing-heading" id="pricing-heading">Pay for evidence, not for a dashboard seat</h1>
-      <p class="pricing-note">Per framework: DPDP or SOC 2, the same price. All prices are in INR and exclude 18% GST. Founding prices apply to the first 50 subscribers. Start with a scan, or email help@jurocompliant.com.</p>
-      <div class="pricing-quote">
-        <div><strong>Need it done with you?</strong> <span class="pricing-quote-sub">Projects by quote</span></div>
-        <a href="mailto:help@jurocompliant.com?subject=Project%20quote" class="pricing-cta pricing-cta-outline">Talk to us</a>
+<main class="pv3-main" id="main">
+  <!--
+    Pricing v3 (BL-MKT-133). Layout, copy, rows and colours follow the approved design (Main screen).
+    Static on purpose: no JURO_FLOW_V2 flag, no API. Prices INR, + GST. Projects by quote, never a price.
+    Card pick is CSS-only (radio + :has); buy links go to the scan, where the account flow starts.
+  -->
+  <div class="pv3-wrap">
+    <h1 class="pv3-h1" id="pricing-heading">Pay for evidence, not for a dashboard seat</h1>
+    <p class="pv3-lede">Prices are per domain, in INR, plus 18% GST. Pick an option below; you start from a scan.</p>
+    <section class="pv3-unlock" id="pricing" aria-labelledby="unlock-h">
+      <div class="pv3-head">
+        <div>
+          <p class="pv3-eyebrow">UNLOCK YOUR REPORT</p>
+          <h2 id="unlock-h">What to fix, plus a signed report you can send to buyers</h2>
+        </div>
+        <span class="pv3-pernote">Report prices per domain, + GST</span>
       </div>
-      <div class="pricing-grid">
-        <div class="pricing-card pricing-card-highlight">
-          <div class="pricing-badge">Best value</div>
-          <div class="pricing-tier">Yearly</div>
-          <div class="pricing-price"><s class="pricing-struck">&#8377;14,990</s> &#8377;9,999<span class="pricing-unit"> / year + GST</span></div>
-          <p class="pricing-sub">Founding price, first 50. List price &#8377;14,990 a year. About &#8377;833 a month.</p>
-          <ul class="pricing-list">
-            <li>What to fix</li>
-            <li>Signed PDF report</li>
-            <li>One re-check after 30 days</li>
-            <li>Monthly re-scan and score history</li>
-            <li>Change alerts</li>
-            <li>A current signed report to share with buyers</li>
+      <div class="pv3-cards" role="group" aria-label="Choose an option">
+        <div class="pv3-card pv3-project">
+          <span class="pv3-flag pv3-white">MOST COMPLETE</span>
+          <div class="pv3-hd">
+            <span class="pv3-name">Project, done with you</span>
+            <span class="pv3-price"><span class="pv3-num">By quote</span></span>
+            <span class="pv3-sub">DPDP readiness or SOC 2 Type 1. Priced after a short call.</span>
+          </div>
+          <ul class="pv3-feat">
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" role="img" aria-label="Included"><path d="M5 12l5 5 9-10"/></svg><span>What to fix, finding by finding</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" role="img" aria-label="Included"><path d="M5 12l5 5 9-10"/></svg><span>Signed PDF report</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" role="img" aria-label="Included"><path d="M5 12l5 5 9-10"/></svg><span>One re-check after 30 days</span></li>
+            <li class="off"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" role="img" aria-label="Not included"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Monthly re-scan and score history</span></li>
+            <li class="off"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" role="img" aria-label="Not included"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Change alerts when something breaks</span></li>
+            <li class="off"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" role="img" aria-label="Not included"><path d="M6 6l12 12M18 6L6 18"/></svg><span>A current signed report to share with buyers</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" role="img" aria-label="Included"><path d="M5 12l5 5 9-10"/></svg><span>Our team does the readiness work with you</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" role="img" aria-label="Included"><path d="M5 12l5 5 9-10"/></svg><span>SOC 2 report from an independent CPA firm</span></li>
           </ul>
-          <a href="/#scan" class="pricing-cta">Scan a domain</a>
+          <a class="pv3-cta" href="mailto:help@jurocompliant.com?subject=Project%20enquiry">Talk to us</a>
         </div>
-        <div class="pricing-card">
-          <div class="pricing-tier">Monthly</div>
-          <div class="pricing-price"><s class="pricing-struck">&#8377;1,499</s> &#8377;999<span class="pricing-unit"> / month + GST</span></div>
-          <p class="pricing-sub">Founding price, first 50. List price &#8377;1,499 a month. Cancel any time.</p>
-          <ul class="pricing-list">
-            <li>What to fix</li>
-            <li>Signed PDF report</li>
-            <li>One re-check after 30 days</li>
-            <li>Monthly re-scan and score history</li>
-            <li>Change alerts</li>
-            <li>A current signed report to share with buyers</li>
+        <div class="pv3-card">
+          <span class="pv3-flag">BEST VALUE</span>
+          <label class="pv3-hd" for="pv3-y">
+            <input class="pv3-radio" type="radio" name="pv3-plan" id="pv3-y" value="y" checked>
+            <span class="pv3-name">Yearly</span>
+            <span class="pv3-price"><s>&#8377;14,990</s><span class="pv3-num">&#8377;9,999</span><span class="pv3-per">/ year</span></span>
+            <span class="pv3-sub">Founding price, first 50. About &#8377;833 a month.</span>
+          </label>
+          <ul class="pv3-feat">
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" role="img" aria-label="Included"><path d="M5 12l5 5 9-10"/></svg><span>What to fix, finding by finding</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" role="img" aria-label="Included"><path d="M5 12l5 5 9-10"/></svg><span>Signed PDF report</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" role="img" aria-label="Included"><path d="M5 12l5 5 9-10"/></svg><span>One re-check after 30 days</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" role="img" aria-label="Included"><path d="M5 12l5 5 9-10"/></svg><span>Monthly re-scan and score history</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" role="img" aria-label="Included"><path d="M5 12l5 5 9-10"/></svg><span>Change alerts when something breaks</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" role="img" aria-label="Included"><path d="M5 12l5 5 9-10"/></svg><span>A current signed report to share with buyers</span></li>
+            <li class="off"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" role="img" aria-label="Not included"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Our team does the readiness work with you</span></li>
+            <li class="off"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" role="img" aria-label="Not included"><path d="M6 6l12 12M18 6L6 18"/></svg><span>SOC 2 report from an independent CPA firm</span></li>
           </ul>
-          <a href="/#scan" class="pricing-cta pricing-cta-outline">Scan a domain</a>
+          <a class="pv3-cta" href="/#scan">Choose yearly</a>
         </div>
-        <div class="pricing-card">
-          <div class="pricing-tier">One-time report</div>
-          <div class="pricing-price">&#8377;2,999<span class="pricing-unit"> once + GST</span></div>
-          <p class="pricing-sub">Just this scan. No monitoring.</p>
-          <ul class="pricing-list">
-            <li>What to fix</li>
-            <li>Signed PDF report</li>
-            <li>One re-check after 30 days</li>
-            <li class="off">Monthly re-scan and score history</li>
-            <li class="off">Change alerts</li>
-            <li class="off">A current signed report to share with buyers</li>
+        <div class="pv3-card">
+          <label class="pv3-hd" for="pv3-m">
+            <input class="pv3-radio" type="radio" name="pv3-plan" id="pv3-m" value="m">
+            <span class="pv3-name">Monthly</span>
+            <span class="pv3-price"><s>&#8377;1,499</s><span class="pv3-num">&#8377;999</span><span class="pv3-per">/ month</span></span>
+            <span class="pv3-sub">Founding price, first 50 customers. Cancel any time.</span>
+          </label>
+          <ul class="pv3-feat">
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" role="img" aria-label="Included"><path d="M5 12l5 5 9-10"/></svg><span>What to fix, finding by finding</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" role="img" aria-label="Included"><path d="M5 12l5 5 9-10"/></svg><span>Signed PDF report</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" role="img" aria-label="Included"><path d="M5 12l5 5 9-10"/></svg><span>One re-check after 30 days</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" role="img" aria-label="Included"><path d="M5 12l5 5 9-10"/></svg><span>Monthly re-scan and score history</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" role="img" aria-label="Included"><path d="M5 12l5 5 9-10"/></svg><span>Change alerts when something breaks</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" role="img" aria-label="Included"><path d="M5 12l5 5 9-10"/></svg><span>A current signed report to share with buyers</span></li>
+            <li class="off"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" role="img" aria-label="Not included"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Our team does the readiness work with you</span></li>
+            <li class="off"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" role="img" aria-label="Not included"><path d="M6 6l12 12M18 6L6 18"/></svg><span>SOC 2 report from an independent CPA firm</span></li>
           </ul>
-          <a href="/#scan" class="pricing-cta pricing-cta-outline">Scan a domain</a>
+          <a class="pv3-cta" href="/#scan">Choose monthly</a>
+        </div>
+        <div class="pv3-card">
+          <label class="pv3-hd" for="pv3-o">
+            <input class="pv3-radio" type="radio" name="pv3-plan" id="pv3-o" value="o">
+            <span class="pv3-name">One-time report</span>
+            <span class="pv3-price"><span class="pv3-num">&#8377;2,999</span><span class="pv3-per">once</span></span>
+            <span class="pv3-sub">Just this scan. No monitoring.</span>
+          </label>
+          <ul class="pv3-feat">
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" role="img" aria-label="Included"><path d="M5 12l5 5 9-10"/></svg><span>What to fix, finding by finding</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" role="img" aria-label="Included"><path d="M5 12l5 5 9-10"/></svg><span>Signed PDF report</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" role="img" aria-label="Included"><path d="M5 12l5 5 9-10"/></svg><span>One re-check after 30 days</span></li>
+            <li class="off"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" role="img" aria-label="Not included"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Monthly re-scan and score history</span></li>
+            <li class="off"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" role="img" aria-label="Not included"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Change alerts when something breaks</span></li>
+            <li class="off"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" role="img" aria-label="Not included"><path d="M6 6l12 12M18 6L6 18"/></svg><span>A current signed report to share with buyers</span></li>
+            <li class="off"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" role="img" aria-label="Not included"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Our team does the readiness work with you</span></li>
+            <li class="off"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" role="img" aria-label="Not included"><path d="M6 6l12 12M18 6L6 18"/></svg><span>SOC 2 report from an independent CPA firm</span></li>
+          </ul>
+          <a class="pv3-cta" href="/#scan">Buy once</a>
         </div>
       </div>
-      <p class="pricing-note pricing-foot">Bought the one-time report? Subscribe within 30 days and the amount you paid is credited: the first 3 months of monthly at no charge, or that amount off your first year. Prices are per domain and per framework.</p>
+      <p class="pv3-foot">Paid securely with Razorpay: UPI, cards, netbanking. Founding prices are for the first 50 customers. Bought the one-time report? Subscribe within 30 days: the first 3 months of monthly at no charge, or &#8377;2,999 off your first year.</p>
     </section>
+  </div>
 </main>
 
 <footer class="site-footer-full">

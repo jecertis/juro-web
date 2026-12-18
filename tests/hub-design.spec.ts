@@ -54,10 +54,38 @@ test.describe('hub design pass', () => {
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://jurocompliant.com/pricing.html');
     await expect(page.locator('h1')).toHaveText('Pay for evidence, not for a dashboard seat');
     const t = await page.locator('main').innerText();
-    for (const s of ['₹9,999', '₹14,990', '₹999', '₹1,499', '₹2,999', 'GST', 'Projects by quote', 'Talk to us', '30 days']) {
+    for (const s of ['₹9,999', '₹14,990', '₹999', '₹1,499', '₹2,999', 'GST', 'By quote', 'Talk to us', '30 days']) {
       expect(t).toContain(s);
     }
     for (const s of ['$', '40' + ',000', '1,50' + ',000', '5,00' + ',000', 'DPDP + SOC' + ' 2']) expect(t).not.toContain(s);
+  });
+
+  test('HX3b: /pricing.html unlock section matches the approved design: Project card first, then Yearly, Monthly, One-time', async ({ page, siteUrl }) => {
+    await page.goto(siteUrl + '/pricing.html');
+    const sec = page.locator('#pricing');
+    await expect(sec).toContainText('UNLOCK YOUR REPORT');
+    await expect(sec.getByRole('heading', { level: 2 })).toHaveText('What to fix, plus a signed report you can send to buyers');
+    const cards = sec.locator('.pv3-card');
+    await expect(cards).toHaveCount(4);
+    await expect(cards.nth(0)).toContainText('Project, done with you');
+    await expect(cards.nth(0)).toContainText('By quote');
+    await expect(cards.nth(0)).toContainText('MOST COMPLETE');
+    await expect(cards.nth(1)).toContainText('BEST VALUE');
+    await expect(cards.nth(1).locator('.pv3-radio')).toBeChecked();
+    await expect(cards.nth(2).locator('s')).toHaveText('\u20B91,499');
+    await expect(cards.nth(3)).toContainText('Just this scan. No monitoring.');
+    // ticks: project ticks rows 1-3 and the two project-only rows, not monitoring; yearly and monthly tick the first six; one-time the first three
+    const ticks = [[1, 1, 1, 0, 0, 0, 1, 1], [1, 1, 1, 1, 1, 1, 0, 0], [1, 1, 1, 1, 1, 1, 0, 0], [1, 1, 1, 0, 0, 0, 0, 0]];
+    for (let c = 0; c < 4; c++) {
+      const li = cards.nth(c).locator('.pv3-feat li');
+      await expect(li).toHaveCount(8);
+      for (let i = 0; i < 8; i++) await expect(li.nth(i).locator('svg')).toHaveAttribute('aria-label', ticks[c][i] ? 'Included' : 'Not included');
+    }
+    await cards.nth(2).locator('.pv3-hd').click();
+    await expect(cards.nth(2).locator('.pv3-radio')).toBeChecked();
+    await expect(cards.nth(1).locator('.pv3-radio')).not.toBeChecked();
+    await expect(sec).toContainText('the first 3 months of monthly at no charge, or \u20B92,999 off your first year.');
+    await expect(page.locator('main')).not.toContainText('@');
   });
 
   test('HX4: /dpdp/ links to pricing once in the body and no longer carries the removed sections', async ({ page, siteUrl }) => {
