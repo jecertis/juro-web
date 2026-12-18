@@ -74,13 +74,28 @@ test.describe('hub design pass', () => {
     await expect(cards.nth(1).locator('.pv3-radio')).toBeChecked();
     await expect(cards.nth(2).locator('s')).toHaveText('\u20B91,499');
     await expect(cards.nth(3)).toContainText('Just this scan. No monitoring.');
-    // ticks: project ticks rows 1-3 and the two project-only rows, not monitoring; yearly and monthly tick the first six; one-time the first three
-    const ticks = [[1, 1, 1, 0, 0, 0, 1, 1], [1, 1, 1, 1, 1, 1, 0, 0], [1, 1, 1, 1, 1, 1, 0, 0], [1, 1, 1, 0, 0, 0, 0, 0]];
-    for (let c = 0; c < 4; c++) {
-      const li = cards.nth(c).locator('.pv3-feat li');
-      await expect(li).toHaveCount(8);
-      for (let i = 0; i < 8; i++) await expect(li.nth(i).locator('svg')).toHaveAttribute('aria-label', ticks[c][i] ? 'Included' : 'Not included');
+    await expect(sec).toContainText('One plan covers your DPDP and SOC 2 reports. Prices per domain, + GST.');
+    await expect(cards.nth(0)).toContainText('Priced after a short call.');
+    // priced cards: five rows, yearly and monthly tick all five, one-time ticks the first two; project: Everything in Yearly + two ticks, no crosses
+    const rows = ['What to fix, finding by finding + signed PDF report', 'One re-check after 30 days', 'Monthly re-scan and score history', 'Change alerts when something breaks', 'A current signed report to share with buyers'];
+    const ticks = [[1, 1, 1, 1, 1], [1, 1, 1, 1, 1], [1, 1, 0, 0, 0]];
+    for (let c = 0; c < 3; c++) {
+      const li = cards.nth(c + 1).locator('.pv3-feat li');
+      await expect(li).toHaveCount(5);
+      for (let i = 0; i < 5; i++) {
+        await expect(li.nth(i)).toContainText(rows[i]);
+        await expect(li.nth(i).locator('svg')).toHaveAttribute('aria-label', ticks[c][i] ? 'Included' : 'Not included');
+      }
     }
+    await expect(cards.nth(0).locator('.pv3-feat li')).toHaveText(['Everything in Yearly', 'Our team does the readiness work with you', 'SOC 2 report from an independent CPA firm']);
+    await expect(cards.nth(0).locator('.pv3-feat svg[aria-label="Not included"]')).toHaveCount(0);
+    // no framework choice, and the section is narrow and short (founder feedback 2026-12-18)
+    await expect(sec.locator('input[type=radio]')).toHaveCount(3);
+    await expect(sec.getByRole('button', { name: /^(DPDP|SOC 2)$/ })).toHaveCount(0);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const box = (await sec.boundingBox())!;
+    expect(box.width).toBeLessThanOrEqual(1040);
+    expect(box.height).toBeLessThan(620);
     await cards.nth(2).locator('.pv3-hd').click();
     await expect(cards.nth(2).locator('.pv3-radio')).toBeChecked();
     await expect(cards.nth(1).locator('.pv3-radio')).not.toBeChecked();
