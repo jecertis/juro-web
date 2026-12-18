@@ -447,18 +447,8 @@
     if (me.free_scan === 'failed') dash.appendChild(scanNote('failed'));
     else if (note === 'slow') dash.appendChild(scanNote('slow'));
     var q = new URLSearchParams(location.search).get('checkout');
-    if (q === 'success' || q === 'failed') F.trackEvent('flow_checkout_returned', q);
+    if (q === 'success' || q === 'failed' || q === 'cancelled') F.trackEvent('flow_checkout_returned', q);
     F.trackEvent('flow_dashboard_viewed', me.entitlement && me.entitlement.active ? 'paid' : 'free');
-    if (q === 'success') {
-      var upgraded = false;
-      try { upgraded = sessionStorage.getItem('juro_upgrade_refund') === '1'; sessionStorage.removeItem('juro_upgrade_refund'); } catch (e) {}
-      var wasOnce = false;
-      try { wasOnce = sessionStorage.getItem('juro_once') === '1'; sessionStorage.removeItem('juro_once'); } catch (e) {}
-      dash.appendChild(F.el('div', 'ok', wasOnce
-        ? 'Payment received. Your report unlocks as soon as the payment confirms, usually within a minute. If the fixes below are still locked, refresh this page.'
-        : 'Payment received. Your plan is active: how to fix each issue, re-scans and the signed report are open.' + (upgraded ? ' The unused days of your old plan are being refunded to your card.' : '')));
-    }
-    if (q === 'failed') dash.appendChild(F.el('div', 'err', 'The payment failed. Nothing was charged and nothing was unlocked.'));
     var h = F.el('div', 'row');
     var t = F.el('div'); t.appendChild(F.el('h1', null, me.domain)); t.appendChild(F.el('div', 'muted', 'Logged in as ' + me.email));
     h.appendChild(t);
@@ -614,6 +604,12 @@
       if (r.status === 401) { F.clearSession(); return showLogin(); }
       PRICING = rs[1].body || {};
       render(r.body);
+      if (F.pay) F.pay.handleReturn({
+        me: r.body,
+        onConfirmed: function (fresh) { render(fresh); },
+        onHelp: function () { var t = dash.querySelector('.ucard.project .ucta'); if (t) t.click(); else location.href = '/account/'; },
+        toReport: function () { var t = dash.querySelector('.scan-card, .findings, h2'); if (t && t.scrollIntoView) t.scrollIntoView({ block: 'start' }); }
+      });
       if (r.body.free_scan === 'scanning') { startPipeline(r.body.free_scan_framework); pollScan(0); }
       var want = takePending();
       if (want) {

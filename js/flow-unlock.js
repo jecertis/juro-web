@@ -231,7 +231,7 @@
         if (r.status === 401) { F.clearSession(); location.href = '/account/'; return; }
         if (!r.ok) return opts.onError && opts.onError(r.body.error) ? reset() : fail(F.err(r.body.error));
         var b = r.body;
-        try { sessionStorage.setItem('juro_once', '1'); } catch (e) {}
+        if (F.pay) F.pay.rememberKind('once');
         // Real orders carry key_id + order_id for Razorpay Checkout. The local demo provider returns a checkout_url instead.
         var real = typeof b.key_id === 'string' && /^rzp_(test|live)_[A-Za-z0-9]{6,40}$/.test(b.key_id) && typeof b.order_id === 'string' && /^order_[A-Za-z0-9]{6,40}$/.test(b.order_id) && Number.isInteger(b.amount_minor) && b.amount_minor > 0;
         if (!real) {
@@ -239,14 +239,24 @@
           return fail('Checkout could not be opened. Please try again or email us.');
         }
         loadRazorpay(function () {
+          var state = { paid: false, failed: false };
+          var retry = function () { U.buy(kind, btn, msg, source, opts); };
           var rz = new window.Razorpay({
             key: b.key_id, order_id: b.order_id, amount: b.amount_minor, currency: 'INR',
             name: 'JuroCompliant', description: 'One-time report', theme: { color: '#F5C400' },
-            // The browser callback only moves the visitor on. Access is granted by the payment webhook.
-            handler: function () { location.href = '/account/?checkout=success'; },
-            modal: { ondismiss: reset }
+            // The browser callback only moves the visitor on. Access is granted by the payment webhook, and the dashboard
+            // confirms it (polling /flow/me) before it celebrates.
+            handler: function () { state.paid = true; location.href = '/account/?checkout=success'; },
+            // Closing the modal (without paying) is a soft "not completed", unless payment.failed already spoke.
+            modal: { ondismiss: function () { reset(); if (!state.paid && !state.failed && F.pay) F.pay.failure({ variant: 'cancelled', onRetry: retry, opener: btn }); } }
           });
-          rz.on('payment.failed', function () { fail('The payment failed. Nothing was charged and nothing was unlocked.'); });
+          rz.on('payment.failed', function (resp) {
+            if (state.paid || state.failed) return;
+            state.failed = true; reset();
+            var reason = resp && resp.error && typeof resp.error.description === 'string' ? resp.error.description : '';
+            try { rz.close(); } catch (e) {}
+            if (F.pay) F.pay.failure({ variant: 'failed', reason: reason, onRetry: retry, opener: btn }); else fail('The payment failed.');
+          });
           rz.open();
         }, function () { fail('Checkout could not be opened. Please try again or email us.'); });
       }).catch(function () { fail(F.err('network_error')); });
@@ -256,6 +266,7 @@
     F.call('POST', '/flow/checkout', withBilling({ interval: kind === 'year' ? 'annual' : 'monthly', currency: 'INR' }, opts)).then(function (r) {
       if (r.status === 401) { F.clearSession(); location.href = '/account/'; return; }
       if (!r.ok) return opts.onError && opts.onError(r.body.error) ? reset() : fail(F.err(r.body.error));
+      if (F.pay) F.pay.rememberKind(kind);
       try { if (typeof r.body.credit_minor === 'number' && r.body.credit_minor > 0) sessionStorage.setItem('juro_upgrade_refund', '1'); else sessionStorage.removeItem('juro_upgrade_refund'); } catch (e) {}
       if (!F.checkoutUrlOk(r.body.checkout_url)) return fail('Checkout could not be opened. Please try again or email us.');
       location.href = r.body.checkout_url;

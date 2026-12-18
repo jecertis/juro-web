@@ -253,3 +253,39 @@ button.ucta[disabled]{cursor:not-allowed;opacity:.6}
 .co-err[hidden],.co-removed[hidden],.co-remove[hidden]{display:none}
 .co-remove{margin:10px 0 0;font-size:14px}
 @media (max-width:760px){.co-fields{grid-template-columns:1fr}}
+
+/* Payment result popups (BL-MKT-133). Own CSS animation, no external assets. */
+.pay-dialog{border:0;padding:0;background:transparent;overflow:visible;max-width:none;max-height:none;margin:auto;color:#0A0A0A;font-family:var(--sans,'IBM Plex Sans',system-ui,sans-serif)}
+.pay-dialog::backdrop{background:rgba(10,10,10,.7)}
+.pay-box{position:relative;box-sizing:border-box;width:min(460px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow-y:auto;background:#fff;border-radius:16px;padding:2rem 1.5rem 1.5rem;text-align:center;border-top:6px solid #F5C400;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.pay-box.is-bad{border-top-color:#B91C1C}
+.pay-box.is-soft{border-top-color:#6B6B6B}
+.pay-art{display:flex;justify-content:center;min-height:84px;align-items:center}
+.pay-title{margin:.75rem 0 .5rem;font-size:24px;line-height:1.2}
+.pay-title:focus{outline:none}
+.pay-body p{margin:.4rem 0;font-size:15.5px;line-height:1.5;color:#2b2b2b}
+.pay-reason{background:#FDECEC;border-radius:8px;padding:.5rem .75rem;color:#7F1D1D!important;overflow-wrap:anywhere}
+.pay-actions{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin-top:1.1rem}
+.pay-actions .btn{min-height:44px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.pay-link{font-size:15px;min-height:44px}
+.pay-close{position:absolute;top:8px;right:10px;border:0;background:none;font:inherit;font-size:14px;font-weight:600;text-decoration:underline;cursor:pointer;color:#0A0A0A;min-height:44px;padding:0 8px}
+.pay-confetti{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2}
+.pay-ico-ok .pay-ring{transform-origin:32px 32px;animation:pay-pop .5s cubic-bezier(.2,1.4,.4,1) both}
+.pay-ico-ok .pay-tick{stroke-dasharray:50;stroke-dashoffset:50;animation:pay-draw .45s .3s ease-out forwards}
+.pay-box.shake{animation:pay-shake .55s cubic-bezier(.36,.07,.19,.97) both}
+.pay-ico-bad{animation:pay-tilt 2.4s ease-in-out .6s infinite;transform-origin:50% 90%}
+.pay-ico-bad .pay-crack{stroke-dasharray:90;stroke-dashoffset:90;animation:pay-draw .5s .15s ease-out forwards}
+.pay-ico-bad .pay-tear{animation:pay-tear 1.6s ease-in .5s infinite}
+.pay-spin{animation:pay-rot 1s linear infinite}
+@keyframes pay-pop{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes pay-draw{to{stroke-dashoffset:0}}
+@keyframes pay-shake{10%,90%{transform:translateX(-3px)}20%,80%{transform:translateX(6px)}30%,50%,70%{transform:translateX(-10px)}40%,60%{transform:translateX(10px)}}
+@keyframes pay-tilt{0%,100%{transform:rotate(0)}50%{transform:rotate(-4deg)}}
+@keyframes pay-tear{0%{transform:translateY(0);opacity:1}80%{transform:translateY(12px);opacity:0}100%{transform:translateY(12px);opacity:0}}
+@keyframes pay-rot{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){
+  .pay-ico-ok .pay-ring,.pay-ico-ok .pay-tick,.pay-ico-bad,.pay-ico-bad .pay-crack,.pay-ico-bad .pay-tear,.pay-spin,.pay-box.shake{animation:none!important}
+  .pay-ico-ok .pay-tick,.pay-ico-bad .pay-crack{stroke-dashoffset:0}
+  .pay-ico-bad .pay-tear{opacity:1}
+}
+@media (max-width:480px){.pay-box{padding:1.75rem 1rem 1.25rem}.pay-title{font-size:21px}.pay-actions .btn{flex:1 1 100%}}
