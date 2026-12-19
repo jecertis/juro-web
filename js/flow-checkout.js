@@ -37,12 +37,13 @@
       left.appendChild(F.el('span', 'co-plan-t', r.tab));
       var note;
       if (base === null) note = 'Not available yet';
-      else if (r.k === 'year') note = 'About ' + F.money(Math.round(base / 1200) * 100, 'INR') + ' a month, billed yearly' + (o.founding ? '. Founding price, first 50' : '');
-      else if (r.k === 'month') note = o.founding && o.struck_minor ? 'Founding price, first 50 customers. List ' + F.money(o.struck_minor, 'INR') : 'Cancel any time';
-      else note = 'Your scan results: fixes, signed report, and one re-check after 30 days (DPDP or SOC 2)';
+      else if (r.k === 'year') note = U.billedLine(base) + (o.founding ? '. Founding price, first 50' : '');
+      else if (r.k === 'month') note = U.billedLine(base) + (o.founding && o.struck_minor ? '. Founding price, first 50 customers. List ' + (U.usd('month', false, true) !== null ? U.dollars(U.usd('month', false, true)) : F.money(o.struck_minor, 'INR')) : '. Cancel any time');
+      else note = U.billedLine(base) + '. Your scan results: fixes, signed report, and one re-check after 30 days (DPDP or SOC 2)';
       left.appendChild(F.el('span', 'co-plan-n', note));
       b.appendChild(left);
-      b.appendChild(F.el('span', 'co-plan-p', base === null ? '' : F.money(base, 'INR') + r.unit));
+      var usd = base === null ? null : U.usd(r.k, r.k === 'once' ? true : !!(o && o.founding));
+      b.appendChild(F.el('span', 'co-plan-p', base === null ? '' : (usd === null ? F.money(base, 'INR') : U.dollars(usd)) + r.unit));
       b.addEventListener('click', function () { pick(r.k); });
       b.addEventListener('keydown', function (e) {
         var i = btns.indexOf(b);
@@ -221,7 +222,7 @@
     fl.appendChild(F.el('strong', null, typeof me.domain === 'string' ? me.domain : '')); fl.appendChild(document.createTextNode('. The invoice comes from JeCertis Private Limited with GST.'));
     $('coEmail').textContent = typeof me.email === 'string' ? me.email : '';
     if (pricing.onetime_credit && typeof pricing.onetime_credit.credit_base_minor === 'number' && pricing.onetime_credit.credit_base_minor > 0) {
-      var n = F.el('div', 'note', 'You bought the one-time report for this domain. Subscribe within 30 days: 3 months free on monthly, or ' + F.money(pricing.onetime_credit.credit_base_minor, 'INR') + ' off your first year.');
+      var n = F.el('div', 'note', 'You bought the one-time report for this domain. Subscribe within 30 days: 3 months free on monthly, or ' + F.money(pricing.onetime_credit.credit_base_minor, 'INR') + ' + GST off your first year.');
       n.setAttribute('role', 'status'); fl.parentNode.insertBefore(n, $('cmsg'));
     }
     $('coGrid').hidden = false;
