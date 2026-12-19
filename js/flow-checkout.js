@@ -75,7 +75,7 @@
         $('cmsg').textContent = '';
         var bad = validate();
         if (bad) { fields[bad].input.focus(); return; }
-        U.buy(sel, pay, $('cmsg'), 'checkout', { billing: billingValue(), onError: onServerError });
+        U.buy(sel, pay, $('cmsg'), 'checkout', { billing: billingValue(), email: me && typeof me.email === 'string' ? me.email : '', onError: onServerError });
       });
     }
     box.appendChild(pay);

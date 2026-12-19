@@ -218,3 +218,59 @@ test.describe('payment popups: dialog behaviour', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 });
+
+test.describe('payment popups: subscriptions use pop-up Checkout', () => {
+  async function subCheckout(page: any, siteUrl: string, plan: string, extra: any) {
+    await page.route('**/api/v1/flow/checkout', (r: any) => r.fulfill({ json: { checkout_url: 'https://api.razorpay.com/v1/t/subscriptions/sub_abcdefgh12', ...extra } }));
+    await page.route('https://checkout.razorpay.com/v1/checkout.js', (r: any) => r.fulfill({ contentType: 'application/javascript', body: RZ_STUB }));
+    await page.goto(siteUrl + '/account/checkout.html?plan=' + plan);
+    await page.locator('#coPay').click();
+  }
+  const SUB = { key_id: 'rzp_test_abcdefgh12', provider_subscription_id: 'sub_abcdefgh12' };
+
+  for (const plan of ['year', 'month']) {
+    test(`PAY15-${plan}: opens Razorpay with subscription_id and no redirect; handler leads to the confirm-first success flow`, async ({ page, siteUrl }) => {
+      await page.clock.install();
+      await setup(page, [FREE, FREE, PAID_SUB]);
+      await subCheckout(page, siteUrl, plan, SUB);
+      await page.waitForFunction(() => (window as any).__rzOpen === 1);
+      const o = await page.evaluate(() => { const x = (window as any).__rz.o; return { key: x.key, sid: x.subscription_id, oid: x.order_id, name: x.name, email: x.prefill && x.prefill.email }; });
+      expect(o).toMatchObject({ key: 'rzp_test_abcdefgh12', sid: 'sub_abcdefgh12', name: 'JuroCompliant', email: 'a@example.com' });
+      expect(o.oid).toBeUndefined();
+      expect(page.url()).toContain('/account/checkout.html');
+      await page.evaluate(() => (window as any).__rz.o.handler({ razorpay_payment_id: 'pay_x', razorpay_subscription_id: 'sub_abcdefgh12' }));
+      await page.waitForURL(/\/account\/\?checkout=success/);
+      await expect(dlg(page).getByRole('heading', { name: 'Confirming your payment...' })).toBeVisible();
+      await expect(page.locator('.pay-confetti')).toHaveCount(0);
+      await page.clock.runFor(2100);
+      await expect(dlg(page).getByRole('heading', { name: 'Payment confirmed' })).toBeVisible();
+    });
+  }
+
+  test('PAY16: subscription payment.failed shows the failure popup; dismiss shows cancelled', async ({ page, siteUrl }) => {
+    await setup(page, [FREE]);
+    await subCheckout(page, siteUrl, 'year', SUB);
+    await page.waitForFunction(() => (window as any).__rzOpen === 1);
+    await page.evaluate(() => (window as any).__rz.h['payment.failed']({ error: { description: 'Card declined' } }));
+    await expect(dlg(page)).toContainText('Card declined');
+  });
+
+  test('PAY17: dismissing the subscription modal shows the cancelled popup', async ({ page, siteUrl }) => {
+    await setup(page, [FREE]);
+    await subCheckout(page, siteUrl, 'month', SUB);
+    await page.waitForFunction(() => (window as any).__rzOpen === 1);
+    await page.evaluate(() => (window as any).__rz.o.modal.ondismiss());
+    await expect(dlg(page).getByRole('heading', { level: 2 })).toBeVisible();
+    await expect(page.locator('#coPay')).toBeEnabled();
+  });
+
+  for (const [label, extra] of [['key_id null', { key_id: null, provider_subscription_id: 'sub_abcdefgh12' }], ['no subscription id', { key_id: 'rzp_test_abcdefgh12' }]] as any) {
+    test(`PAY18: ${label}: falls back to the hosted checkout_url redirect`, async ({ page, siteUrl }) => {
+      await setup(page, [FREE]);
+      await page.route('https://api.razorpay.com/**', (r: any) => r.fulfill({ contentType: 'text/html', body: '<title>rzp</title>' }));
+      await subCheckout(page, siteUrl, 'year', extra);
+      await page.waitForURL('https://api.razorpay.com/v1/t/subscriptions/sub_abcdefgh12');
+      expect(await page.evaluate(() => (window as any).__rzOpen || 0)).toBe(0);
+    });
+  }
+});
