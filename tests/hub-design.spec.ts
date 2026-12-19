@@ -54,10 +54,10 @@ test.describe('hub design pass', () => {
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://jurocompliant.com/pricing.html');
     await expect(page.locator('h1')).toHaveText('Pay for evidence, not for a dashboard seat');
     const t = await page.locator('main').innerText();
-    for (const s of ['₹9,999', '₹14,990', '₹999', '₹1,499', '₹2,999', 'GST', 'By quote', 'Talk to us', '30 days']) {
+    for (const s of ['$99', '$149', '$9', '$15', '$29', '₹8,999', '₹799', '₹2,499', 'Billed ₹8,999 + 18% GST', 'Billed ₹799 + 18% GST', 'Billed ₹2,499 + 18% GST', 'Prices are shown in USD and billed in INR at the amounts shown, GST extra.', 'GST', 'By quote', 'Talk to us', '30 days']) {
       expect(t).toContain(s);
     }
-    for (const s of ['$', '40' + ',000', '1,50' + ',000', '5,00' + ',000', 'DPDP + SOC' + ' 2']) expect(t).not.toContain(s);
+    for (const s of ['₹9,999', '₹14,990', '₹1,499', '₹2,999', '40' + ',000', '1,50' + ',000', '5,00' + ',000', 'DPDP + SOC' + ' 2']) expect(t).not.toContain(s);
   });
 
   test('HX3b: /pricing.html unlock section matches the approved design: Project card first, then Yearly, Monthly, One-time', async ({ page, siteUrl }) => {
@@ -72,7 +72,15 @@ test.describe('hub design pass', () => {
     await expect(cards.nth(0)).toContainText('MOST COMPLETE');
     await expect(cards.nth(1)).toContainText('BEST VALUE');
     await expect(cards.nth(1).locator('.pv3-radio')).toBeChecked();
-    await expect(cards.nth(2).locator('s')).toHaveText('\u20B91,499');
+    await expect(cards.nth(1).locator('s')).toHaveText('$149');
+    await expect(cards.nth(1).locator('.pv3-num')).toHaveText('$99');
+    await expect(cards.nth(1).locator('.pv3-bill')).toHaveText('Billed \u20B98,999 + 18% GST');
+    await expect(cards.nth(2).locator('s')).toHaveText('$15');
+    await expect(cards.nth(2).locator('.pv3-num')).toHaveText('$9');
+    await expect(cards.nth(2).locator('.pv3-bill')).toHaveText('Billed \u20B9799 + 18% GST');
+    await expect(cards.nth(3).locator('s')).toHaveCount(0);
+    await expect(cards.nth(3).locator('.pv3-num')).toHaveText('$29');
+    await expect(cards.nth(3).locator('.pv3-bill')).toHaveText('Billed \u20B92,499 + 18% GST');
     await expect(cards.nth(3)).toContainText('Your scan results, one time. One re-check of DPDP or SOC 2. No monitoring.');
     await expect(sec).toContainText('One plan covers your DPDP and SOC 2 reports. Prices per domain, + GST.');
     await expect(cards.nth(0)).toContainText('Priced after a short call.');
@@ -99,7 +107,7 @@ test.describe('hub design pass', () => {
     await cards.nth(2).locator('.pv3-hd').click();
     await expect(cards.nth(2).locator('.pv3-radio')).toBeChecked();
     await expect(cards.nth(1).locator('.pv3-radio')).not.toBeChecked();
-    await expect(sec).toContainText('3 months free on monthly, or \u20B92,999 off your first year.');
+    await expect(sec).toContainText('3 months free on monthly, or \u20B92,499 + GST off your first year.');
     await expect(cards.locator('a.pv3-cta[href="/#scan"]')).toHaveText(['Start with a scan', 'Start with a scan', 'Start with a scan']);
     await expect(page.locator('main')).not.toContainText('@');
   });

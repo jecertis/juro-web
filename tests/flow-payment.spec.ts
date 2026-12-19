@@ -9,8 +9,8 @@ const ON = () => { (window as any).JURO_FLOW_V2 = true; };
 const INR = (interval: string, base: number, struck: number) => ({ interval, currency: 'INR', base_minor: base, struck_minor: struck, founding: true, plus_gst: true, renewal_needs_otp: false });
 const PRICING = {
   returning_customer: false, usd_enabled: false, upgrades_enabled: false, renewal_otp_notice: '', contact_email: 'help@jurocompliant.com',
-  one_time: { currency: 'INR', base_minor: 299900, gst_minor: 53982, plus_gst: true, recheck_after_days: 30, credit_window_days: 30 },
-  plans: [{ product: 'both', founding_seats_left: 50, options: [INR('monthly', 99900, 149900), INR('annual', 999900, 1499000)] }],
+  one_time: { currency: 'INR', base_minor: 249900, gst_minor: 44982, plus_gst: true, recheck_after_days: 30, credit_window_days: 30 },
+  plans: [{ product: 'both', founding_seats_left: 50, options: [INR('monthly', 79900, 129900), INR('annual', 899900, 1299900)] }],
   gst_states: [{ code: '07', name: 'Delhi' }],
 };
 const FREE = { domain: 'example.com', email: 'a@example.com', scans: [], history: [], entitlement: { active: false, product: null, frameworks: [], status: 'none', period_end: null, cancelled: false, interval: null, amount_minor: null, currency: null, founding: false, renewal_pending: false, renewal_notice: null, first_charge_at: null }, one_time: [] };

@@ -11,14 +11,14 @@ const OTP = 'Renewals above Rs 15,000 need your approval. Your bank asks you to 
 const opt = (interval: string, base: number, struck: number | null, founding = true, otp = false) =>
   ({ interval, currency: 'INR', base_minor: base, struck_minor: founding ? struck : null, founding, plus_gst: true, renewal_needs_otp: otp });
 const planOf = (product: string, left = 50, founding = true) => ({ product, founding_seats_left: left, options: [
-  opt('monthly', founding ? 99900 : 149900, 149900, founding), opt('annual', founding ? 999900 : 1499000, 1499000, founding, !founding)] });
+  opt('monthly', founding ? 79900 : 129900, 129900, founding), opt('annual', founding ? 899900 : 1299900, 1299900, founding, !founding)] });
 const PRICING: any = {
   returning_customer: false,
   usd_enabled: false,
   upgrades_enabled: false,
   renewal_otp_notice: OTP,
   contact_email: 'help@jurocompliant.com',
-  one_time: { currency: 'INR', base_minor: 299900, gst_minor: 53982, plus_gst: true, recheck_after_days: 30, credit_window_days: 30 },
+  one_time: { currency: 'INR', base_minor: 249900, gst_minor: 44982, plus_gst: true, recheck_after_days: 30, credit_window_days: 30 },
   onetime_credit: null,
   plans: [planOf('soc2'), planOf('dpdp')],
   gst_states: [{ code: '07', name: 'Delhi' }, { code: '27', name: 'Maharashtra' }, { code: '29', name: 'Karnataka' }],
@@ -108,24 +108,28 @@ test.describe('flow v2 flag', () => {
     await expect(cards.nth(1)).toContainText('Yearly');
     await expect(cards.nth(1)).toContainText('BEST VALUE');
     await expect(cards.nth(1).getByRole('radio')).toHaveAttribute('aria-checked', 'true');
-    await expect(cards.nth(1).locator('s')).toHaveText('\u20B914,990');
-    await expect(cards.nth(1)).toContainText('\u20B99,999');
-    await expect(cards.nth(1)).toContainText('Founding price, first 50. About \u20B9833 a month.');
+    await expect(cards.nth(1).locator('s')).toHaveText('$149');
+    await expect(cards.nth(1).locator('.pnum')).toHaveText('$99');
+    await expect(cards.nth(1).locator('.ubill')).toHaveText('Billed \u20B98,999 + 18% GST');
+    await expect(cards.nth(1)).toContainText('Founding price, first 50. About $8 a month.');
     await expect(cards.nth(1).getByRole('link', { name: 'Choose yearly' })).toHaveAttribute('href', '/start/?type=dpdp');
-    await expect(cards.nth(2).locator('s')).toHaveText('\u20B91,499');
+    await expect(cards.nth(2).locator('s')).toHaveText('$15');
+    await expect(cards.nth(2).locator('.pnum')).toHaveText('$9');
+    await expect(cards.nth(2).locator('.ubill')).toHaveText('Billed \u20B9799 + 18% GST');
     await expect(cards.nth(2)).toContainText('Cancel any time.');
     await expect(cards.nth(2).getByRole('link', { name: 'Choose monthly' })).toHaveAttribute('href', '/start/?type=dpdp');
-    await expect(cards.nth(3)).toContainText('\u20B92,999');
+    await expect(cards.nth(3).locator('.pnum')).toHaveText('$29');
+    await expect(cards.nth(3).locator('.ubill')).toHaveText('Billed \u20B92,499 + 18% GST');
     await expect(cards.nth(3)).toContainText('Your scan results, one time. One re-check of DPDP or SOC 2. No monitoring.');
     await expect(cards.nth(3).locator('s')).toHaveCount(0);
     await expect(cards.nth(3).getByRole('link', { name: 'Buy once' })).toHaveAttribute('href', '/start/?type=dpdp');
     await expect(sec.locator('.usum')).toHaveCount(0);
-    await expect(sec).not.toContainText(/11,988|40,000|1,50,000|\$|USD|DPDP \+ SOC 2/);
+    await expect(sec).not.toContainText(/11,988|40,000|1,50,000|DPDP \+ SOC 2/);
     await expect(sec).toContainText('One plan covers your DPDP and SOC 2 reports. Prices per domain, + GST.');
     // One plan, any report: no framework choice anywhere in the section.
     await expect(sec.locator('.toggle')).toHaveCount(0);
     await expect(sec.getByRole('button', { name: /^(DPDP|SOC 2)$/ })).toHaveCount(0);
-    await expect(sec).toContainText('Paid securely with Razorpay: UPI, cards, netbanking. Founding monthly price for the first 50 customers: 50 of 50 left. Bought the one-time report? Subscribe within 30 days: 3 months free on monthly, or \u20B92,999 off your first year.');
+    await expect(sec).toContainText('Prices are shown in USD and billed in INR at the amounts shown, GST extra. Paid securely with Razorpay: UPI, cards, netbanking. Founding monthly price for the first 50 customers: 50 of 50 left. Bought the one-time report? Subscribe within 30 days: 3 months free on monthly, or \u20B92,499 + GST off your first year.');
   });
 
   test('FF6b: five feature rows on the priced cards, ticked or crossed; project shows Everything in Yearly plus two ticks and no crosses; SVG labels', async ({ page, siteUrl }) => {
@@ -163,15 +167,21 @@ test.describe('flow v2 flag', () => {
     await expect(page.locator('#forline')).toContainText('Report for example.com. The invoice comes from JeCertis Private Limited with GST.');
     await expect(page.locator('#coPlans [aria-checked=true]')).toContainText('Yearly');
     await expect(sum).toContainText('GST 18%');
-    await expect(sum).toContainText('\u20B911,798.82');
-    await expect(sum.getByRole('button')).toHaveText('Set up autopay: \u20B911,798.82 / yr');
+    await expect(page.locator('#coPlans [data-kind=year]')).toContainText('$99 / yr');
+    await expect(page.locator('#coPlans [data-kind=year]')).toContainText('Billed \u20B98,999 + 18% GST');
+    await expect(sum).toContainText('\u20B910,618.82');
+    await expect(sum.getByRole('button')).toHaveText('Set up autopay: \u20B910,618.82 / yr');
     await page.locator('#coPlans [data-kind=month]').click();
-    await expect(sum).toContainText('\u20B91,178.82');
-    await expect(sum.getByRole('button')).toHaveText('Set up autopay: \u20B91,178.82 / mo');
+    await expect(page.locator('#coPlans [data-kind=month]')).toContainText('$9 / mo');
+    await expect(page.locator('#coPlans [data-kind=month]')).toContainText('Billed \u20B9799 + 18% GST');
+    await expect(sum).toContainText('\u20B9942.82');
+    await expect(sum.getByRole('button')).toHaveText('Set up autopay: \u20B9942.82 / mo');
     expect(page.url()).toContain('plan=month');
     await page.locator('#coPlans [data-kind=once]').click();
-    await expect(sum).toContainText('\u20B93,538.82');
-    await expect(sum.getByRole('button')).toHaveText('Pay \u20B93,538.82');
+    await expect(page.locator('#coPlans [data-kind=once]')).toContainText('$29');
+    await expect(page.locator('#coPlans [data-kind=once]')).toContainText('Billed \u20B92,499 + 18% GST');
+    await expect(sum).toContainText('\u20B92,948.82');
+    await expect(sum.getByRole('button')).toHaveText('Pay \u20B92,948.82');
     await expect(sum).toContainText('Terms');
     await expect(sum.getByRole('link', { name: 'Refund policy' })).toHaveAttribute('href', '/refund-policy');
     await page.goto(siteUrl + '/account/checkout.html?plan=once&fw=soc2');
@@ -341,7 +351,8 @@ test.describe('flow v2 flag', () => {
     await expect(page.locator('#unlock s')).toHaveCount(0);
     await expect(page.locator('#unlock')).not.toContainText('Founding');
     await expect(page.locator('#unlock')).not.toContainText('founding places');
-    await expect(page.locator('.ucard').nth(1)).toContainText('\u20B914,990');
+    await expect(page.locator('.ucard').nth(1)).toContainText('$149');
+    await expect(page.locator('.ucard').nth(1).locator('.ubill')).toHaveText('Billed \u20B912,999 + 18% GST');
   });
 
   test('FF6e: no framework toggle or ?product preselect; a stale ?product=soc2 or both shows the same single plan', async ({ page, siteUrl }) => {
@@ -351,19 +362,19 @@ test.describe('flow v2 flag', () => {
       await page.goto(siteUrl + '/account/pricing.html' + q);
       await expect(page.locator('.unlock .toggle')).toHaveCount(0);
       await expect(page.locator('.ucard.project a')).toHaveAttribute('href', '/account/?enquiry=dpdp_assessment');
-      await expect(page.locator('.ucard').nth(1)).toContainText('\u20B99,999');
+      await expect(page.locator('.ucard').nth(1)).toContainText('$99');
     }
   });
 
   test('FF6f: onetime_credit from the API shows the credit note', async ({ page, siteUrl }) => {
     await page.addInitScript(ON);
-    await mockPricing(page, { onetime_credit: { credit_base_minor: 299900, credit_gst_minor: 53982, plus_gst: true, free_months_if_monthly: 3, expires_at: '2027-01-10T00:00:00Z' } });
+    await mockPricing(page, { onetime_credit: { credit_base_minor: 249900, credit_gst_minor: 44982, plus_gst: true, free_months_if_monthly: 3, expires_at: '2027-01-10T00:00:00Z' } });
     await page.goto(siteUrl + '/account/pricing.html');
-    await expect(page.locator('#unlock .note')).toContainText('3 months free on monthly, or \u20B92,999 off your first year');
+    await expect(page.locator('#unlock .note')).toContainText('3 months free on monthly, or \u20B92,499 + GST off your first year');
     await authed(page);
     await page.goto(siteUrl + '/account/checkout.html');
-    await expect(page.locator('.usum')).toContainText('\u20B98,260.00');
-    await expect(page.locator('.usum')).toContainText('-\u20B92,999.00');
+    await expect(page.locator('.usum')).toContainText('\u20B97,670.00');
+    await expect(page.locator('.usum')).toContainText('-\u20B92,499.00');
     await page.locator('#coPlans [data-kind=month]').click();
     await expect(page.locator('.usum')).toContainText('First 3 months free');
   });
@@ -389,7 +400,7 @@ test.describe('flow v2 flag', () => {
   });
 
   test('FF7d: an active subscriber sees the current plan, not the unlock cards', async ({ page, siteUrl }) => {
-    const entitled = { entitlement: { active: true, product: 'dpdp', frameworks: ['dpdp'], status: 'active', period_end: '2027-01-17T00:00:00Z', cancelled: false, interval: 'monthly', amount_minor: 99900, currency: 'INR', founding: true }, scans: [], history: [] };
+    const entitled = { entitlement: { active: true, product: 'dpdp', frameworks: ['dpdp'], status: 'active', period_end: '2027-01-17T00:00:00Z', cancelled: false, interval: 'monthly', amount_minor: 79900, currency: 'INR', founding: true }, scans: [], history: [] };
     await page.addInitScript(() => { (window as any).JURO_FLOW_V2 = true; sessionStorage.setItem('juro_session', 't'); });
     await mockPricing(page);
     await page.route('**/api/v1/flow/me', (r: any) => r.fulfill({ json: entitled }));
@@ -454,7 +465,7 @@ test.describe('flow v2 flag', () => {
     await page.setViewportSize({ width: 1280, height: 900 });
     const box = await page.locator('#unlock').boundingBox();
     expect(box!.width).toBeLessThanOrEqual(1040);
-    expect(box!.height).toBeLessThan(620);
+    expect(box!.height).toBeLessThan(650);
     // The Talk to us button opens the enquiry dialog.
     await page.locator('#unlock .ucard.project button').click();
     await expect(page.locator('dialog.enq')).toBeVisible();
@@ -470,7 +481,7 @@ test.describe('flow v2 flag', () => {
 
   test('FF17: one-time purchase unlocks fixes and report, shows the re-check date, offers subscribe only', async ({ page, siteUrl }) => {
     await page.addInitScript(() => { (window as any).JURO_FLOW_V2 = true; sessionStorage.setItem('juro_session', 't'); });
-    await mockPricing(page, { onetime_credit: { credit_base_minor: 299900, credit_gst_minor: 53982, plus_gst: true, free_months_if_monthly: 3, expires_at: '2027-01-10T00:00:00Z' } });
+    await mockPricing(page, { onetime_credit: { credit_base_minor: 249900, credit_gst_minor: 44982, plus_gst: true, free_months_if_monthly: 3, expires_at: '2027-01-10T00:00:00Z' } });
     const fixed = [{ ...FIND[0], remediation: 'Add a consent banner' }];
     await page.route('**/api/v1/flow/me', (r: any) => r.fulfill({ json: dashMe([scan({ findings: fixed, locked: ['rescan'], one_time_unlocked: true })], { one_time: [{ purchase_id: 'o1', frameworks: ['dpdp', 'soc2'], paid_at: '2026-12-17 10:00:00', audit_ids: ['a'], recheck: { available_at: '2027-01-16 10:00:00', used: false, available_now: false } }] }) }) );
     await page.goto(siteUrl + '/account/');
@@ -488,7 +499,7 @@ test.describe('flow v2 flag', () => {
     await mockPricing(page);
     await page.route('**/api/v1/flow/me', (r: any) => r.fulfill({ json: {
       domain: 'example.com', email: 'a@example.com', scans: [], history: [],
-      entitlement: { active: true, product: 'dpdp', frameworks: ['dpdp'], status: 'past_due', period_end: '2027-01-17T00:00:00Z', cancelled: false, interval: 'monthly', amount_minor: 99900, currency: 'INR', founding: true, renewal_pending: true, renewal_notice: NOTICE } } }));
+      entitlement: { active: true, product: 'dpdp', frameworks: ['dpdp'], status: 'past_due', period_end: '2027-01-17T00:00:00Z', cancelled: false, interval: 'monthly', amount_minor: 79900, currency: 'INR', founding: true, renewal_pending: true, renewal_notice: NOTICE } } }));
     await page.goto(siteUrl + '/account/');
     await expect(page.locator('.renewal-notice')).toHaveText(NOTICE);
   });

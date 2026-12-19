@@ -15,6 +15,19 @@
   U.gstOn = gstOn;
   U.rupees = rupees;
 
+  // Marketed in USD, charged in INR (ruled 2026-12-19). The INR amounts always come from the API; this map only
+  // supplies the USD display headline, keyed by plan kind and founding vs list. One-time has a single price.
+  var USD = { month: { founding: 9, list: 15 }, year: { founding: 99, list: 149 }, once: { founding: 29, list: 29 } };
+  /** USD whole dollars for a plan kind ('year' | 'month' | 'once'); list=true gives the list (struck) price. null if unknown. */
+  U.usd = function (kind, founding, list) {
+    var m = USD[kind]; if (!m) return null;
+    return list ? m.list : (founding === false ? m.list : m.founding);
+  };
+  function dollars(n) { return '$' + n; }
+  U.dollars = dollars;
+  /** "Billed \u20B98,999 + 18% GST": the INR amount really charged, from the API. */
+  U.billedLine = function (baseMinor) { return 'Billed ' + F.money(baseMinor, 'INR') + ' + ' + GST_PERCENT + '% GST'; };
+
   // Same rows on every priced card, ticked or crossed. Columns: year, month, once. The Project card has its own short list.
   var FEATURES = [
     ['What to fix, finding by finding + signed PDF report', true, true, true],
@@ -115,7 +128,7 @@
     sec.appendChild(head);
 
     if (cfg.credit && typeof cfg.credit.credit_base_minor === 'number' && cfg.credit.credit_base_minor > 0) {
-      var cn = F.el('div', 'note', 'You bought the one-time report for this domain. Subscribe' + (cfg.credit.expires_at ? ' by ' + longDate(cfg.credit.expires_at) : ' within 30 days') + ': 3 months free on monthly, or ' + F.money(cfg.credit.credit_base_minor, 'INR') + ' off your first year.');
+      var cn = F.el('div', 'note', 'You bought the one-time report for this domain. Subscribe' + (cfg.credit.expires_at ? ' by ' + longDate(cfg.credit.expires_at) : ' within 30 days') + ': 3 months free on monthly, or ' + F.money(cfg.credit.credit_base_minor, 'INR') + ' + GST off your first year.');
       cn.setAttribute('role', 'status'); sec.appendChild(cn);
     }
 
@@ -158,19 +171,29 @@
       }
       hd.appendChild(F.el('span', 'uname', d.title));
       var price = F.el('span', 'uprice');
-      var sub;
+      var sub, bill = '';
       if (isProj) { price.appendChild(F.el('span', 'pnum', 'By quote')); sub = d.sub; }
       else if (base === null) { price.appendChild(F.el('span', 'muted', 'Not available yet')); sub = ''; }
       else {
         // Strike only a list price we really charge: the founding option carries it, a list option never does.
-        if (d.k !== 'once' && d.o.founding && d.o.struck_minor) price.appendChild(F.el('s', null, F.money(d.o.struck_minor, 'INR')));
-        price.appendChild(F.el('span', 'pnum', F.money(base, 'INR')));
+        // Headline is USD (display map); the INR actually billed is the secondary line, taken from the API.
+        var usd = U.usd(d.k, d.k === 'once' ? true : !!d.o.founding);
+        var struck = d.k !== 'once' && d.o.founding && d.o.struck_minor ? U.usd(d.k, false, true) : null;
+        if (usd === null) {
+          if (d.k !== 'once' && d.o.founding && d.o.struck_minor) price.appendChild(F.el('s', null, F.money(d.o.struck_minor, 'INR')));
+          price.appendChild(F.el('span', 'pnum', F.money(base, 'INR')));
+        } else {
+          if (struck) price.appendChild(F.el('s', null, dollars(struck)));
+          price.appendChild(F.el('span', 'pnum', dollars(usd)));
+        }
         price.appendChild(F.el('span', 'pper', d.unit));
-        if (d.k === 'year') sub = (d.o.founding ? 'Founding price, first 50. About ' : 'About ') + F.money(Math.round(base / 1200) * 100, 'INR') + ' a month.';
+        bill = U.billedLine(base);
+        if (d.k === 'year') sub = (d.o.founding ? 'Founding price, first 50. ' : '') + (usd === null ? 'About ' + F.money(Math.round(base / 1200) * 100, 'INR') : 'About ' + dollars(Math.round(usd / 12))) + ' a month.';
         else if (d.k === 'month') sub = (d.o.founding ? 'Founding price, first 50 customers. ' : '') + 'Cancel any time.';
         else sub = 'Your scan results, one time. One re-check of DPDP or SOC 2. No monitoring.';
       }
       hd.appendChild(price);
+      if (bill) hd.appendChild(F.el('span', 'ubill', bill));
       hd.appendChild(F.el('span', 'usub', sub));
       card.appendChild(hd);
       var ul = F.el('ul', 'ufeat');
@@ -195,10 +218,10 @@
 
     // Footnote, verbatim from the mockup. The seats sentence appears only while founding places really are open.
     var left = plan && typeof plan.founding_seats_left === 'number' ? plan.founding_seats_left : 0;
-    var offerBase = ot ? F.money(ot.base_minor, 'INR') : '\u20B92,999';
-    var foot = 'Paid securely with Razorpay: UPI, cards, netbanking. ';
+    var offerBase = ot ? F.money(ot.base_minor, 'INR') : '\u20B92,499';
+    var foot = 'Prices are shown in USD and billed in INR at the amounts shown, GST extra. Paid securely with Razorpay: UPI, cards, netbanking. ';
     if (left > 0 && ((yo && yo.founding) || (mo && mo.founding))) foot += 'Founding monthly price for the first 50 customers: ' + left + ' of 50 left. ';
-    foot += 'Bought the one-time report? Subscribe within 30 days: 3 months free on monthly, or ' + offerBase + ' off your first year.';
+    foot += 'Bought the one-time report? Subscribe within 30 days: 3 months free on monthly, or ' + offerBase + ' + GST off your first year.';
     sec.appendChild(F.el('p', 'ufoot', foot));
     root.appendChild(sec);
   };

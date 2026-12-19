@@ -187,6 +187,7 @@ a.cta-action-btn{display:inline-block;text-decoration:none;text-align:center}
 .pv3-num{font-size:28px;font-weight:800;color:#fff;line-height:1.2}
 .pv3-card:has(.pv3-radio:checked) .pv3-num{color:#F5C518}
 .pv3-per{font-size:14px;color:#CFCFCF}
+.pv3-bill{font-size:13px;line-height:18px;font-weight:600;color:#F5F5F5}
 .pv3-sub{font-size:13px;line-height:18px;color:#CFCFCF}
 .pv3-feat{list-style:none;margin:0;padding:12px 0 0;border-top:1px solid #2A2A2A;display:flex;flex-direction:column;gap:8px;flex:1;font-size:13px;line-height:18px}
 .pv3-feat li{display:flex;gap:8px;color:#E6E6E6}
