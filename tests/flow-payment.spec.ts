@@ -37,7 +37,7 @@ async function setup(page: any, meSeq: any[]) {
   return () => n;
 }
 async function onceCheckout(page: any, siteUrl: string, checkoutUrl?: string) {
-  await page.route('**/api/v1/flow/checkout/once', (r: any) => r.fulfill({ json: { key_id: 'rzp_test_abcdefgh12', order_id: 'order_abcdefgh12', amount_minor: 353882, checkout_url: checkoutUrl || null } }));
+  await page.route('**/api/v1/flow/checkout/once', (r: any) => r.fulfill({ json: { key_id: 'rzp_test_aaaaaaaaaa', order_id: 'order_abcdefgh12', amount_minor: 353882, checkout_url: checkoutUrl || null } }));
   await page.route('https://checkout.razorpay.com/v1/checkout.js', (r: any) => r.fulfill({ contentType: 'application/javascript', body: RZ_STUB }));
   await page.goto(siteUrl + '/account/checkout.html?plan=once');
   await page.locator('#coPay').click();
@@ -226,7 +226,7 @@ test.describe('payment popups: subscriptions use pop-up Checkout', () => {
     await page.goto(siteUrl + '/account/checkout.html?plan=' + plan);
     await page.locator('#coPay').click();
   }
-  const SUB = { key_id: 'rzp_test_abcdefgh12', provider_subscription_id: 'sub_abcdefgh12' };
+  const SUB = { key_id: 'rzp_test_aaaaaaaaaa', provider_subscription_id: 'sub_abcdefgh12' };
 
   for (const plan of ['year', 'month']) {
     test(`PAY15-${plan}: opens Razorpay with subscription_id and no redirect; handler leads to the confirm-first success flow`, async ({ page, siteUrl }) => {
@@ -235,7 +235,7 @@ test.describe('payment popups: subscriptions use pop-up Checkout', () => {
       await subCheckout(page, siteUrl, plan, SUB);
       await page.waitForFunction(() => (window as any).__rzOpen === 1);
       const o = await page.evaluate(() => { const x = (window as any).__rz.o; return { key: x.key, sid: x.subscription_id, oid: x.order_id, name: x.name, email: x.prefill && x.prefill.email }; });
-      expect(o).toMatchObject({ key: 'rzp_test_abcdefgh12', sid: 'sub_abcdefgh12', name: 'JuroCompliant', email: 'a@example.com' });
+      expect(o).toMatchObject({ key: 'rzp_test_aaaaaaaaaa', sid: 'sub_abcdefgh12', name: 'JuroCompliant', email: 'a@example.com' });
       expect(o.oid).toBeUndefined();
       expect(page.url()).toContain('/account/checkout.html');
       await page.evaluate(() => (window as any).__rz.o.handler({ razorpay_payment_id: 'pay_x', razorpay_subscription_id: 'sub_abcdefgh12' }));
@@ -264,7 +264,7 @@ test.describe('payment popups: subscriptions use pop-up Checkout', () => {
     await expect(page.locator('#coPay')).toBeEnabled();
   });
 
-  for (const [label, extra] of [['key_id null', { key_id: null, provider_subscription_id: 'sub_abcdefgh12' }], ['no subscription id', { key_id: 'rzp_test_abcdefgh12' }]] as any) {
+  for (const [label, extra] of [['key_id null', { key_id: null, provider_subscription_id: 'sub_abcdefgh12' }], ['no subscription id', { key_id: 'rzp_test_aaaaaaaaaa' }]] as any) {
     test(`PAY18: ${label}: falls back to the hosted checkout_url redirect`, async ({ page, siteUrl }) => {
       await setup(page, [FREE]);
       await page.route('https://api.razorpay.com/**', (r: any) => r.fulfill({ contentType: 'text/html', body: '<title>rzp</title>' }));

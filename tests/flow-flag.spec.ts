@@ -233,7 +233,7 @@ test.describe('flow v2 flag', () => {
     await expect(page.getByLabel('GSTIN (optional, for input credit)')).toHaveValue(G27);
     await expect(page.getByLabel('State')).toHaveValue('27');
     await payBtn(page).click();
-    await page.waitForURL(/rzp\.io/);
+    await page.waitForURL(/^https:\/\/rzp\.io\//);
     expect(seen.body).toEqual({ interval: 'annual', currency: 'INR', billing: { company_name: 'Acme Test Pvt Ltd', gstin: G27, state: '27' } });
     expect(page.url()).not.toContain(G27);
     expect(seen.events.join('|')).not.toMatch(/Acme|AAAAA0000A/);
@@ -259,7 +259,7 @@ test.describe('flow v2 flag', () => {
     expect(seen.posts).toBe(0);
     await page.getByLabel('State').selectOption('27');
     await payBtn(page).click();
-    await page.waitForURL(/rzp\.io/);
+    await page.waitForURL(/^https:\/\/rzp\.io\//);
     expect(seen.posts).toBe(1);
   });
 
@@ -267,11 +267,11 @@ test.describe('flow v2 flag', () => {
     const seen = await billingPage(page, siteUrl);
     await page.getByLabel('Company name').fill('Acme Test Pvt Ltd');
     await payBtn(page).click();
-    await page.waitForURL(/rzp\.io/);
+    await page.waitForURL(/^https:\/\/rzp\.io\//);
     expect(seen.body.billing).toEqual({ company_name: 'Acme Test Pvt Ltd' });
     const again = await billingPage(page, siteUrl);
     await payBtn(page).click();
-    await page.waitForURL(/rzp\.io/);
+    await page.waitForURL(/^https:\/\/rzp\.io\//);
     expect('billing' in again.body).toBe(false);
   });
 
@@ -285,7 +285,7 @@ test.describe('flow v2 flag', () => {
     await expect(page.getByLabel('Company name')).toHaveValue('');
     await expect(page.locator('.co-removed')).toContainText('removed when you pay');
     await payBtn(page).click();
-    await page.waitForURL(/rzp\.io/);
+    await page.waitForURL(/^https:\/\/rzp\.io\//);
     expect(seen.body.billing).toBeNull();
   });
 
