@@ -225,7 +225,9 @@ test.describe('Trust-audit positioning (BL-MKT-131)', () => {
       await page.goto(siteUrl + path);
       const text = await page.evaluate(() => document.body.innerText + '\n' + document.body.textContent);
       const head = await page.evaluate(() => document.title + '\n' + Array.from(document.querySelectorAll('head meta')).map((m) => m.getAttribute('content') || '').join('\n') + '\n' + Array.from(document.querySelectorAll('script[type="application/ld+json"]')).map((s) => s.textContent).join('\n'));
-      expect((text + '\n' + head).match(/\bfree\b/gi) || []).toHaveLength(0);
+      // Narrow allow-list (founder ruling 2026-12-18): only the approved pricing footnote phrase, only on /pricing.html.
+      const all = (text + '\n' + head).split(path === '/pricing.html' ? '3 months free on monthly' : '\u0000').join('');
+      expect(all.match(/\bfree\b/gi) || []).toHaveLength(0);
     });
   }
 
