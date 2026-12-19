@@ -158,3 +158,134 @@ body.page-left{background:#fff}
 body.enq-open{overflow:hidden}
 @media (max-width:760px){.risk{padding:1.1rem}.risk-score{text-align:left}.ledger .cell{width:20px}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+/* Report pricing v3 unlock section. Matches the approved mockup (Main screen): dark section, Project card first,
+   then Yearly (default), Monthly, One-time. Colours are the mockup's: #0B0B0B ground, #F5C518 accent. */
+.unlock{background:#0B0B0B;color:#fff;border-radius:20px;padding:22px 24px;margin:1.5rem 0;display:flex;flex-direction:column;gap:16px}
+.flow .unlock h2,.unlock h2{margin:0;font-size:22px;font-weight:800;line-height:28px;color:#fff}
+.uhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:6px 16px}
+.ueyebrow{margin:0 0 4px;font-size:13px;font-weight:700;letter-spacing:1px;color:#F5C518;line-height:1.4}
+.uper-note{font-size:13px;line-height:18px;color:#BDBDBD;max-width:300px;text-align:right}
+.unlock .toggle{margin:0}
+.unlock .toggle button{background:#141414;color:#fff;border:1px solid #4A4A4A}
+.unlock .toggle button[aria-pressed=true]{background:#F5C518;color:#0B0B0B;border-color:#F5C518}
+.unlock .note{margin:0;background:#1C1A12;border:1px solid #F5C518;color:#fff}
+.ucards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:6px}
+.ucard{position:relative;display:flex;flex-direction:column;gap:12px;padding:18px 14px 14px;border-radius:14px;border:2px solid #2A2A2A;background:#141414;min-width:0}
+.ucard.sel{border-color:#F5C518;background:#1C1A12}
+.uflag{position:absolute;top:-13px;left:18px;background:#F5C518;color:#0B0B0B;font-size:12px;font-weight:800;border-radius:999px;padding:4px 12px;letter-spacing:.4px;line-height:1.4}
+.uflag.white{background:#fff}
+.uhd{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;min-height:96px}
+button.uhd{cursor:pointer}
+button.uhd:focus-visible,.ucta:focus-visible,.unlock .toggle button:focus-visible{outline:3px solid #F5C518;outline-offset:3px}
+.uname{font-size:16px;font-weight:800;color:#fff}
+.uprice{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}
+.uprice s{font-size:15px;color:#9A9A9A}
+.uprice .pnum{font-size:28px;font-weight:800;color:#fff;line-height:1.2}
+.ucard.sel .uprice .pnum{color:#F5C518}
+.uprice .pper{font-size:14px;color:#CFCFCF}
+.uprice .muted{color:#CFCFCF}
+.usub{font-size:13px;line-height:18px;color:#CFCFCF}
+.ufeat{list-style:none;margin:0;padding:12px 0 0;border-top:1px solid #2A2A2A;display:flex;flex-direction:column;gap:8px;flex:1;font-size:13px;line-height:18px}
+.ufeat li{display:flex;gap:8px;color:#E6E6E6}
+.ufeat .ico{flex:none;margin-top:2px}
+.ufeat .ico.yes{color:#F5C518}
+.ufeat li.off{color:#8A8A8A}
+.ufeat li.off .ico{color:#8A8A8A}
+.ucta{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:10px;font-weight:800;font-size:14px;cursor:pointer;background:transparent;color:#fff;border:1px solid #4A4A4A}
+.ucard.sel .ucta{background:#F5C518;color:#0B0B0B;border-color:#F5C518}
+.usum{background:#141414;border:1px solid #2A2A2A;color:#fff;border-radius:16px;padding:28px;margin:0;display:flex;flex-direction:column;gap:16px}
+.usum-h{margin:0;font-size:13px;font-weight:700;letter-spacing:1px;color:#F5C518}
+.usum-row,.usum-total{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.usum-row.dim{color:#CFCFCF}
+.usum-row.credit{color:#F5C518}
+.usum-total{border-top:1px solid #2A2A2A;padding-top:14px;align-items:baseline}
+.usum-total b{font-size:30px;font-weight:800;color:#F5C518}
+.usum .muted,.usum .otp{color:#CFCFCF;margin:0;font-size:13px;line-height:19px}
+.usum .btn.yellow{justify-content:center;width:100%;box-sizing:border-box;min-height:52px;border-radius:10px;background:#F5C518;border-color:#F5C518;font-size:16px;font-weight:800}
+.ufoot{margin:0;font-size:13px;line-height:19px;color:#A8A8A8}
+.offer-plain{margin:1.5rem 0}
+.offer-plain .unlock{margin:0}
+@media (max-width:760px){.unlock{padding:18px 14px}.uper-note{text-align:left;max-width:none}}
+.flow .unlock p.ueyebrow{line-height:1.4}
+.flow .unlock p.ufoot,.flow .unlock .usum .muted{line-height:19px}
+.flow .unlock .usub{line-height:18px}
+
+/* Report pricing v3, round 2 (founder-ruled 2026-12-18): pricing column capped at 1040px (same as checkout), card CTAs are links, separate checkout page. */
+.flow.wide{max-width:1040px;padding-left:2rem;padding-right:2rem}
+.flow a.ucta{color:#fff;text-decoration:none}
+.flow .ucard.sel a.ucta{color:#0B0B0B}
+button.ucta[disabled]{cursor:not-allowed;opacity:.6}
+.flow-checkout{max-width:1040px;padding-left:2rem;padding-right:2rem}
+.co-back{margin:0 0 .75rem;font-size:14px}
+.co-grid{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;margin-top:1.25rem}
+.co-grid[hidden]{display:none}
+.co-pay{flex:999 1 480px;min-width:0;background:#fff;border:1px solid #E4E2DA;border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:20px}
+.flow .co-pay h2{margin:0;font-size:18px;font-weight:700}
+.flow .co-pay h2+#coPlans+h2{margin-top:8px}
+#coPlans{display:flex;flex-direction:column;gap:10px}
+.co-plan{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:64px;padding:14px 18px;border-radius:12px;border:2px solid #E4E2DA;background:#fff;font:inherit;text-align:left;cursor:pointer;color:#111}
+.co-plan.on{border-color:#111;background:#FFF8DC}
+.co-plan:focus-visible{outline:3px solid #0A0A0A;outline-offset:2px}
+.co-plan-l{display:flex;flex-direction:column;gap:2px;min-width:0}
+.co-plan-t{font-size:16px;font-weight:700}
+.co-plan-n{font-size:13px;color:#555;line-height:1.4}
+.co-plan-p{font-size:16px;font-weight:800;white-space:nowrap}
+.co-bill{margin:0;display:grid;gap:6px}
+.co-bill dt{font-size:13px;font-weight:600;color:#333}
+.co-bill dd{margin:0;min-height:44px;display:flex;align-items:center;border:1px solid #D5D2C8;border-radius:8px;padding:0 12px;background:#F6F5F1;font-size:15px;overflow-wrap:anywhere}
+.co-sum{flex:1 1 320px;min-width:280px;background:#0B0B0B;border:0;box-sizing:border-box}
+.co-fine{margin:0;font-size:12px;line-height:18px;color:#A8A8A8}
+.flow .co-fine a{color:#F5C518}
+.co-sum .btn.yellow:disabled{opacity:.6;cursor:not-allowed}
+.flow-checkout .note{margin:1rem 0 0}
+@media (max-width:760px){.flow.wide,.flow-checkout{padding-left:1.25rem;padding-right:1.25rem}.co-pay,.co-sum{padding:20px}}
+#loginForm{max-width:520px}
+
+.co-gst h3{margin:0 0 4px;font-size:16px;font-weight:700}
+.co-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+.co-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.co-field label{font-size:13px;font-weight:600;color:#333}
+.co-field input,.co-field select{min-height:44px;border:1px solid #D5D2C8;border-radius:8px;padding:0 12px;font:inherit;font-size:15px;background:#fff;color:#111;width:100%}
+.co-field input:focus-visible,.co-field select:focus-visible{outline:3px solid #0A0A0A;outline-offset:1px}
+.co-field [aria-invalid=true]{border-color:#B91C1C}
+.co-hint{margin:0;font-size:13px;line-height:1.4;color:#555}
+.co-err{margin:0;font-size:13px;line-height:1.4;color:#B91C1C}
+.co-err[hidden],.co-removed[hidden],.co-remove[hidden]{display:none}
+.co-remove{margin:10px 0 0;font-size:14px}
+@media (max-width:760px){.co-fields{grid-template-columns:1fr}}
+
+/* Payment result popups (BL-MKT-133). Own CSS animation, no external assets. */
+.pay-dialog{border:0;padding:0;background:transparent;overflow:visible;max-width:none;max-height:none;margin:auto;color:#0A0A0A;font-family:var(--sans,'IBM Plex Sans',system-ui,sans-serif)}
+.pay-dialog::backdrop{background:rgba(10,10,10,.7)}
+.pay-box{position:relative;box-sizing:border-box;width:min(460px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow-y:auto;background:#fff;border-radius:16px;padding:2rem 1.5rem 1.5rem;text-align:center;border-top:6px solid #F5C400;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.pay-box.is-bad{border-top-color:#B91C1C}
+.pay-box.is-soft{border-top-color:#6B6B6B}
+.pay-art{display:flex;justify-content:center;min-height:84px;align-items:center}
+.pay-title{margin:.75rem 0 .5rem;font-size:24px;line-height:1.2}
+.pay-title:focus{outline:none}
+.pay-body p{margin:.4rem 0;font-size:15.5px;line-height:1.5;color:#2b2b2b}
+.pay-reason{background:#FDECEC;border-radius:8px;padding:.5rem .75rem;color:#7F1D1D!important;overflow-wrap:anywhere}
+.pay-actions{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin-top:1.1rem}
+.pay-actions .btn{min-height:44px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.pay-link{font-size:15px;min-height:44px}
+.pay-close{position:absolute;top:8px;right:10px;border:0;background:none;font:inherit;font-size:14px;font-weight:600;text-decoration:underline;cursor:pointer;color:#0A0A0A;min-height:44px;padding:0 8px}
+.pay-confetti{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2}
+.pay-ico-ok .pay-ring{transform-origin:32px 32px;animation:pay-pop .5s cubic-bezier(.2,1.4,.4,1) both}
+.pay-ico-ok .pay-tick{stroke-dasharray:50;stroke-dashoffset:50;animation:pay-draw .45s .3s ease-out forwards}
+.pay-box.shake{animation:pay-shake .55s cubic-bezier(.36,.07,.19,.97) both}
+.pay-ico-bad{animation:pay-tilt 2.4s ease-in-out .6s infinite;transform-origin:50% 90%}
+.pay-ico-bad .pay-crack{stroke-dasharray:90;stroke-dashoffset:90;animation:pay-draw .5s .15s ease-out forwards}
+.pay-ico-bad .pay-tear{animation:pay-tear 1.6s ease-in .5s infinite}
+.pay-spin{animation:pay-rot 1s linear infinite}
+@keyframes pay-pop{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes pay-draw{to{stroke-dashoffset:0}}
+@keyframes pay-shake{10%,90%{transform:translateX(-3px)}20%,80%{transform:translateX(6px)}30%,50%,70%{transform:translateX(-10px)}40%,60%{transform:translateX(10px)}}
+@keyframes pay-tilt{0%,100%{transform:rotate(0)}50%{transform:rotate(-4deg)}}
+@keyframes pay-tear{0%{transform:translateY(0);opacity:1}80%{transform:translateY(12px);opacity:0}100%{transform:translateY(12px);opacity:0}}
+@keyframes pay-rot{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){
+  .pay-ico-ok .pay-ring,.pay-ico-ok .pay-tick,.pay-ico-bad,.pay-ico-bad .pay-crack,.pay-ico-bad .pay-tear,.pay-spin,.pay-box.shake{animation:none!important}
+  .pay-ico-ok .pay-tick,.pay-ico-bad .pay-crack{stroke-dashoffset:0}
+  .pay-ico-bad .pay-tear{opacity:1}
+}
+@media (max-width:480px){.pay-box{padding:1.75rem 1rem 1.25rem}.pay-title{font-size:21px}.pay-actions .btn{flex:1 1 100%}}
